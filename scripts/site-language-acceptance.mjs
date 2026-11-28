@@ -286,7 +286,8 @@ export async function runSiteLanguageAcceptance({ browser, origin, authOrigin, i
       await expect(page).toHaveTitle(titles.ja['/projects']);
       assert.equal((await preference(context))[0]?.value, 'ko');
       await page.evaluate(() => { document.cookie = 'acceptance_unrelated=works; Path=/'; });
-      assert.equal((await context.cookies(origin)).find(cookie => cookie.name === 'acceptance_unrelated')?.value, 'works');
+      // A renderer document.cookie write reaches the browser cookie store asynchronously.
+      await expect.poll(async () => (await context.cookies(origin)).find(cookie => cookie.name === 'acceptance_unrelated')?.value).toBe('works');
       const writes = await page.evaluate(() => window.acceptanceCookieWrites);
       assert.equal(writes.length, senderEnabled ? 1 : 0);
       if (senderEnabled) { assert.match(writes[0].value, /^naeil_locale_dev_v1=ja;/); assert.equal(writes[0].lang, 'ja'); assert.equal(writes[0].pathname, '/ja/projects'); }
