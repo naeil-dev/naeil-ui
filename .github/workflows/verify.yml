@@ -40,6 +40,8 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
+      - name: Install checksum-pinned Make in the browser image
+        run: sh scripts/ci/install-image-make.sh
       - name: Fast package and change-specific checks
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -120,7 +122,9 @@ jobs:
           fi
       - name: Optional reference-workflow regressions (no credentials)
         if: matrix.browser == 'chromium' && matrix.suite == 'other'
-        run: make ci-reference
+        run: |
+          sh scripts/ci/install-image-make.sh
+          make ci-reference
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
