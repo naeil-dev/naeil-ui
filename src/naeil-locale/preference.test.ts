@@ -8,6 +8,8 @@ describe("preference is an explicit committed intent", () => {
     const intent = gate.begin("/ko/calendar?view=week#today", "ko", 0)!;
     expect(gate.begin("/ja/calendar", "ja")).toBeUndefined();
     expect(gate.arrive(intent.token, "/calendar?view=week#today", "en")).toBeUndefined();
+    expect(gate.arrive(intent.token, "/ko/settings", "ko")).toBeUndefined();
+    expect(gate.arrive(intent.token, intent.href, "en")).toBeUndefined();
     expect(gate.arrive(intent.token + 1, intent.href, "ko")).toBeUndefined();
     expect(gate.arrive(intent.token, intent.href, "ko")).toEqual(intent);
     expect(gate.arrive(intent.token, intent.href, "ko")).toBeUndefined();

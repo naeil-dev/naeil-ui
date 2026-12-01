@@ -40,6 +40,7 @@ test("skip link focuses main, theme changes persist, and shared account works", 
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.keyboard.press("Tab");
   await expect(page.locator('.ui-skip-link')).toBeFocused();
+  await expect(page.locator('.ui-skip-link')).toBeInViewport();
   await page.keyboard.press("Enter");
   await expect(page.locator('main')).toBeFocused();
   await page.getByRole('button', { name: 'Switch to light theme', exact: true }).click();
@@ -50,6 +51,17 @@ test("skip link focuses main, theme changes persist, and shared account works", 
   await page.getByRole('menuitem', { name: 'Log out', exact: true }).click();
   await expect(page.locator('main [role="status"]')).toHaveText('Signed out');
   await expect(page.locator('[data-app-toolbar] a[href="/login"]')).toBeVisible();
+});
+
+test("page header action runs from the keyboard", async ({ page }) => {
+  await page.goto('/iframe.html?id=brand-naeilserviceshell--estimate&viewMode=story&shellLocale=en');
+  const action = page.locator('main .ui-page-header-actions button');
+  const status = page.locator('main').getByRole('status');
+  await expect(status).toBeEmpty();
+  await action.focus();
+  await expect(action).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(status).toHaveText('New estimate');
 });
 
 test("recorded Home login has no footer or redundant account control", async ({ page }) => {
