@@ -1,0 +1,34 @@
+#!/bin/sh
+# Download each release once per checkout. Verify the archive before extracting.
+set -eu
+tool=$1
+shift
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+arch=$(uname -m)
+case "$tool" in
+  gitleaks) repo=gitleaks/gitleaks; version=8.30.1; x86=x64 ;;
+  actionlint) repo=rhysd/actionlint; version=1.7.12; x86=amd64 ;;
+  *) exit 2 ;;
+esac
+case "$arch" in arm64|aarch64) arch=arm64 ;; x86_64) arch=$x86 ;; *) exit 2 ;; esac
+file=${tool}_${version}_${os}_${arch}.tar.gz
+cache="$(git rev-parse --absolute-git-dir)/naeil-ci-tools/$file"
+if [ ! -x "$cache/$tool" ]; then
+  mkdir -p "$cache"
+  tmp=$(mktemp -d "$cache/install.XXXXXX")
+  trap 'rm -f "$tmp/$file" "$tmp/$tool" "$tmp/hashes"; rmdir "$tmp"' EXIT
+  curl --retry 3 --fail --silent --show-error --location "https://github.com/$repo/releases/download/v$version/$file" -o "$tmp/$file"
+  sums="$PWD/scripts/ci/tools.sha256"
+  (
+    cd "$tmp"
+    awk -v f="$file" '$2 == f { print; found++ } END { if (found != 1) exit 1 }' "$sums" > hashes
+    if [ "$os" = linux ]; then sha256sum -c hashes; else shasum -a 256 -c hashes; fi
+    rm hashes
+    tar -xzf "$file" "$tool"
+  )
+  mv "$tmp/$tool" "$cache/$tool"
+  rm "$tmp/$file"
+  rmdir "$tmp"
+  trap - EXIT
+fi
+exec "$cache/$tool" "$@"

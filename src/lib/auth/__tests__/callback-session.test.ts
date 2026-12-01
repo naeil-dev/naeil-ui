@@ -37,6 +37,7 @@ describe("OAuth callback session replacement with the real Supabase SDK", () => 
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: "invalid_grant", error_description: "Bad code" }), { status: 400 }));
     const response = await GET(new Request("https://naeil.dev/auth/callback?code=bad"));
     expect(response.headers.get("location")).toContain("/login?");
+    expect(new URL(response.headers.get("location")!).searchParams.get("next")).toBe(state.jar.get("auth_redirect_to"));
     expect(state.jar.get(`${session}.0`)).toBe("old-session-chunk-0");
     expect(state.jar.get(`${session}.1`)).toBe("old-session-chunk-1");
     expect(state.set).not.toHaveBeenCalled();

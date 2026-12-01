@@ -1,0 +1,38 @@
+# Test adequacy review
+
+**Independent Review, 2026-11-30.** Fable 5.2 and GPT-6.2 Astra reproduced the six original faults on PR #81 at `9569a24`. Their verdict held rows 1, 2, 4 and 5 for stronger tests, accepted row 3 and requested a public package contract in row 6. They found no product defect.
+
+**Maintainer follow-up, 2026-11-30.** The revised tests detected each reported fault on isolated copies of `9569a24` with the proposed tests applied. Each follow-up sample below ran with the tests unchanged across three executions. Exit codes were 0 on the original, 1 on the fault for the stated reason, and 0 after restoring the original. The original samples on `79d3d1b` remain supporting evidence. Row 3 retains its original test and independent verdict.
+
+**Independent Review recheck, 2026-11-30.** Fable 5.2 and GPT-6.2 Astra both rated the revised tests adequate (적절함) at PR #81 commit `da6c050`. The report is archived under `data/reviews/2026-11-30-naeil-ui-testing-review-r2/REPORT.md` in the Independent Review workspace.
+
+| User or consumer action | Test and observed failure | Normal → fault → restored |
+|---|---|---|
+| 1. A keyboard user can see the focused skip link and move to main | `e2e/naeil-shell.spec.ts` · `skip link focuses main`. Keeping `.ui-skip-link:focus` at `top: -100vh` left focus on the link but failed `toBeInViewport()`. The existing Enter assertion also checks focus reaches main. The SSR test `naeil-shell.test.tsx` · `renders ordered canonical regions` catches a wrong anchor destination. | Chromium and Firefox each **0 → 1 → 0**. On macOS the existing Tab-focus sequence is platform-sensitive in WebKit. |
+| 2. A keyboard user can run a page header action | `e2e/naeil-shell.spec.ts` · `page header action runs from the keyboard`. The status starts empty. The “New estimate” button takes focus, then Enter produces “New estimate” in main's status region. Adding `inert` to the PageHeader root prevented focus. The SSR test `page-header.test.ts` · `renders the shared title` also detects a missing action button. | Chromium, Firefox and WebKit each **0 → 1 → 0**. |
+| 3. Storage denial produces a dark first paint | `src/lib/theme/preference.test.ts` · `within the first bootstrap`. Changing the storage-error fallback to light applied the wrong root class. The tests also check the color scheme. | Original sample: 7 pass → 1 fail, 6 pass → 7 pass. Independently accepted. |
+| 4. A language switch commits only the current token, destination and language | `src/naeil-locale/preference.test.ts` · `does not commit merely`. Removing the path comparison let the same token and Korean locale commit a different address, `/ko/settings`. Removing the locale comparison let an English arrival commit the correct Korean address. Each returned the pending intent instead of `undefined`. The original stale-token test remains. | Path and language faults tested separately. Each file run: **0 → 1 → 0** (7 pass → 1 fail, 6 pass → 7 pass). |
+| 5. On the naeil.dev site, login retry preserves the original destination | `src/lib/auth/__tests__/callback-session.test.ts` · `leaves the pre-existing session untouched`. Forcing only the OAuth error branch to use `/` removed `next` from the response Location. The test expects the fixture's return destination, `https://jev.naeil.dev/`. The helper test `return-location.test.ts` · `preserves the localized route` covers path, query and fragment. | **0 → 1 → 0** (3 pass → 1 fail, 2 pass → 3 pass). |
+| 6. A consumer app can import public entrypoints and their types from the installed tgz | `scripts/check-package.ts` checks every export target in the actual tarball. `scripts/check-consumers.ts` imports public paths including `@naeil/ui/theme-bootstrap` in the standalone TypeScript/Vite consumer. Removing only `dist/theme-bootstrap.d.ts` before packing caused `pnpm check:package` to fail with `Missing packed export ./theme-bootstrap: ./dist/theme-bootstrap.d.ts`. When both the `types` entry for `./theme-bootstrap` in `package.json` and the declaration file were removed, the React/Vite consumer’s `tsc --noEmit` failed with `TS7016` for `@naeil/ui/theme-bootstrap`. | `pnpm check:package:boundary`: **0 → 1 → 0**. Both clean archives had the same SHA-256 and 421 files. The missing declaration also failed the full entrypoint with exit 1. |
+
+For rows 1–2 rebuild the Storybook after each source change, then run `pnpm exec playwright test e2e/naeil-shell.spec.ts -g '<test name>' --project=<browser>`. For rows 3–5 run `pnpm exec vitest run <test-file>` (row 3 originally used `-t 'within the first bootstrap'`). For row 6 build with `pnpm build:pkg`, then run the packed checks. The CSS, font assets, optional peers and clean Next/Vite builds provide additional integration coverage. The Next fixture exercises 16.4.6. Next 15 remains outside this sample.
+
+| Additional component coverage | Evidence |
+|---|---|
+| Dialog, Sheet and action menus | `e2e/component-usage.spec.ts` covers Dialog focus trapping and restoration, localized Sheet focus and close, and menu keyboard selection, disabled items and submenus, with axe checks. |
+| Generic Navigation opens external links with the declared rel tokens | `src/lib/design/__tests__/navigation.test.tsx` renders the external anchor, checks `target="_blank"` and checks both `noopener` and `noreferrer`. Removing either token independently failed the token assertion. Both samples **0 → 1 → 0**. |
+
+## Recent regressions and follow-up
+
+Reviewed the default-branch fix history since 2026-08-30, the repository issue list and the locale journey incident. These are representative incidents with identifiable regressions.
+
+| Incident | Integration or browser coverage |
+|---|---|
+| A narrow footer split its link groups across rows (`502bfcf`) | `e2e/naeil-footer.spec.ts` checks the narrow full footer. Paired frame tests retain the historical comparison. |
+| Page measurement lost equal-bottom grid edges and measured text inside summary controls (`8398198`, `f9618fb`) | `e2e/naeil-conformance-r4.spec.ts` runs the installed CLI on both grid orders and on the flex summary fixture. |
+| Dark first paint with unavailable storage (`e103ad1`, `c5e22af`) | The bootstrap row above and the packed Next/Vite paint test (`pnpm test:theme-paint`) cover separate boundaries. |
+| Sender-on locale journey raced the unrelated cookie assertion on main | [First failing main run](https://github.com/naeil-dev/naeil-ui/actions/runs/44656971670), [fix PR #80](https://github.com/naeil-dev/naeil-ui/pull/80), [successful fix run](https://github.com/naeil-dev/naeil-ui/actions/runs/46132293325). These are different commits. The design-system maintainer tracks the fix before merging a PR that reproduces the failure. |
+
+`e2e/naeil-shell.spec.ts` also verifies focus transfer, theme persistence and the account control. `e2e/component-usage.spec.ts` exercises keyboard and axe checks. `e2e/chrome-pairs.spec.ts` compares geometry, styling and navigation under fixed browser, font, theme, locale and viewport combinations. The PR author supplies paired captures and changed-state evidence for components outside the frozen frame comparisons. Reviewers assess intended differences and sample keyboard and assistive-technology behavior. The package job installs the actual tarball in Next and Vite.
+
+**Follow-up.** The design-system maintainer reviews existing dependency findings by 2026-12-07, triages a production-critical alert the day it arrives, and records the fix or follow-up date. Repeat all rows by 2027-02-28 and after a major feature addition. For a flaky run, preserve the first log and the single diagnostic rerun at the same SHA, and hold the merge until the owner explains the cause.
