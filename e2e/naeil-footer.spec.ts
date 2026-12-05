@@ -72,9 +72,12 @@ test("compact footer keeps a consumer items-* containerClassName in charge of al
   const frame = page.locator('[data-naeil-footer] .ui-site-footer-frame');
   const bottoms = () => frame.evaluate(element => [...element.querySelectorAll(':scope > nav')].map(nav => Math.round(nav.getBoundingClientRect().bottom)));
   const tops = () => frame.evaluate(element => [...element.querySelectorAll(':scope > nav')].map(nav => Math.round(nav.getBoundingClientRect().top)));
+  await expect(frame.locator(':scope > nav')).toHaveCount(2);
   expect(new Set(await tops()).size, "default compact link groups share a top edge").toBe(1);
+  expect(new Set(await bottoms()).size, "unequal group heights expose an ineffective override").toBe(2);
   await frame.evaluate(element => element.classList.add('items-end'));
-  expect(await frame.evaluate(element => getComputedStyle(element).alignItems)).toBe('flex-end');
+  // Chromium 159 serializes the authored flex-end as flow-end.
+  expect(['flex-end', 'flow-end']).toContain(await frame.evaluate(element => getComputedStyle(element).alignItems));
   expect(new Set(await bottoms()).size, "items-end override aligns link group bottoms").toBe(1);
 });
 

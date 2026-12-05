@@ -1,7 +1,7 @@
 /**
- * Style Dictionary v4 build script — DTCG tokens → CSS + TypeScript
+ * Style Dictionary build script — DTCG tokens → CSS + TypeScript
  *
- * Uses SD v4 programmatic API with usesDtcg for W3C Design Token parsing.
+ * Uses Style Dictionary programmatic API with usesDtcg for W3C Design Token parsing.
  * Custom formatters output:
  *   src/styles/theme.css   — @theme inline + :root (light) + .dark
  *   dist/tokens.ts   — TypeScript constants with type helpers
@@ -19,7 +19,7 @@ import type {
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** Get the resolved value from a token, handling SD v4's $value */
+/** Get the resolved value from a token, handling DTCG's $value */
 function tokenValue(token: TransformedToken): string {
   const val = token.$value ?? token.value;
   if (Array.isArray(val)) {
@@ -503,7 +503,8 @@ function createDictionary() {
     log: { verbosity: "verbose" },
     platforms: {
       css: {
-        transformGroup: "css",
+        // Our token files already declare CSS lengths, clamp() expressions and durations.
+        transforms: StyleDictionary.hooks.transformGroups.css.filter(t => t !== "size/rem" && t !== "time/seconds"),
         buildPath: "src/styles/",
         files: [
           {
@@ -515,7 +516,7 @@ function createDictionary() {
         ],
       },
       ts: {
-        transformGroup: "js",
+        transforms: StyleDictionary.hooks.transformGroups.js.filter(t => t !== "size/rem"),
         buildPath: "dist/",
         files: [
           {
