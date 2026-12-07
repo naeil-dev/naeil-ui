@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { frameState, stableFrame } from "../scripts/page-frame-browser";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { storyAxe } from "./story-axe";
 
 const families = ["button", "input", "card", "dialog", "sheet", "dropdownmenu", "badge", "avatar", "toaster", "select", "switch", "checkbox", "tabs", "textarea"];
 async function usage(page: Page, family: string, theme = "light", density = "comfortable") {
@@ -22,7 +22,7 @@ async function axe(page: Page, info: TestInfo, state: string) {
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     await Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
   });
-  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  const result = await storyAxe(page).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   await info.attach(`axe-${state}`, { body: JSON.stringify({ state, violations: result.violations, incomplete: result.incomplete }, null, 2), contentType: "application/json" });
   expect(result.violations).toEqual([]);
   return result;
