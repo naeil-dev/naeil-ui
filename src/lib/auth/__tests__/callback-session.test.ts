@@ -25,7 +25,7 @@ beforeEach(() => {
   state.jar = new Map([
     [`${session}.0`, "old-session-chunk-0"],
     [`${session}.1`, "old-session-chunk-1"],
-    [verifier, "test-pkce-verifier"],
+    [verifier, "base64-" + Buffer.from(JSON.stringify("test-pkce-verifier")).toString("base64url")],
     ["auth_redirect_to", "https://jev.naeil.dev/"],
   ]);
   state.set.mockReset().mockImplementation((name: string, value: string) => state.jar.set(name, value));

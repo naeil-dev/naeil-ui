@@ -4,7 +4,7 @@
 
 Home API는 0.8.0부터, 공통 root 예약 기본값은 0.9.0부터 제공한다. 현재 게시·hosted Docs·서비스 채택 상태는 [STATUS.md](https://github.com/naeil-dev/naeil-ui/blob/main/STATUS.md#current-state), 설치 명령은 [README](../../README.md#use-the-ui)를 확인한다.
 
-소유한 Next 서비스는 [공통 언어 런타임](../components/naeil-locale.md)의 `/naeil-locale`, `/client`, `/server`, `/messages`, `/checker`를 사용한다. `NaeilLocaleProvider` 안에서는 `NaeilServiceShell`·`NaeilThemeProvider`·`PageHeader`·계정 컨트롤을 `/naeil-locale/chrome`에서 가져온다. `/naeil-header`와 `/naeil-footer`는 독립 React 어댑터로 유지된다. 공유 server/client 경로에는 정확한 `next-intl@4.16.1`이 필요하다.
+소유한 Next 서비스는 [공통 언어 런타임](../components/naeil-locale.md)의 `/naeil-locale`, `/client`, `/server`, `/messages`, `/checker`를 사용한다. `NaeilLocaleProvider` 안에서는 `NaeilServiceShell`·`NaeilThemeProvider`·`PageHeader`·계정 컨트롤을 `/naeil-locale/chrome`에서 가져온다. `/naeil-header`와 `/naeil-footer`는 독립 React 어댑터로 유지된다. 공유 server/client 경로에는 정확한 `next-intl@4.16.2`이 필요하다.
 
 ## 0.20.0 consumer migration
 
@@ -234,7 +234,7 @@ import '@naeil/ui/fonts.css';
 
 The heading retains the original 0.3 migration anchor; the boundary below includes published and registry-verified 0.7.1. `/ui` is the React core. Opt-in `/naeil-header` provides the canonical complete branded header and `NaeilHeaderAccountControl`; `/naeil-footer` provides canonical full/compact footers. Both are React-only. `/release` exports server-safe `uiRelease` metadata, without application artifact or environment data. Root imports expose Logo, LocaleSwitcher, ThemeProvider, ThemeToggle, ThemeToggleIcon, PageHeader, PageTitle, SectionTitle and their class helpers without Next/next-intl imports. React-only apps may use root, dedicated entries and retained shared deep modules. `next-themes` is a React runtime library; it does not require Next.js. Fonts are package-delivered through `@naeil/ui/fonts.css`; applications own the explicit import.
 
-Next.js `^15 || ^16` and next-intl `4.16.1` are optional peers. Install both when using `i18n/routing`; provider-backed locale entries require their documented Next/next-intl setup. This is an existing compatibility contract, not a claim that every peer combination has browser validation; the clean Next fixture checks Next 16.4.6. React/ReactDOM `^19` come from the host. Tailwind 4 is the documented styling pipeline. Explicit `className`, Radix props, Toaster options and compatibility theme-provider props remain consumer overrides on APIs that support them. This does not grant presentation/theme overrides to `NaeilServiceShell` or `NaeilThemeProvider`.
+Next.js `^15 || ^16` and next-intl `4.16.2` are optional peers. Install both when using `i18n/routing`; provider-backed locale entries require their documented Next/next-intl setup. This is an existing compatibility contract, not a claim that every peer combination has browser validation; the clean Next fixture checks Next 16.4.6. React/ReactDOM `^19` come from the host. Tailwind 4 is the documented styling pipeline. Explicit `className`, Radix props, Toaster options and compatibility theme-provider props remain consumer overrides on APIs that support them. This does not grant presentation/theme overrides to `NaeilServiceShell` or `NaeilThemeProvider`.
 
 The compiled deep import allowlist is exact (prefix each with `@naeil/ui/`):
 
