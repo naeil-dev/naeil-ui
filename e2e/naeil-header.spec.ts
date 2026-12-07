@@ -1,5 +1,5 @@
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { storyAxe } from "./story-axe";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { frameState } from "../scripts/page-frame-browser";
 
@@ -28,7 +28,7 @@ async function settled(page: Page) {
 }
 
 async function audit(page: Page, selector: string, info: TestInfo) {
-  const builder = new AxeBuilder({ page }).include(selector);
+  const builder = storyAxe(page).include(selector);
   if (await page.locator('[data-slot="navigation-popover"]').count()) builder.include('[data-slot="navigation-popover"]');
   const result = await builder.analyze();
   const path = info.outputPath("axe.json");

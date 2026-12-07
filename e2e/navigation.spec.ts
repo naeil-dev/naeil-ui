@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { storyAxe } from "./story-axe";
 import { mkdirSync } from "node:fs";
 
 test("hover can replace a keyboard-opened group without focus dismissing the new group", async ({ page }) => {
@@ -100,14 +100,19 @@ for (const theme of ["light", "dark"]) for (const width of [390, 1440, 2560]) {
     // Inspect final rendered colors after the shared 120ms opacity entrance.
     await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
     await expect(region.getByRole("link", { name: /대시보드/ })).toHaveAttribute("aria-current", "page");
-    const menuAudit = new AxeBuilder({ page }).include(mobile ? ".ui-navigation-sheet" : "#storybook-root");
+    const menuAudit = storyAxe(page).include(mobile ? ".ui-navigation-sheet" : "#storybook-root");
     if (!mobile) menuAudit.include(".ui-navigation-popover");
     expect((await menuAudit.analyze()).violations).toEqual([]);
     if (mobile) {
       // Radix keeps focus in the sheet and all navigation links meet the touch floor.
       for (let n = 0; n < 12; n++) await page.keyboard.press("Tab");
       expect(await region.evaluate(element => element.contains(document.activeElement))).toBe(true);
-      const targets = await region.locator("a,button").evaluateAll(elements => elements.filter(element => element.getBoundingClientRect().width).map(element => ({ text: element.textContent, height: element.getBoundingClientRect().height, width: element.getBoundingClientRect().width })));
+      const targets = await region.evaluate(dialog => Array.from(dialog.querySelectorAll("a,button"))
+        .map(element => {
+          const { height, width } = element.getBoundingClientRect();
+          return { text: element.textContent, height, width };
+        })
+        .filter(target => target.width));
       for (const target of targets) { expect(target.height, target.text ?? "control").toBeGreaterThanOrEqual(44); expect(target.width).toBeGreaterThanOrEqual(44); }
     }
     await page.keyboard.press("Escape");
@@ -120,7 +125,7 @@ for (const theme of ["light", "dark"]) for (const width of [390, 1440, 2560]) {
     expect(await header.locator(".ui-navigation-brand").boundingBox()).toEqual(before);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > Math.ceil(document.documentElement.getBoundingClientRect().width))).toBe(false);
     await expect(page.locator('footer[data-slot="site-footer"]')).toBeVisible();
-    expect((await new AxeBuilder({ page }).include("#storybook-root").analyze()).violations).toEqual([]);
+    expect((await storyAxe(page).include("#storybook-root").analyze()).violations).toEqual([]);
     mkdirSync("test-results/navigation", { recursive: true });
     await page.screenshot({ path: `test-results/navigation/${browserName}-${theme}-${width}.png`, fullPage: true });
     if (mobile) {
