@@ -61,6 +61,11 @@ describe("canonical return destination", () => {
     "https://user@abstorm.naeil.dev/",
     "https://x.storm.naeil.dev/",
     "https://storm.naeil.dev.evil.example/",
+    "https://x.deck.naeil.dev/",
+    "https://deck.naeil.dev.evil.example/",
+    "http://deck.naeil.dev/",
+    "https://deck.naeil.dev:444/",
+    "https://user@deck.naeil.dev/",
     "https://naeil.dev/with%0acontrol",
   ])("rejects %s", (value) => {
     expect(canonicalRedirect(value)).toBeNull();
@@ -72,6 +77,7 @@ describe("canonical return destination", () => {
     "https://abestimate.naeil.dev/a",
     "https://abstorm.naeil.dev/ko/runs/example?tab=1",
     "https://storm.naeil.dev/ko/runs/example?tab=1",
+    "https://deck.naeil.dev/ko/decks/example?tab=1",
   ])("allows exact canonical service %s", (value) =>
     expect(canonicalRedirect(value)).toBe(value),
   );
