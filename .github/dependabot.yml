@@ -9,6 +9,10 @@ updates:
       npm: {patterns: ["*"], update-types: [minor, patch]}
     ignore:
       - dependency-name: "@naeil/ui"
+      # Keep @types/node on the same major version as .node-version (Node 22),
+      # so the types describe only APIs the runtime actually has.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly, day: monday}
