@@ -60,5 +60,6 @@ export const Storm: Story = { render: () => <Example service="storm" /> };
 export const Home: Story = { render: () => <Example service="home" /> };
 export const Estimate: Story = { render: () => <Example service="estimate" /> };
 export const Jev: Story = { render: () => <Example service="jev" /> };
+export const Deck: Story = { render: () => <Example service="deck" /> };
 // Deliberate failing runtime fixture; never used by consuming applications.
 export const RuntimeViolation: Story = { render: () => <><Example service="estimate" /><style>{'body { font-size: 14px !important; }'}</style></> };

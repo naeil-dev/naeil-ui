@@ -109,3 +109,4 @@ export const Storm: Story = { render: args => <ServiceExample key={args.locale} 
 export const Home: Story = { render: args => <ServiceExample key={args.locale} service="home" locale={args.locale} /> };
 export const Estimate: Story = { render: args => <ServiceExample key={args.locale} service="estimate" locale={args.locale} /> };
 export const Jev: Story = { render: args => <ServiceExample key={args.locale} service="jev" locale={args.locale} /> };
+export const Deck: Story = { render: args => <ServiceExample key={args.locale} service="deck" locale={args.locale} /> };

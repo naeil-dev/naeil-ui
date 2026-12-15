@@ -1,6 +1,6 @@
 # NaeilServiceShell
 
-One owned-service frame for `storm` (formerly `abstorm`, still accepted during the move), `home`, `estimate` and `jev`. Use the shell and the root `NaeilThemeProvider`; CI runs `naeil-ui-conformance`. Standalone NaeilHeader/NaeilFooter and generic Navigation/SiteFooter retain their APIs. naeil.dev uses the same shell with `service="main"`: its catalog keeps Projects/Blog and has no service suffix.
+One owned-service frame for `storm` (formerly `abstorm`, still accepted during the move), `home`, `estimate`, `jev` and `deck`. Use the shell and the root `NaeilThemeProvider`; CI runs `naeil-ui-conformance`. Standalone NaeilHeader/NaeilFooter and generic Navigation/SiteFooter retain their APIs. naeil.dev uses the same shell with `service="main"`: its catalog keeps Projects/Blog and has no service suffix.
 
 ## Entries and setup
 
@@ -102,6 +102,49 @@ No root `className`, `style`, `id`, `data-*`, container classes, theme options o
 ### Recorded screens without a footer
 
 Use `footer={false}` for an explicitly recorded no-footer screen (for example Home login). Record the route and reason in the application's adoption evidence. Main and skip link stay intact. This does not add custom spacing or permit a replacement footer. It needs no CLI ignore: the shell still owns the frame.
+
+### Server-rendered pages (React island, 0.21.0)
+
+A non-React server (for example deck's Python server) may mount the shell from a small Vite/React entry with `createRoot`; `/naeil-shell` needs no framework. The shell renders the skip link, header, `<main id="main">` and footer itself, so it must be the page's only frame and the server's page content must end up inside the shell's main:
+
+- The server renders no `<main>`, `id="main"`, header or footer of its own; runtime conformance requires exactly one `main#main.ui-app-main`. Do not mount header and footer as two islands around server content.
+- Render the page content into a hidden holder, mount the shell into a separate empty slot, and move the holder's nodes into an element that React renders without children. React never touches children it did not create; moved nodes keep their event listeners and forms.
+- Start each page's content with the `PageHeader` markup: `<div class="ui-page-header"><div class="ui-page-header-text"><h1 class="text-foreground text-3xl font-semibold">…</h1></div></div>`. These are Tailwind utilities, so the entry's Tailwind build must also scan the server templates (`@source`).
+- Put the [head bootstrap](#first-painted-background-0181) first in every page's `<head>`, before the stylesheet: Vite's plugin writes it into the built `index.html`, and the server copies that script with its `data-naeil-theme-preference` attribute. Serve the three icons and render `naeilIcons.links` and the `Page — .naeil <service>` title from the server.
+- A Korean-only service passes `locale="ko"` and no `header.onLocaleChange`; the locale control then does not render. Pass `account` with an absolute central `loginHref` for signed-out pages; the shell never hides that control.
+
+```tsx
+import { useCallback } from "react";
+import { createRoot } from "react-dom/client";
+import { NaeilServiceShell } from "@naeil/ui/naeil-shell";
+import "./app.css"; // @import "@naeil/ui/fonts.css" and the shared styles; @source the server templates
+
+const holder = document.getElementById("page-content")!; // server-rendered, hidden
+const state = JSON.parse(document.getElementById("shell-state")!.textContent!);
+const account = state.signedIn
+  ? { status: "signed-in" as const, displayName: state.displayName,
+      onLogout: () => (document.getElementById("logout") as HTMLFormElement).submit() }
+  : { status: "signed-out" as const,
+      loginHref: "https://naeil.dev/login?next=" + encodeURIComponent(location.href) };
+function Content() {
+  // Idempotent: StrictMode and re-renders call the ref again.
+  const adopt = useCallback((target: HTMLDivElement | null) => {
+    if (target && holder.firstChild) target.append(...holder.childNodes);
+  }, []);
+  return <div ref={adopt} />;
+}
+createRoot(document.getElementById("shell")!).render(
+  <NaeilServiceShell service="deck" locale="ko" account={account}
+    header={{ appNavigation: state.navigation, currentHref: location.pathname }}>
+    <Content />
+  </NaeilServiceShell>);
+```
+
+The page content appears after the module runs. Keep the holder hidden until then so it does not paint outside the frame; without JavaScript the page shows no content. Logout and other account actions call the server from `account` callbacks.
+
+This pattern was checked on 2026-12-16 with a built Vite entry and static HTML pages served by Python's `http.server`: static conformance passed, and runtime conformance passed 8 of 8 cells on a short and a long page (signed in, Chromium). The skip link focused main, the server content ended up inside main and no locale control rendered.
+
+Static conformance follows only scripts in `<app>/index.html`, so keep `index.html` as the Vite input (fixed output names are fine) and run `naeil-ui-conformance --service deck --framework vite --app <entry dir>`. A library-mode build without `index.html` fails static adoption. Runtime mode measures the served pages: signed-out pages redirect to naeil.dev and fail the same-origin check, so pass a signed-in `--storage-state` (or a test-session `--header` against a local server). No `--no-account` route is needed when the service has no login page of its own.
 
 ## Browser identity
 

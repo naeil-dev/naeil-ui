@@ -162,7 +162,7 @@ describe("owned service profile", () => {
   });
   it("exports the readonly service catalog from standalone and provider entries", async () => {
     const core = await import("../../../naeil-locale/chrome");
-    expect(entry!.naeilServices).toEqual(["abstorm", "home", "estimate", "jev", "storm"]);
+    expect(entry!.naeilServices).toEqual(["abstorm", "home", "estimate", "jev", "storm", "deck"]);
     expect(core.naeilServices).toBe(entry!.naeilServices);
     expect(Object.isFrozen(core.naeilServices)).toBe(true);
   });
@@ -174,10 +174,11 @@ describe("owned service profile", () => {
       expect(helpers.naeilDocumentTitle("home")).toBe(".naeil home");
       expect(helpers.naeilDocumentTitle("home", "대시보드")).toBe("대시보드 — .naeil home");
       expect(helpers.naeilServiceName("estimate")).toBe(".naeil estimate");
+      expect(helpers.naeilDocumentTitle("deck", "발표 자료")).toBe("발표 자료 — .naeil deck");
       expect(() => helpers.naeilServiceName("Home" as never)).toThrow("Unknown naeil service");
     }
   });
-  it.each(["abstorm", "home", "estimate", "jev", "storm"] as const)("owns %s branding and destinations with no catalog or indicator", service => {
+  it.each(["abstorm", "home", "estimate", "jev", "storm", "deck"] as const)("owns %s branding and destinations with no catalog or indicator", service => {
     const element = header({ locale: "en", service });
     expect(element.html).toContain(`class="naeil-header-brand-suffix">${service}</span>`);
     expect(element.props.brand.props["aria-label"]).toBe(`.naeil ${service}`);
