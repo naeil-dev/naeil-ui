@@ -1,0 +1,10 @@
+# Default gitleaks rules, plus one narrow exception: frozen release inventories
+# map packaged file names to SHA-256 digests, and "package/dist/tokens.ts": <digest>
+# matches generic-api-key.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Release archive inventories hold only SHA-256 digests"
+targetRules = ["generic-api-key"]
+paths = ['''^docs/releases/[^/]+/archive\.json$''']

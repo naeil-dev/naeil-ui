@@ -2,6 +2,20 @@
 
 Current publication, hosted Docs and service adoption status live in [STATUS.md](https://github.com/naeil-dev/naeil-ui/blob/main/STATUS.md#current-state).
 
+## 0.21.0 — deck service id (unpublished candidate)
+
+### Added
+
+- Add the owned service id `deck` (`.naeil deck`, `https://deck.naeil.dev`): `NaeilServiceShell service="deck"`, standalone header/footer profiles, `naeilServiceName`/`naeilDocumentTitle`, conformance `--service deck`, and Storybook header/shell examples. naeil.dev's shared-login return already allows `https://deck.naeil.dev` (#91). Deck is not a Next locale service, so it has no `/naeil-locale` route registration, like Home. Other services need no change.
+- Document mounting the shell as a React island in server-rendered pages, with the static and runtime conformance commands for that setup ([shell guide](docs/components/naeil-shell.md#server-rendered-pages-react-island-0210)).
+
+### Changed since 0.20.0 (dependency updates merged to main)
+
+- **Peer `next-intl` moves from exact 4.14.8 to exact 4.16.2** (#88). Next services that use `/naeil-locale/*` must install `next-intl@4.16.2` with this release; with 4.14.8 installed, npm reports a peer conflict and pnpm warns. React-only `/naeil-shell` consumers are unaffected.
+- Runtime dependency `lucide-react` moves from `^0.575.0` to `^1.79.0`, and `@formatjs/icu-messageformat-parser` 3.5.1 → 3.5.23 (#84). Every icon the package imports still exists in 1.x (type check passes); a consumer that also imports `lucide-react` 0.x gets a second copy until it upgrades.
+- `fonts.css`: Noto Sans JP variable 5.3.0 → 5.3.1 font files, and the Japanese Latin Extended `unicode-range` widens from `U+20AD-20C0` to `U+20AD-20C4` (#84). Pretendard is unchanged.
+- Build tooling only (no API change): Style Dictionary 5 with the previous CSS length/duration transforms preserved (generated `theme.css` unchanged), tsup 9, React 19.3.1 for development, Storybook 10.6.9, Playwright 1.66.0.
+
 ## 0.20.0 — deprecated API removal (unpublished candidate)
 
 ### Removed

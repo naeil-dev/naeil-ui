@@ -3,8 +3,9 @@
 /**
  * Canonical owned-service identifiers; their spelling is the visible brand suffix.
  * `storm` replaces `abstorm` (renamed 2026-11-19); `abstorm` stays valid until that service has moved.
+ * `deck` (https://deck.naeil.dev) was added in 0.21.0.
  */
-export const naeilServices = Object.freeze(["abstorm", "home", "estimate", "jev", "storm"] as const);
+export const naeilServices = Object.freeze(["abstorm", "home", "estimate", "jev", "storm", "deck"] as const);
 export type NaeilService = typeof naeilServices[number];
 
 export function isNaeilService(value: unknown): value is NaeilService {

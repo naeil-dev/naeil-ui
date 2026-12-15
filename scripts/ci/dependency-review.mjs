@@ -61,10 +61,17 @@ async function review(path, before, after) {
 
 // Standalone consumer examples have manifests but no committed lock. Resolve
 // their old and new manifests in clean directories without running scripts.
+// A release PR pins the unpublished @naeil/ui version; its own dependencies are
+// reviewed through the root lockfile, so only third-party entries are resolved.
+export function withoutOwnPackage(manifest) {
+  const data = JSON.parse(manifest);
+  for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) delete data[field]?.['@naeil/ui'];
+  return JSON.stringify(data);
+}
 function fixtureLock(manifest) {
   const dir = mkdtempSync(join(tmpdir(), 'ui-fixture-lock-'));
   try {
-    writeFileSync(join(dir, 'package.json'), manifest);
+    writeFileSync(join(dir, 'package.json'), withoutOwnPackage(manifest));
     execFileSync('pnpm', ['install', '--lockfile-only', '--ignore-scripts', '--ignore-workspace'], {cwd: dir});
     return inventory(readFileSync(join(dir, 'pnpm-lock.yaml'), 'utf8'));
   } finally { rmSync(dir, {recursive: true, force: true}); }

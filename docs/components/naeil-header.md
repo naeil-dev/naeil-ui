@@ -28,7 +28,7 @@ Only provide `onLocaleChange` when the application's interface supports all thre
 
 | Prop | Contract |
 | --- | --- |
-| `service` | Opt-in `NaeilService`: `storm`, `home`, `estimate`, `jev` (`abstorm`, the former id of `storm`, stays valid during the move); exported readonly `naeilServices` lists these ids. Owns lowercase suffix/name, local `/` brand default and product-only tabs. The same entries export `naeilServiceName(service?)` (`.naeil` / `.naeil <service>`) and `naeilDocumentTitle(service?, page?)` (`Page — .naeil <service>`) for browser titles (0.14.0); `/naeil-header` and `/naeil-locale/chrome` are client modules, so Next server code imports them from `@naeil/ui/naeil-locale` instead. |
+| `service` | Opt-in `NaeilService`: `storm`, `home`, `estimate`, `jev`, `deck` (`abstorm`, the former id of `storm`, stays valid during the move); exported readonly `naeilServices` lists these ids. Owns lowercase suffix/name, local `/` brand default and product-only tabs. The same entries export `naeilServiceName(service?)` (`.naeil` / `.naeil <service>`) and `naeilDocumentTitle(service?, page?)` (`Page — .naeil <service>`) for browser titles (0.14.0); `/naeil-header` and `/naeil-locale/chrome` are client modules, so Next server code imports them from `@naeil/ui/naeil-locale` instead. |
 | `locale` | Required `en`, `ko` or `ja`; selects header-only copy. |
 | `resolveHref` | Resolves canonical unlocalized paths; defaults to the official localized site. |
 | `Link`, `currentHref`, `onNavigate` | Routing adapter, active destination and navigation interception inherited from Navigation. |
@@ -56,6 +56,7 @@ Standard header attributes and appropriate inherited [Navigation props](navigati
 | `service="home"` | Logo + `.naeil` + `home` | Service's own tabs | `/` |
 | `service="estimate"` | Logo + `.naeil` + `estimate` | Service's own flat/grouped tabs | `/` |
 | `service="jev"` | Logo + `.naeil` + `jev` | Empty for this single-screen service | `/` |
+| `service="deck"` | Logo + `.naeil` + `deck` | Service's own tabs | `/` |
 
 The accessible brand name is `.naeil <id>`. `brandHref` can override the local destination. No status dot or extra brand indicator is allowed. The DS fixes tab shape, position, size, spacing and all interaction states. Theme / locale / account retain the canonical presentation; the app supplies routing/guards, locale and shared account state.
 
