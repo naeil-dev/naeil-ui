@@ -61,6 +61,14 @@ jobs:
       - run: node --test scripts/consumer-font-notices.test.mjs
       - name: Separate website compatibility build
         run: make ci-site
+      - name: Project showcase acceptance on the built site (three browsers)
+        run: make ci-showcase
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: showcase-results
+          path: test-results/showcase/
+          if-no-files-found: ignore
       - name: Build and test compiled invitation boundary (synthetic local Auth/RPC)
         run: make ci-invite
       - name: Built-site locale journeys (sender off and on)

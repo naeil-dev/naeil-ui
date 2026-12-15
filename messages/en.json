@@ -213,6 +213,113 @@
       "title": "Page not found",
       "description": "The address may have changed or this page is no longer available.",
       "backHome": "Back to home"
+    },
+    "showcase": {
+      "ui": {
+        "play": "Play",
+        "pause": "Pause",
+        "soundOn": "Sound on",
+        "soundOff": "Sound off",
+        "captions": "Captions",
+        "transcript": "Read the video",
+        "playVideo": "Play the intro video",
+        "video": "{name} intro video",
+        "captionsLabel": "English captions",
+        "error": "The video can’t play. You can read what it shows below.",
+        "question": "Question:",
+        "back": "All projects",
+        "backLabel": "Other projects"
+      },
+      "projects": {
+        "co-storm-lab": {
+          "name": "Co-STORM-Lab",
+          "promise": "Before you decide, hear the objections first.",
+          "subline": "Ask one question. AI reviewers for legal, sales, quality and more hold a meeting, then hand you a one-page report with the conclusion and the conditions you missed.",
+          "status": "Experimental",
+          "access": "Personal use",
+          "videoNote": "The video shows a different example.",
+          "transcript": {
+            "0:00": "[Music] Have you looked at that decision from another side?",
+            "0:03": "An AI moderator invites reviewers to debate the issue.",
+            "0:06": "Three days before release, three of about 2,000 test payments triggered double charges.",
+            "0:09": "A fix and retest take five business days. Would hiding the retry button be enough?",
+            "0:12": "[Chimes] Payments, QA, sales, planning and contracts join the discussion.",
+            "0:16": "The payments reviewer cannot approve a launch based on hiding the button alone.",
+            "0:20": "QA calls for another review once the conditions are met.",
+            "0:24": "A follow-up prompts the reviewer to specify exclusions and change controls.",
+            "0:28": "The user adds that the known path is blocked, but the in-app browser is unverified.",
+            "0:32": "The reviewers revisit the workaround and the untested path.",
+            "0:34": "[Chime] A report compares full launch, limited launch and delay.",
+            "0:37": "Hold approval and prepare for a limited release or a delay.",
+            "0:40": "Other topics include supplier prices, delivery dates and AI at work.",
+            "0:44": "[Music fades] .naeil storm"
+          },
+          "problem": {
+            "title": "A decision made alone sees only one side.",
+            "body": "Sales looks at the schedule first, legal at the contract, quality at the risks. Review it alone, or ask an AI once and stop there, and you miss conditions someone in another role would have caught right away."
+          },
+          "how": {
+            "title": "Ask, watch, get the report.",
+            "steps": {
+              "input": {
+                "title": "Add your question and files",
+                "body": "Upload the decision you’re weighing and the documents to refer to.",
+                "alt": "Agenda screen. The topic to decide and its background are laid out on cards."
+              },
+              "debate": {
+                "title": "The AI reviewers meet",
+                "body": "A moderator takes each answer and puts it back to the next reviewer as a question. You can watch the whole conversation on screen.",
+                "alt": "Discussion screen. AI reviewers are linked around a moderator in the middle, and a speech bubble shows one reviewer re-examining another’s claim."
+              },
+              "report": {
+                "title": "Get the report",
+                "body": "The conclusion, its conditions, where opinions split and what to check next, all on one page.",
+                "alt": "Report screen. A one-line recommendation sits at the top, branching into three options, each with the conditions it depends on."
+              }
+            }
+          },
+          "output": {
+            "title": "You keep the reasons, not just the conclusion.",
+            "body": "Every report has the same six parts: key findings, new angles, evidence, conflicting readings, missing information, and what to check next.",
+            "alt": "Report screen. Key findings with citation numbers on the left, a panel showing the cited source on the right, and a bar at the top comparing results rerun under the same conditions.",
+            "caption": "Report screen mockup · example on a different topic",
+            "callouts": {
+              "source": {
+                "title": "Check the source",
+                "body": "Click the number next to a sentence to open the original text the AI actually read."
+              },
+              "rerun": {
+                "title": "Run it again and compare",
+                "body": "Rerun with the same files and the same reviewers, and see the results side by side."
+              },
+              "format": {
+                "title": "Always the same format",
+                "body": "You can see right away what changed since last time."
+              }
+            }
+          },
+          "proof": {
+            "title": "Asking once missed the trap. The meeting caught it.",
+            "question": "A company with no entity in Korea is asked by a Korean customer to “handle everything, customs included.” Should it agree?",
+            "sides": {
+              "miss": {
+                "label": "Asking an AI once",
+                "mark": "It didn’t clearly separate paying the duties for the customer from being responsible as the importer in Korea.",
+                "figure": "1/3",
+                "count": "It separated them in only 1 of 3 runs."
+              },
+              "catch": {
+                "label": "Working it through in a meeting",
+                "lead": "The deals reviewer pushed back: “Just paying the costs isn’t what the customer asked for.” ",
+                "mark": "The report warned: “Don’t present cost support as if it were the same service.”",
+                "figure": "6/6",
+                "count": "It separated them in all 6 runs."
+              }
+            },
+            "limit": "This was a small experiment: 2 topics, 3 runs per method. An AI did the scoring, and the law was not checked. When the same questions were asked one by one, a single AI also separated them most of the time. What made the difference was not the number of AIs, but taking the previous answer and asking back."
+          }
+        }
+      }
     }
   }
 }

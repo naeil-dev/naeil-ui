@@ -1,5 +1,6 @@
+/* eslint-disable @next/next/no-img-element -- pre-sized static showcase poster; no image-optimizer usage. */
 import { setRequestLocale } from "next-intl/server";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/site-link";
 import {
   Card,
@@ -10,6 +11,9 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/typography";
+import { ArrowRight, Play } from "lucide-react";
+import { showcases, stamp, type ShowcaseCopy } from "./showcases";
+import styles from "./[slug]/showcase.module.css";
 
 export default async function ProjectsPage({
   params,
@@ -24,6 +28,7 @@ export default async function ProjectsPage({
 
 function ProjectsContent() {
   const t = useTranslations("site");
+  const locale = useLocale();
 
   const PROJECTS = [
     {
@@ -41,6 +46,9 @@ function ProjectsContent() {
       <PageHeader title={t("projects.title")} description={t("projects.subtitle")} />
 
       <div className="grid gap-4">
+        {Object.entries(showcases).map(([slug, showcase]) => (
+          <ShowcaseCard key={slug} slug={slug} poster={`${showcase.media}/${locale}.jpg`} length={showcase.video?.length} copy={t.raw(`showcase.projects.${slug}`) as ShowcaseCopy} />
+        ))}
         {PROJECTS.map((project) => (
           <Link key={project.name} href={project.href}>
             <Card className="transition-colors hover:border-foreground/20">
@@ -67,5 +75,29 @@ function ProjectsContent() {
         ))}
       </div>
     </section>
+  );
+}
+
+function ShowcaseCard({ slug, poster, length, copy }: { slug: string; poster: string; length?: number; copy: ShowcaseCopy }) {
+  return (
+    <Link href={`/projects/${slug}`} className={`${styles.listing} ${styles.collection} ui-focus`}>
+      <Card>
+        <div className={styles.card}>
+          {length !== undefined && (
+            <div className={styles.thumb}>
+              <img src={poster} alt="" width={1920} height={1080} />
+              <span><Play size={14} fill="currentColor" aria-hidden />{stamp(length)}</span>
+            </div>
+          )}
+          <div className={styles.info}>
+            <h2 className={styles.cardName}>{copy.name}</h2>
+            <p className={styles.promise}>{copy.promise}</p>
+            <p>{copy.subline}</p>
+            <div className={styles.chips}><Badge variant="info">{copy.status}</Badge><Badge variant="outline">{copy.access}</Badge></div>
+          </div>
+          <ArrowRight aria-hidden />
+        </div>
+      </Card>
+    </Link>
   );
 }
