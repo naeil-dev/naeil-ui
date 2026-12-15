@@ -34,9 +34,13 @@ test("desktop hover preserves focus and the path into the menu", async ({ page }
   await expect(brand).toBeFocused();
   const buttonBox = (await trigger.boundingBox())!;
   const panelBox = (await panel.boundingBox())!;
+  const linkBox = (await panel.getByRole("link").first().boundingBox())!;
   // Cross the real portal gap, then remain on a menu link beyond the close grace.
+  // Resolve the link before entering the gap: locator.hover() runs its
+  // actionability checks while the pointer waits in the gap, and on a slow
+  // runner that wait alone can exceed the 180ms grace (Firefox CI run 49478217407).
   await page.mouse.move(buttonBox.x + 20, (buttonBox.y + buttonBox.height + panelBox.y) / 2);
-  await panel.getByRole("link").first().hover();
+  await page.mouse.move(linkBox.x + linkBox.width / 2, linkBox.y + linkBox.height / 2);
   await page.waitForTimeout(350);
   await expect(panel).toBeVisible();
   await page.mouse.move(1200, 700);
