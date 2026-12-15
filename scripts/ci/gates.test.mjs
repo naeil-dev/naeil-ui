@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compare, inventory } from './dependency-review.mjs';
+import { compare, inventory, withoutOwnPackage } from './dependency-review.mjs';
 import { requireSuccess, requiredNames } from './required-jobs.mjs';
 
 test('requires every named result and rejects omissions, duplicates and non-success conclusions', () => {
@@ -26,4 +26,8 @@ test('one advisory snapshot distinguishes existing, newly vulnerable, patched an
   assert.throws(() => compare(base, head, {sample: [{...finding, severity: 'unknown'}]}));
   assert.throws(() => compare(base, head, null));
   assert.throws(() => inventory('lockfileVersion: "9.0"\npackages: {}'));
+});
+test('fixture review resolves third-party dependencies without the unpublished own package', () => {
+  const manifest = JSON.stringify({dependencies: {'@naeil/ui': '0.21.0', react: '^19'}, devDependencies: {vite: '^8'}});
+  assert.deepEqual(JSON.parse(withoutOwnPackage(manifest)), {dependencies: {react: '^19'}, devDependencies: {vite: '^8'}});
 });
