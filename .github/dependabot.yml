@@ -19,4 +19,4 @@ updates:
     cooldown: {default-days: 7}
     open-pull-requests-limit: 5
     groups:
-      actions: {patterns: ["*"]}
+      actions: {patterns: ["*"], update-types: [minor, patch]}
