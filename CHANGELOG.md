@@ -2,6 +2,21 @@
 
 Current publication, hosted Docs and service adoption status live in [STATUS.md](https://github.com/naeil-dev/naeil-ui/blob/main/STATUS.md#current-state).
 
+## 0.22.0 — workspace screen layout (unpublished candidate)
+
+### Added
+
+- `NaeilServiceShell layout="workspace"` for tool screens with side-by-side panels (first consumer: deck's session screen). Main starts at the header's bottom and, from 768px, fills exactly the remaining viewport height with no page scroll; panels scroll on their own. The work area uses the full viewport width with the standard gutter (the header keeps its 1600px frame). No 48px page top, no 96px bottom and no footer (types accept only `footer={false}` with it; a JS/cast footer is ignored with a development warning). Below 768px the page scrolls and panels stack. From 768px the root shows the native scrollbar track (`overflow-y: scroll`) so the stable gutter matches scrolling pages and the header never shifts. The default `layout="page"` output is unchanged.
+- `WorkspaceBar` (from `/naeil-shell`, `/naeil-locale/chrome` and the root components entry): work bar frame (default 52px, 16/25px semibold `h1`, optional actions); `.ui-workspace-bar`, `.ui-workspace-title`, `.ui-workspace-bar-actions` and `.ui-workspace-body` markup for server-rendered pages.
+- Runtime conformance `--workspace <route>` (repeatable, comma-separated) swaps the page-rhythm assertions for workspace assertions (bar 44–64px, h1 16/25 or 20/29 weight 600, main from header bottom to viewport bottom, no page scroll at 1440, zero footers); `measureNaeilPage` adds `layout`, `mainTop`, `headerBottom`, `scrollHeight`, `workspaceBarCount`, `titleInWorkspaceBar` and `workspaceBarHeight`. Routes not listed must render the page layout.
+- Storybook **Brand/NaeilServiceShell → Deck workspace** (outline, slide, chat).
+
+### Fixed
+
+- A literal `footer={false}` in JSX no longer fails type checking on either shell entry (a typed variable already worked).
+
+See [workspace screens](docs/components/naeil-shell.md#workspace-screens-0220) and the [0.22.0 migration](docs/design/v2-migration.md#0220-consumer-migration).
+
 ## 0.21.0 — deck service id (unpublished candidate)
 
 ### Added

@@ -10,6 +10,7 @@ export {
   PageHeader,
   PageTitle,
   SectionTitle,
+  WorkspaceBar,
   pageTitleClass,
   sectionTitleClass,
 } from "./typography";

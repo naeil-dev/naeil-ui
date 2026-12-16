@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import { NaeilServiceShell, NaeilThemeProvider, PageHeader, naeilIcons, type NaeilServiceShellProps } from "../../../components/naeil-shell";
-import { NaeilServiceShell as ProviderShell, NaeilThemeProvider as ProviderTheme } from "../../../naeil-locale/chrome";
+import { NaeilServiceShell, NaeilThemeProvider, PageHeader, WorkspaceBar, naeilIcons, type NaeilServiceShellProps } from "../../../components/naeil-shell";
+import { NaeilServiceShell as ProviderShell, NaeilThemeProvider as ProviderTheme, WorkspaceBar as ProviderWorkspaceBar } from "../../../naeil-locale/chrome";
 import { NaeilMessagesProvider } from "../../../components/naeil-messages-context";
 import { loadSharedMessages } from "../../../naeil-locale/messages";
 import { naeilIcons as serverIcons } from "../../../naeil-locale";
@@ -84,6 +84,47 @@ describe("owned service shell", () => {
     expect(html).toContain("本文へスキップ");
     expect(html).toContain('id="main"');
     expect(html).not.toContain("<footer");
+  });
+  describe("workspace layout", () => {
+    const bar = <WorkspaceBar title="Quarterly deck" actions={<button>Export</button>} />;
+    it("marks the frame, keeps the skip link and main, and renders no footer", () => {
+      const html = render({ service: "deck", locale: "ko", layout: "workspace", mainLabel: "Deck", children: bar });
+      expect(html).toContain('<div class="ui-service-shell" data-naeil-shell="" data-naeil-shell-layout="workspace">');
+      expect(html).toContain('<a class="ui-skip-link" href="#main">');
+      expect(html).toMatch(/<main id="main" tabindex="-1" class="ui-app-frame ui-app-main" aria-label="Deck">/);
+      expect(html).not.toContain("<footer");
+      expect(html).toContain('<div class="ui-workspace-bar"><h1 class="ui-workspace-title">Quarterly deck</h1><div class="ui-workspace-bar-actions"><button>Export</button></div></div>');
+      expect(ProviderWorkspaceBar).toBe(WorkspaceBar);
+    });
+    it("leaves page output unchanged by default and for an explicit page layout", () => {
+      const props = { service: "estimate", locale: "en", children: "Content" } as const;
+      expect(render({ ...props, layout: "page" })).toBe(render(props));
+      expect(render(props)).not.toContain("data-naeil-shell-layout");
+    });
+    it("drops a cast footer and an unknown layout, warning only in development", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        vi.stubEnv("NODE_ENV", "development");
+        const workspace = render({ service: "deck", locale: "en", layout: "workspace", footer: { resolveHref: (path: string) => path } } as unknown as NaeilServiceShellProps);
+        expect(workspace).not.toContain("<footer");
+        const unknown = render({ service: "deck", locale: "en", layout: "dashboard" } as unknown as NaeilServiceShellProps);
+        expect(unknown).toBe(render({ service: "deck", locale: "en" }));
+        expect(warn.mock.calls.map(([message]) => message)).toEqual(expect.arrayContaining([
+          expect.stringContaining('layout="workspace" renders no footer'), expect.stringContaining('ignores layout="dashboard"')]));
+      } finally { vi.unstubAllEnvs(); warn.mockRestore(); }
+    });
+    it("rejects a footer with the workspace layout on both entries", () => {
+      const base = { service: "deck", locale: "ko", layout: "workspace" } as const;
+      const ok = <NaeilServiceShell {...base} footer={false} />;
+      const pageWithoutFooter = <ProviderShell service="home" locale="en" footer={false} />;
+      // @ts-expect-error workspace screens have no footer
+      const footer = <NaeilServiceShell {...base} footer={{}} />;
+      // @ts-expect-error provider entry shares the closed workspace contract
+      const provider = <ProviderShell {...base} footer={{ resolveHref: (path: string) => path }} />;
+      // @ts-expect-error layout is a closed union
+      const layout = <NaeilServiceShell service="deck" locale="ko" layout="dashboard" />;
+      expect([ok, pageWithoutFooter, footer, provider, layout]).toHaveLength(5);
+    });
   });
   it.each(["ko", "ja", "en"] as const)("matches provider-backed output in %s", async locale => {
     const props = { service: "estimate", locale, children: "Content" } as const;

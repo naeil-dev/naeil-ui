@@ -46,3 +46,20 @@ export function PageHeader({ title, description, actions, titleId, className, ..
     </div>
   );
 }
+
+type WorkspaceBarProps = Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
+  title: React.ReactNode;
+  /** Screen-level actions, aligned to the end and wrapping on narrow screens. */
+  actions?: React.ReactNode;
+  titleId?: string;
+};
+
+/** Thin work bar for `layout="workspace"` shells: 16/25 semibold h1, 8px block padding, bottom border. */
+export function WorkspaceBar({ title, actions, titleId, className, ...props }: WorkspaceBarProps) {
+  return (
+    <div className={cn("ui-workspace-bar", className)} {...props}>
+      <h1 id={titleId} className="ui-workspace-title">{title}</h1>
+      {actions ? <div className="ui-workspace-bar-actions">{actions}</div> : null}
+    </div>
+  );
+}

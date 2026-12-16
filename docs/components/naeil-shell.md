@@ -76,6 +76,7 @@ import { NaeilServiceShell, PageHeader } from "@naeil/ui/naeil-shell";
 | `header` | Only `appNavigation`, `currentHref`, `brandHref`, `labels`, `resolveHref`, `onLocaleChange`, `mobileOpen`, `onMobileOpenChange`. No header DOM/ARIA attributes or ids; the shell owns the header element. Navigation `labels` supplies accessible names. Standalone `NaeilHeader` retains its id/aria/dir contract outside the shell. |
 | `footer` | `resolveHref` or recorded `false`; defaults to the canonical full footer. `meta` remains in the public compatibility API, but owned services leave it empty (no meta row). |
 | `mainLabel` | Accessible label of main |
+| `layout` | Optional, since 0.22.0: `"page"` (default, unchanged output) or `"workspace"` for tool screens; see [Workspace screens](#workspace-screens-0220). With `"workspace"` the types accept only `footer={false}` or no footer. |
 
 The shell renders provider → `<div className="ui-service-shell" data-naeil-shell="">` containing `.ui-skip-link` targeting `#main` → service header → `<main id="main" tabIndex={-1} className="ui-app-frame ui-app-main" aria-label={mainLabel}>` → service footer. Skip text is shared `naeil.shell.skipToContent`: 본문으로 건너뛰기 / 本文へスキップ / Skip to content. Enter on the focused skip link moves focus to main.
 
@@ -145,6 +146,68 @@ The page content appears after the module runs. Keep the holder hidden until the
 This pattern was checked on 2026-12-16 with a built Vite entry and static HTML pages served by Python's `http.server`: static conformance passed, and runtime conformance passed 8 of 8 cells on a short and a long page (signed in, Chromium). The skip link focused main, the server content ended up inside main and no locale control rendered.
 
 Static conformance follows only scripts in `<app>/index.html`, so keep `index.html` as the Vite input (fixed output names are fine) and run `naeil-ui-conformance --service deck --framework vite --app <entry dir>`. A library-mode build without `index.html` fails static adoption. Runtime mode measures the served pages: signed-out pages redirect to naeil.dev and fail the same-origin check, so pass a signed-in `--storage-state` (or a test-session `--header` against a local server). No `--no-account` route is needed when the service has no login page of its own.
+
+### Workspace screens (0.22.0)
+
+Tool screens that work in side-by-side panels (deck's session screen: outline, slide, chat) use `layout="workspace"`. It is a single explicit opt-in; without it the shell output is byte-identical to 0.21.0.
+
+- The shared header is unchanged. The frame gets `data-naeil-shell-layout="workspace"`; main keeps `id="main"`, `tabIndex={-1}`, `ui-app-frame ui-app-main`, `mainLabel` and the frame's gutters (its 1600px cap is lifted; see Width). The skip link still targets `#main`.
+- Main starts at the header's bottom border (no 48px page top) and has no 96px bottom padding. **No footer**: types reject a footer object with `layout="workspace"` (only `footer={false}` or none); a JavaScript/cast footer is ignored with one development warning. No `--no-footer` exception is needed.
+- **Width.** The work area (bar and panels) uses the full viewport width with the standard page gutter `clamp(16px, 2.4vw, 40px)`; it is not capped at the 1600px frame, so a 1920px screen has no empty sides. The shared header keeps its 1600px frame, exactly as on every other screen.
+- **Height, 768px (`48rem`) and wider.** The frame is exactly `100dvh` and main is exactly the remaining height (`100dvh` − 65px header); the page does not scroll. Inside main, the bar keeps its own height and every other direct child of main (and any `.ui-workspace-body` inside main) gets `flex: 1 1 0; min-height: 0`: the work area runs from the bar's bottom to the viewport bottom. The panels and their widths belong to the service; give each panel `overflow: auto` (and `min-height: 0` in a grid/flex row) so the panels scroll individually. Content that does not scroll inside a panel overflows the page, which runtime conformance reports.
+- **Narrower than 768px (390px phones).** The page scrolls instead: the frame and main are at least the viewport tall and the panels stack into one column at their natural height. Three nested fixed-height scrollers on an 844px touch screen would each get about 230px and trap scrolling, so the native page scroll is kept. 768px is the width at which the shared header switches between its mobile and desktop rows; use the same breakpoint (`md:`) for the panels.
+- **Scrollbar strip.** The page root keeps `scrollbar-gutter: stable` (unchanged), so the header does not move sideways when navigating between a scrolling list and the non-scrolling workspace. With classic (non-overlay) scrollbars a stable gutter on a non-scrolling page is an empty strip that the header's bottom border stops short of, and Chromium paints it with the root background colour only (no images), so it cannot be painted to match the header. From 768px a workspace page therefore sets `overflow-y: scroll` on the root: the strip shows the same native scrollbar track as on scrolling pages, without a thumb. Checked in Chromium (macOS, classic scrollbars) in light and dark: header position and gutter width are identical on both screens, and the workspace strip is uniform from top to bottom and matches the list page's bare track (Chromium draws the disabled dark track 2 levels lighter, 45 vs 43). Firefox and WebKit on macOS use overlay scrollbars in the test runner (no gutter), so there the check confirms only that the header does not move; Linux CI runs the same test with that platform's scrollbars. Overlay scrollbars show no strip at all.
+- **Work bar.** The service supplies the bar's content; the `.ui-workspace-bar` class gives it its frame: a flex row with the title at the start and optional actions at the end (wrapping), `4px` block padding, a 1px `--border` bottom border and a minimum height of one control plus 12px. **Default: 52px**, `h1` 16/25px weight 600 (`--text-base`, `--text-base--line-height`, `--font-weight-semibold`, the component-title role) — 56px at narrow widths where the control height is 44px. Content may make it taller; conformance accepts **44–64px**. The h1 may instead use the section-title role 20/29px (`text-xl` on `.ui-workspace-title`, a Tailwind utility the server templates must be scanned for). `WorkspaceBar` renders this markup.
+- Accessibility: one main landmark, the skip link and one `h1` (in the bar) stay; give scrollable panels an accessible name (`<section aria-label>`) and `tabIndex={0}` when they contain no focusable element so keyboard users can scroll them.
+
+```tsx
+import { NaeilServiceShell, WorkspaceBar } from "@naeil/ui/naeil-shell"; // or /naeil-locale/chrome
+
+<NaeilServiceShell service="deck" locale="ko" layout="workspace" account={account}
+  mainLabel={deckTitle} header={{ appNavigation, currentHref }}>
+  <WorkspaceBar title={deckTitle} actions={<Button size="sm" variant="secondary">내보내기</Button>} />
+  <div className="grid gap-4 py-4 md:grid-cols-[240px_minmax(0,1fr)_320px] md:grid-rows-[minmax(0,1fr)]">
+    <section aria-label="개요" tabIndex={0} className="min-h-0 md:overflow-auto">…</section>
+    <section aria-label="슬라이드" tabIndex={0} className="min-h-0 md:overflow-auto">…</section>
+    <section aria-label="대화" tabIndex={0} className="min-h-0 md:overflow-auto">…</section>
+  </div>
+</NaeilServiceShell>
+```
+
+`WorkspaceBar` accepts `title`, `actions`, `titleId`, `className` and div attributes, like `PageHeader`. It is exported from `/naeil-shell`, `/naeil-locale/chrome` and the root components entry. The Storybook story **Brand/NaeilServiceShell → Deck workspace** shows the deck screen in ko/ja/en (`shellLocale`).
+
+**Server-rendered workspace (React island).** Follow [the island recipe](#server-rendered-pages-react-island-0210) with two changes: pass `layout="workspace"` and render the work bar markup instead of the `PageHeader` markup. The bar uses only shared component classes, so no Tailwind scan is needed for it:
+
+```html
+<div class="ui-workspace-bar">
+  <h1 class="ui-workspace-title">분기 보고 덱</h1>
+  <div class="ui-workspace-bar-actions"><!-- optional buttons --></div>
+</div>
+<div class="ui-workspace-body deck-panels"><!-- outline / slide / chat sections, each overflow:auto --></div>
+```
+
+The island moves the holder's nodes into an element React renders; in a workspace that element sits between main and the bar, so render it with `display: contents` so the bar and the panel container lay out as main's flex items, and mark the panel container `ui-workspace-body` (the sizing rule above selects main's direct children, and `ui-workspace-body` also matches through the wrapper):
+
+```tsx
+function Content() {
+  const adopt = useCallback((target: HTMLDivElement | null) => {
+    if (target && holder.firstChild) target.append(...holder.childNodes);
+  }, []);
+  return <div ref={adopt} style={{ display: "contents" }} />;
+}
+createRoot(document.getElementById("shell")!).render(
+  <NaeilServiceShell service="deck" locale="ko" layout="workspace" account={account}
+    header={{ appNavigation: state.navigation, currentHref: location.pathname }}>
+    <Content />
+  </NaeilServiceShell>);
+```
+
+Runtime conformance: list each workspace route with repeatable `--workspace` (see [runtime checks](#runtime-ci-and-reusable-measurements)):
+
+```sh
+naeil-ui-conformance --service deck --url http://127.0.0.1:8000 \
+  --routes /decks,/decks/1 --workspace /decks/1 --storage-state ./signed-in.json
+```
 
 ## Browser identity
 
@@ -243,6 +306,8 @@ For every route, the CLI creates four fresh contexts: 1440×900 and 390×844 und
 - Body font-size is 16px and line-height is 25px; fresh html has `dark` under either OS scheme.
 - Icon links resolve against the actual document URL, must have that same origin, and match `naeilIcons.links` by rel/href pathname/type. Next query strings and repeated sizes variants are accepted. ICO links must not list 32x32 so the canonical SVG remains preferred.
 - `document.title` ends with `naeilServiceName(service)`.
+- The frame's layout must match the route: `page` unless the route is listed with repeatable `--workspace /a,/b` (each must appear in `--routes`), which requires `workspace`.
+- On `--workspace` routes the page-rhythm items above (header → h1 48px, 32/42 h1, 12px description, 32px PageHeader gap, 96px/footer fill) are replaced by: main top = header bottom ±0.5; the first h1 inside main is inside `.ui-workspace-bar`, that bar is 44–64px tall, and the h1 is 16/25px or 20/29px with weight 600; zero footers; at 1440×900 main bottom = viewport bottom ±0.5 and `documentElement.scrollHeight` ≤ viewport height (no page scroll); at 390×844 main bottom reaches at least the viewport bottom (the page may scroll). Frame/main/header counts, account, footer meta, body text, dark default, icons and title checks still apply.
 
 `measureNaeilPage` also records viewport height, terminal content bottom, footer height/bottom/viewport gap, owned-shell `footerMetaTexts`, main bottom, configured body family and `renderedFonts`. In-page execution returns `renderedFonts.status="not measured"`: computed font-family does not identify the drawn face. The Chromium CLI fills a visible existing baseline body-text sample’s CDP `CSS.getPlatformFontsForNode` family/glyph/custom-font evidence and reports its status separately. Firefox/WebKit callers retain "not measured"; it is never fabricated as a font pass. The sample selector/text are retained. This aggregate font record is diagnostic, not a per-script font assertion; the live comparison and Chromium frame-font tests isolate Latin/digit/Japanese samples.
 
@@ -257,4 +322,4 @@ const measurements: NaeilPageMeasurements = await page.evaluate(measureNaeilPage
 expect(measurements.headerTitle).toBeCloseTo(48, 1);
 ```
 
-Call after the title is visible and fonts are ready. Missing required elements return null measurements, permitting a test to report the absent element. Results include `accountCount`, `pageHeaderContent`, the actual document `url`, and absolute icon hrefs. The function closes over no module state and can be serialized directly by Playwright.
+Since 0.22.0 the result also has `layout` (`"page"`/`"workspace"` from the frame, `null` without one), `mainTop` and `headerBottom` (viewport px), `scrollHeight` (`document.documentElement.scrollHeight`), `workspaceBarCount` (`.ui-workspace-bar` inside main), `titleInWorkspaceBar` (whether main's first h1 is inside one; `null` without an h1) and `workspaceBarHeight` (border-box height of that bar; `null` otherwise). Call after the title is visible and fonts are ready. Missing required elements return null measurements, permitting a test to report the absent element. Results include `accountCount`, `pageHeaderContent`, the actual document `url`, and absolute icon hrefs. The function closes over no module state and can be serialized directly by Playwright.

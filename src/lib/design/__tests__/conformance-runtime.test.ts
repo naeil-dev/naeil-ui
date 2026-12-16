@@ -20,8 +20,38 @@ const passing = (): NaeilPageMeasurements => ({
   titleSize: 32, titleLineHeight: 42, titleWeight: 600, bodySize: 16, dark: true,
   pageHeaderContent: 32, url: 'https://estimate.example/settings',
   title: "Settings — .naeil estimate", icons: naeilIcons.links.map(link => ({...link})),
+  layout: 'page', mainTop: 0, headerBottom: 65, scrollHeight: 1196, workspaceBarCount: 0, titleInWorkspaceBar: false, workspaceBarHeight: null,
+});
+const workspace = (): NaeilPageMeasurements => ({
+  ...passing(), layout: 'workspace', contentBottom: 880, footerHeight: null, footerBottom: null, footerViewportGap: null,
+  mainTop: 65, headerBottom: 65, mainBottom: 900, scrollHeight: 900, footerCount: 0, contentFooter: null,
+  headerTitle: 16, titleDescription: null, pageHeaderContent: null, titleSize: 16, titleLineHeight: 25,
+  workspaceBarCount: 1, titleInWorkspaceBar: true, workspaceBarHeight: 52, title: "Quarterly report — .naeil deck", url: 'https://deck.example/decks/1',
 });
 describe("runtime conformance measurements", () => {
+  it('accepts a workspace route at desktop and mobile widths', () => {
+    expect(assessNaeilPage(workspace(), {service: 'deck', workspace: true})).toEqual([]);
+    // 390px: the page may scroll; main must still reach the viewport bottom.
+    expect(assessNaeilPage({...workspace(), viewportHeight: 844, mainBottom: 1400, scrollHeight: 1400}, {service: 'deck', workspace: true, viewportWidth: 390})).toEqual([]);
+    expect(assessNaeilPage({...workspace(), viewportHeight: 844, mainBottom: 600}, {service: 'deck', workspace: true, viewportWidth: 390})).toEqual([expect.stringContaining('main bottom')]);
+  });
+  it.each([
+    ['mainTop', 113, 'header → main'], ['mainBottom', 850, 'main bottom → viewport bottom'], ['scrollHeight', 1200, 'page scroll height'],
+    ['titleInWorkspaceBar', false, 'h1 in .ui-workspace-bar'], ['titleInWorkspaceBar', null, 'h1 in .ui-workspace-bar'],
+    ['titleSize', 32, 'h1 font-size/line-height'], ['titleLineHeight', 29, 'h1 font-size/line-height'], ['titleWeight', 500, 'h1 weight'],
+    ['workspaceBarHeight', 43.5, 'work bar height'], ['workspaceBarHeight', 64.5, 'work bar height'], ['workspaceBarHeight', null, 'work bar height'],
+    ['footerCount', 1, 'footer count'], ['layout', 'page', 'shell layout'], ['bodySize', 14, 'body font-size'], ['dark', false, 'fresh html dark'],
+  ])('rejects workspace %s = %s', (key, value, message) => {
+    expect(assessNaeilPage({...workspace(), [key]: value}, {service: 'deck', workspace: true})).toContainEqual(expect.stringContaining(message));
+  });
+  it('accepts the bar height range and both title roles', () => {
+    for (const workspaceBarHeight of [44, 52, 64]) expect(assessNaeilPage({...workspace(), workspaceBarHeight}, {service: 'deck', workspace: true})).toEqual([]);
+    expect(assessNaeilPage({...workspace(), titleSize: 20, titleLineHeight: 29}, {service: 'deck', workspace: true})).toEqual([]);
+  });
+  it('rejects a workspace shell on a route not recorded with --workspace, and the reverse', () => {
+    expect(assessNaeilPage(workspace(), {service: 'deck'})).toContainEqual(expect.stringContaining('shell layout: workspace (expected page)'));
+    expect(assessNaeilPage({...passing(), title: 'Settings — .naeil deck'}, {service: 'deck', workspace: true})).toContainEqual(expect.stringContaining('shell layout: page (expected workspace)'));
+  });
   it('rejects nonempty owned-shell footer meta while allowing absent/empty meta', () => {
     expect(assessNaeilPage({...passing(), footerMetaTexts: ['v1.2.3']}, {service: 'estimate'}))
       .toContain('footer meta must be empty on owned-service shells: ["v1.2.3"]');
@@ -103,6 +133,7 @@ it.each([
   [['--expect-status', '/=invalid'], '--expect-status requires an HTTP status'],
   [['--expect-status', '/=200', '--expect-status', '/=404'], 'Duplicate --expect-status'],
   [['--allow-redirect', '/=https://other.example/'], '--allow-redirect target must be a local /path'],
+  [['--workspace', '/unlisted'], 'Every --workspace route must be listed in --routes'],
   [['--storage-state', '/missing/fixture-state.json'], 'Cannot read --storage-state'],
 ])('rejects invalid runtime options before launching a browser: %s', (args, message) => {
   const result = spawnSync(process.execPath, ['bin/naeil-ui-conformance.mjs', '--service', 'estimate', '--url', 'http://127.0.0.1:1', '--routes', '/', ...args], {encoding:'utf8'});
