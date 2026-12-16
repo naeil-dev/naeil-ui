@@ -24,7 +24,7 @@ ci-full: ci-fast
 	pnpm check:package
 	$(MAKE) ci-paint
 	node --test scripts/consumer-font-notices.test.mjs
-	$(MAKE) ci-site ci-invite ci-language
+	$(MAKE) ci-site ci-showcase ci-invite ci-language
 	pnpm build:storybook
 	pnpm test:browser
 	$(MAKE) ci-reference
@@ -35,11 +35,15 @@ ci-paint:
 	npm pack --ignore-scripts --json --pack-destination "$$dir" > "$$dir/pack.json" && \
 	NAEIL_UI_PAINT_ARCHIVE="$$dir/$$(node -p 'require(process.argv[1])[0].filename' "$$dir/pack.json")" pnpm test:theme-paint
 
-ci-site ci-invite ci-language: export NEXT_PUBLIC_SUPABASE_URL = http://127.0.0.1:55431
-ci-site ci-invite ci-language: export NEXT_PUBLIC_SUPABASE_ANON_KEY = fixture-anon
+ci-site ci-showcase ci-invite ci-language: export NEXT_PUBLIC_SUPABASE_URL = http://127.0.0.1:55431
+ci-site ci-showcase ci-invite ci-language: export NEXT_PUBLIC_SUPABASE_ANON_KEY = fixture-anon
 
 ci-site:
 	pnpm build
+
+# Project showcase on the ci-site build: axe, video, Korean copy/wrap, naeil-ui card, three browsers.
+ci-showcase:
+	node scripts/showcase-acceptance.mjs
 
 ci-invite:
 	NAEIL_INVITE_DIST_DIR=.next-console-invite pnpm exec next build --webpack

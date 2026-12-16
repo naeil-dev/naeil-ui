@@ -3,10 +3,12 @@ import { locales, type Locale } from "@/i18n/config";
 import { localeMetadata } from "@/naeil-locale/server";
 import { getAllPosts } from "@/lib/blog";
 import { siteUrl } from "@/lib/site-metadata";
+import { showcaseSlugs } from "./[locale]/(content)/projects/showcases";
 
 const staticPages = [
   "/",
   "/projects",
+  ...showcaseSlugs.map((slug) => `/projects/${slug}`),
   "/design",
   "/blog",
 ];

@@ -50,7 +50,7 @@ export function defineLocaleService(service: NaeilLocaleService): NaeilLocaleSer
   for (const exception of service.uiProtocolExceptions ?? []) if (exception.includes("[") || !paths.includes(exception)) throw new Error("Protocol UI exceptions must be exact registered routes");
   return Object.freeze({ ...service, routes: Object.freeze(service.routes.map(route => typeof route === "string" ? route : Object.freeze({ ...route }))), protocolPrefixes: Object.freeze([...(service.protocolPrefixes ?? [])]), uiProtocolExceptions: Object.freeze([...(service.uiProtocolExceptions ?? [])]) });
 }
-const main = defineLocaleService({ id: "main", origin: origins.main, routes: ["/", "/projects", "/design", "/blog", "/blog/[slug]", "/login", { path: "/login/change-password", protected: true }] });
+const main = defineLocaleService({ id: "main", origin: origins.main, routes: ["/", "/projects", "/projects/[slug]", "/design", "/blog", "/blog/[slug]", "/login", { path: "/login/change-password", protected: true }] });
 const stormRoutes = ["/", "/new", "/runs/[id]", "/runs/[id]/report", "/experts"].map(path => ({ path, protected: true }));
 export const naeilServices = {
   // `storm` replaces `abstorm` (renamed 2026-11-19); both stay registered during the move.
