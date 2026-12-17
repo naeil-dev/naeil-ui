@@ -35,6 +35,28 @@ test('runtime CLI enforces route-specific no-footer and reports actual divergenc
   expect(broken.code, broken.stdout + broken.stderr).toBe(1);
   expect(broken.stdout).toContain('body font-size: 14');
 });
+test('runtime CLI swaps page rhythm for workspace assertions on --workspace routes', async ({baseURL}) => {
+  test.setTimeout(120000);
+  const deck = (suffix = '') => `/iframe.html?id=brand-naeilserviceshell--deck-workspace-layout&viewMode=story&shellLocale=ko${suffix}`;
+  // Includes the server-rendered island variant (display:contents wrapper + .ui-workspace-body).
+  const accepted = await cli(baseURL!, [deck(), deck('&island')], ['--service', 'deck', '--workspace', `${deck()},${deck('&island')}`]);
+  expect(accepted.code, accepted.stdout + accepted.stderr).toBe(0);
+  expect(accepted.stdout).toContain('8 checks, 0 failures');
+  // Not recorded as a workspace: page rhythm applies and the layout mismatch is reported.
+  const unmarked = await cli(baseURL!, [deck()], ['--service', 'deck']);
+  expect(unmarked.code, unmarked.stdout + unmarked.stderr).toBe(1);
+  expect(unmarked.stdout).toContain('shell layout: workspace (expected page)');
+  // A page-layout screen recorded as a workspace fails the other way.
+  const page = route('estimate');
+  const wrong = await cli(baseURL!, [page], ['--workspace', page]);
+  expect(wrong.code, wrong.stdout + wrong.stderr).toBe(1);
+  expect(wrong.stdout).toContain('shell layout: page (expected workspace)');
+  // Panels that do not scroll push the page past the viewport.
+  const overflow = deck('&workspaceOverflow');
+  const scrolled = await cli(baseURL!, [overflow], ['--service', 'deck', '--workspace', overflow]);
+  expect(scrolled.code, scrolled.stdout + scrolled.stderr).toBe(1);
+  expect(scrolled.stdout).toContain('page scroll height');
+});
 test('real shell login pages need an explicit runtime account exception', async ({baseURL}) => {
   test.setTimeout(90000);
   const login=route('estimate','en','&shellAuth=out&noFooter&loginPage');

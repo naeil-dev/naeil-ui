@@ -24,7 +24,7 @@ Start application layouts with the [shared navigation/footer selection and frame
 | SiteFooter | [SiteFooter](./navigation.md) | UI / SiteFooter / Usage |
 | NaeilFooter | [NaeilFooter](./naeil-footer.md) | Brand / NaeilHeader / ReferenceFull, ReferenceCompact |
 | NaeilHeader and account control | [NaeilHeader](./naeil-header.md) | Brand / NaeilHeader / Usage, JapaneseApplication, AccountStates |
-| NaeilServiceShell, theme provider and PageHeader | [NaeilServiceShell](./naeil-shell.md) | Brand / NaeilServiceShell / Abstorm, Home, Estimate, Jev |
+| NaeilServiceShell, theme provider, PageHeader and WorkspaceBar (`layout="workspace"`) | [NaeilServiceShell](./naeil-shell.md) | Brand / NaeilServiceShell / Abstorm, Home, Estimate, Jev, Deck, Deck workspace |
 
 [Owned-service language runtime](naeil-locale.md) documents `/naeil-locale`, `/client`, `/server`, `/messages`, `/checker` and `/chrome`. Owned Next services under the shared provider import shell/provider/PageHeader/account from `/naeil-locale/chrome`; standalone React services use `/naeil-shell` and `/naeil-header` for account presentation. Standalone header/footer adapters remain available.
 

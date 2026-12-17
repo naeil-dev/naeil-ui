@@ -20,7 +20,7 @@ export async function resolveConsumerPlaywright(app) {
 }
 
 /** Pure assessment so consumers can retain the exact failed measurements in reports. */
-export function assessNaeilPage(value, {service, noFooter = false, noAccount = false, viewportWidth = 1440}) {
+export function assessNaeilPage(value, {service, noFooter = false, noAccount = false, viewportWidth = 1440, workspace = false}) {
   const errors = [];
   const exact = (name, actual, expected) => { if (actual !== expected) errors.push(`${name}: ${actual} (expected ${expected})`); };
   const gap = (name, actual, expected) => { if (actual === null || !Number.isFinite(actual) || Math.abs(actual - expected) > 0.5) errors.push(`${name}: ${actual} (expected ${expected} ±0.5px)`); };
@@ -28,31 +28,51 @@ export function assessNaeilPage(value, {service, noFooter = false, noAccount = f
   exact('main count', value.mainCount, 1); exact('main#main.ui-app-main count', value.ownedMainCount, 1);
   exact('header count', value.headerCount, 1);
   if (viewportWidth === 1440 && !noAccount && !(Number.isFinite(value.accountCount) && value.accountCount >= 1)) errors.push(`header account count: ${value.accountCount} (expected at least 1)`);
-  gap('header → h1', value.headerTitle, 48);
-  exact('h1 font-size', value.titleSize, 32); exact('h1 line-height', value.titleLineHeight, 42); exact('h1 weight', value.titleWeight, 600);
-  if (value.titleDescription !== null) gap('h1 → description', value.titleDescription, 12);
-  if (value.pageHeaderContent !== null) gap('PageHeader → content', value.pageHeaderContent, 32);
-  exact('footer count', value.footerCount, noFooter ? 0 : 1);
   if (value.frameCount > 0) {
+    exact('shell layout', value.layout, workspace ? 'workspace' : 'page');
     if (!Array.isArray(value.footerMetaTexts)) errors.push('footer meta: not measured on owned-service shell');
     else {
       const texts = value.footerMetaTexts.map(text => text.replace(/\s+/g, ' ').trim()).filter(Boolean);
       if (texts.length) errors.push(`footer meta must be empty on owned-service shells: ${JSON.stringify(texts)}`);
     }
   }
-  if (noFooter) {
-    if (!Number.isFinite(value.mainBottom) || value.mainBottom < value.viewportHeight - 0.5)
+  if (workspace) {
+    // Workspace: main starts at the header's bottom and fills the rest of the viewport; the h1 is in the work bar.
+    gap('header → main', value.mainTop === null || value.headerBottom === null ? null : value.mainTop - value.headerBottom, 0);
+    if (value.titleInWorkspaceBar !== true) errors.push(`h1 in .ui-workspace-bar: ${value.titleInWorkspaceBar} (expected true)`);
+    // The service supplies the bar content: 44–64px bar, h1 16/25 or 20/29 (token roles), weight 600.
+    if (!(Number.isFinite(value.workspaceBarHeight) && value.workspaceBarHeight >= 44 && value.workspaceBarHeight <= 64))
+      errors.push(`work bar height: ${value.workspaceBarHeight} (expected 44–64px)`);
+    if (!((value.titleSize === 16 && value.titleLineHeight === 25) || (value.titleSize === 20 && value.titleLineHeight === 29)))
+      errors.push(`h1 font-size/line-height: ${value.titleSize}/${value.titleLineHeight} (expected 16/25 or 20/29)`);
+    exact('h1 weight', value.titleWeight, 600);
+    exact('footer count', value.footerCount, 0);
+    // From 768px main is exactly the remaining viewport and the page does not scroll; narrower screens scroll the page.
+    if (viewportWidth >= 768) {
+      gap('main bottom → viewport bottom', Number.isFinite(value.mainBottom) ? value.viewportHeight - value.mainBottom : null, 0);
+      if (!(value.scrollHeight <= value.viewportHeight + 0.5)) errors.push(`page scroll height: ${value.scrollHeight} (expected at most viewport ${value.viewportHeight})`);
+    } else if (!Number.isFinite(value.mainBottom) || value.mainBottom < value.viewportHeight - 0.5)
       errors.push(`main bottom: ${value.mainBottom} (expected at least viewport ${value.viewportHeight})`);
   } else {
-    // Classify by the content's natural minimum, independently of the actual footer
-    // position. Otherwise removing flex fill would misclassify a short page as long.
-    const short = Number.isFinite(value.contentBottom) && Number.isFinite(value.footerHeight)
-      && value.contentBottom + 96 + value.footerHeight <= value.viewportHeight + 0.5;
-    if (short) {
-      gap('footer → viewport bottom', value.footerViewportGap, 0);
-      if (!Number.isFinite(value.contentFooter) || value.contentFooter < 95.5)
-        errors.push(`last content → footer: ${value.contentFooter} (expected at least 96px ±0.5px on a short page)`);
-    } else gap('last content → footer', value.contentFooter, 96);
+    gap('header → h1', value.headerTitle, 48);
+    exact('h1 font-size', value.titleSize, 32); exact('h1 line-height', value.titleLineHeight, 42); exact('h1 weight', value.titleWeight, 600);
+    if (value.titleDescription !== null) gap('h1 → description', value.titleDescription, 12);
+    if (value.pageHeaderContent !== null) gap('PageHeader → content', value.pageHeaderContent, 32);
+    exact('footer count', value.footerCount, noFooter ? 0 : 1);
+    if (noFooter) {
+      if (!Number.isFinite(value.mainBottom) || value.mainBottom < value.viewportHeight - 0.5)
+        errors.push(`main bottom: ${value.mainBottom} (expected at least viewport ${value.viewportHeight})`);
+    } else {
+      // Classify by the content's natural minimum, independently of the actual footer
+      // position. Otherwise removing flex fill would misclassify a short page as long.
+      const short = Number.isFinite(value.contentBottom) && Number.isFinite(value.footerHeight)
+        && value.contentBottom + 96 + value.footerHeight <= value.viewportHeight + 0.5;
+      if (short) {
+        gap('footer → viewport bottom', value.footerViewportGap, 0);
+        if (!Number.isFinite(value.contentFooter) || value.contentFooter < 95.5)
+          errors.push(`last content → footer: ${value.contentFooter} (expected at least 96px ±0.5px on a short page)`);
+      } else gap('last content → footer', value.contentFooter, 96);
+    }
   }
   exact('body line-height', value.bodyLineHeight, 25);
   exact('body font-size', value.bodySize, 16); exact('fresh html dark', value.dark, true);
@@ -68,10 +88,10 @@ export function assessNaeilPage(value, {service, noFooter = false, noAccount = f
 
 /**
  * @param {{service: string, url: string, routes: string[], noFooter?: string[], noAccount?: string[], app?: string,
- * storageState?: string, headers?: string[], expectStatus?: string[], allowRedirect?: string[], waitFor?: string[],
+ * storageState?: string, headers?: string[], expectStatus?: string[], allowRedirect?: string[], waitFor?: string[], workspace?: string[],
  * timeoutMs?: number, stepTimeoutMs?: number}} options
  */
-export async function checkRuntimeConformance({service, url, routes, noFooter = [], noAccount = [], app = process.cwd(), storageState, headers = [], expectStatus = [], allowRedirect = [], waitFor = [], timeoutMs = 600000, stepTimeoutMs = 15000}) {
+export async function checkRuntimeConformance({service, url, routes, noFooter = [], noAccount = [], workspace = [], app = process.cwd(), storageState, headers = [], expectStatus = [], allowRedirect = [], waitFor = [], timeoutMs = 600000, stepTimeoutMs = 15000}) {
   if (![timeoutMs, stepTimeoutMs].every(value => Number.isFinite(value) && value > 0)) throw new Error('Runtime timeout budgets must be positive finite milliseconds');
   const deadline = Date.now() + timeoutMs;
   async function bounded(label, operation) {
@@ -90,6 +110,7 @@ export async function checkRuntimeConformance({service, url, routes, noFooter = 
   if (!routes.length || routes.some(route => !route.startsWith('/') || route.startsWith('//') || new URL(route, origin).origin !== origin.origin)) throw new Error('--routes requires comma-separated local /paths');
   if (noFooter.some(route => !routes.includes(route))) throw new Error('Every --no-footer route must be listed in --routes');
   if (noAccount.some(route => !routes.includes(route))) throw new Error('Every --no-account route must be listed in --routes');
+  if (workspace.some(route => !routes.includes(route))) throw new Error('Every --workspace route must be listed in --routes');
   const extraHTTPHeaders = {};
   for (const header of headers) {
     const separator = header.indexOf(':');
@@ -192,7 +213,7 @@ export async function checkRuntimeConformance({service, url, routes, noFooter = 
         if (actual.origin !== requested.origin || !(actual.pathname === requested.pathname || localizedAlias || allowed && actual.pathname === new URL(allowed, origin).pathname))
           throw new Error(`Unexpected redirect ${requested.pathname} → ${actual.pathname}; use --allow-redirect for a recorded route`);
         rows.push({route, viewport: `${viewport.width}×${viewport.height}`, scheme: colorScheme, measurements,
-          errors: assessNaeilPage(measurements, {service, noFooter: noFooter.includes(route), noAccount: noAccount.includes(route), viewportWidth:viewport.width})});
+          errors: assessNaeilPage(measurements, {service, noFooter: noFooter.includes(route), noAccount: noAccount.includes(route), workspace: workspace.includes(route), viewportWidth:viewport.width})});
       } catch (error) { rows.push({route, viewport: `${viewport.width}×${viewport.height}`, scheme: colorScheme, errors: [error.message]}); }
       finally { await context.close(); }
     }

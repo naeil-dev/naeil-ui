@@ -9,23 +9,31 @@ import { useNaeilMessages } from "./naeil-messages-context";
 import { isNaeilService, type NaeilService } from "./naeil-services";
 export { NaeilThemeProvider } from "./naeil-theme-provider";
 export { measureNaeilPage, type NaeilPageMeasurements } from "./naeil-page-measure";
-export { PageHeader } from "./typography";
+export { PageHeader, WorkspaceBar } from "./typography";
 export type { NaeilHeaderAccount } from "./naeil-header-account-core";
 
 /** The only header inputs a service supplies: its menu, routing state, locale/mobile callbacks. */
 const headerKeys = ["resolveHref", "brandHref", "appNavigation", "onLocaleChange", "labels", "currentHref", "mobileOpen", "onMobileOpenChange"] as const;
 export type NaeilShellHeaderProps = Pick<NaeilServiceHeaderProps, typeof headerKeys[number]>;
 export type NaeilShellFooterProps = Pick<NaeilServiceFooterProps, "meta" | "resolveHref"> & { [Key in Exclude<keyof NaeilServiceFooterProps, "meta" | "resolveHref">]?: never };
+export type NaeilShellLayout = "page" | "workspace";
 export type NaeilShellInputs = Pick<NaeilServiceHeaderProps, "locale" | "Link" | "onNavigate"> & {
   /** `main` is naeil.dev's catalog: Projects/Blog, without a service suffix. */
   service: NaeilService | "main";
   children?: ReactNode;
   header?: NaeilShellHeaderProps;
-  footer?: NaeilShellFooterProps | false;
   mainLabel?: string;
   /** Consumer-owned session state; the shell supplies canonical login/account presentation. */
   account?: NaeilHeaderAccount;
-};
+} & ({
+  /** Default page rhythm: PageHeader, 48px top, 96px bottom, footer. */
+  layout?: "page";
+  footer?: NaeilShellFooterProps | false;
+} | {
+  /** Tool screen: main fills the viewport below the header, WorkspaceBar h1, no footer. */
+  layout: "workspace";
+  footer?: false;
+});
 type Forbidden = keyof HTMLAttributes<HTMLElement> | "containerClassName" | "defaultTheme" | "forcedTheme" | "storageKey" | "enableSystem" | "attribute" | "disableTransitionOnChange";
 /** Mapped never catches known presentation overrides even when spread from variables. */
 export type NaeilServiceShellProps = NaeilShellInputs & {
@@ -38,10 +46,11 @@ export type NaeilServiceShellInput<Props extends NaeilShellInputs, Header extend
   [Key in Extract<keyof Props, `data-${string}`>]: Props[Key] extends undefined ? undefined : never;
 } & {
   header?: Exact<Header, NaeilShellHeaderProps>;
-  footer?: Props["footer"] & { [Key in Exclude<keyof Exclude<Props["footer"], false | undefined>, keyof NaeilShellFooterProps>]: never };
+  // Close unknown keys of a footer object only; a literal `footer={false}` has no keys to close.
+  footer?: Exclude<Props["footer"], object> | (Extract<Props["footer"], object> & { [Key in Exclude<keyof Extract<Props["footer"], object>, keyof NaeilShellFooterProps>]: never });
 };
 
-const allowed = new Set(["service", "locale", "Link", "onNavigate", "children", "header", "footer", "mainLabel", "account"]);
+const allowed = new Set(["service", "locale", "Link", "onNavigate", "children", "header", "footer", "mainLabel", "account", "layout"]);
 const footerAllowed = new Set(["meta", "resolveHref"]);
 const headerAllowed = new Set<string>(headerKeys);
 const warned = new Set<string>();
@@ -78,9 +87,14 @@ export function NaeilServiceShell<const Props extends NaeilShellInputs, const He
     }
     header.authSlot = loginPage ? undefined : <NaeilHeaderAccountControl locale={locale} account={account} Link={Link} />;
   }
-  const footer = props.footer === false ? false : filter(props.footer ?? {}, name => footerAllowed.has(name), "footer.") as NaeilShellFooterProps;
+  let workspace = false;
+  if (props.layout === "workspace") workspace = true;
+  else if (props.layout !== undefined && props.layout !== "page") warn("layout", `NaeilServiceShell: ignores layout=${JSON.stringify(props.layout)}; use "page" or "workspace".`);
+  // Workspace screens never render a footer; a supplied footer object is dropped.
+  if (workspace && props.footer !== undefined && props.footer !== false) warn("footer", 'NaeilServiceShell: layout="workspace" renders no footer; footer is ignored.');
+  const footer = workspace || props.footer === false ? false : filter(props.footer ?? {}, name => footerAllowed.has(name), "footer.") as NaeilShellFooterProps;
   return <NaeilThemeProvider>
-    <div className="ui-service-shell" data-naeil-shell="">
+    <div className="ui-service-shell" data-naeil-shell="" data-naeil-shell-layout={workspace ? "workspace" : undefined}>
     <a className="ui-skip-link" href="#main">{copy.shell.skipToContent}</a>
     {service === "main"
       ? <NaeilHeader {...header} locale={locale} Link={Link} onNavigate={onNavigate} />

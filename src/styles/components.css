@@ -162,6 +162,73 @@
     align-items: center;
     gap: var(--spacing-2-value);
   }
+  /* Workspace screens: main starts at the header's bottom border and has no page rhythm or footer.
+     From 48rem it is exactly the remaining viewport height; content below the bar fills it and
+     scrolls inside its own panels. Narrower viewports keep page scrolling (panels stack).
+     The work area uses the full viewport width with the standard gutter; the header keeps its frame. */
+  .ui-service-shell[data-naeil-shell-layout="workspace"] > main.ui-app-main {
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    margin-top: calc(var(--ui-navigation-height) + 1px);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  /* .ui-workspace-body marks the panel area when a display:contents wrapper (a React island) sits between it and main. */
+  .ui-service-shell[data-naeil-shell-layout="workspace"] > main.ui-app-main > :not(.ui-workspace-bar),
+  .ui-service-shell[data-naeil-shell-layout="workspace"] > main.ui-app-main .ui-workspace-body {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+  @media (min-width: 48rem) {
+    /* The root keeps its stable gutter, so the header never shifts between scrolling and
+       non-scrolling screens. Show the native track in it (as on scrolling pages) instead of an
+       empty strip that the header's bottom border stops short of. */
+    html:has(.ui-service-shell[data-naeil-shell-layout="workspace"]) {
+      overflow-y: scroll;
+    }
+    .ui-service-shell[data-naeil-shell-layout="workspace"] {
+      height: var(--ui-frame-min-height);
+    }
+    .ui-service-shell[data-naeil-shell-layout="workspace"] > main.ui-app-main {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+    .ui-service-shell[data-naeil-shell-layout="workspace"] > main.ui-app-main > :not(.ui-workspace-bar),
+    .ui-service-shell[data-naeil-shell-layout="workspace"] > main.ui-app-main .ui-workspace-body {
+      flex: 1 1 0;
+    }
+  }
+  .ui-workspace-bar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2-value) var(--spacing-4-value);
+    /* Default 52px (one control height + 12px; 56px where the control height is 44px), including
+       4px block padding and the 1px border. Service content may grow it; conformance accepts 44–64px. */
+    box-sizing: border-box;
+    min-height: calc(var(--ui-control-height) + var(--spacing-3-value));
+    padding-block: var(--spacing-1-value);
+    border-bottom: 1px solid var(--border);
+  }
+  .ui-workspace-title {
+    min-width: 0;
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+  .ui-workspace-bar-actions {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2-value);
+  }
   .ui-navigation-frame {
     container-type: inline-size;
   }

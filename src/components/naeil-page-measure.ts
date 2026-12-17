@@ -29,6 +29,18 @@ export interface NaeilPageMeasurements {
   title: string;
   url: string;
   icons: { rel: string; href: string; type: string; sizes: string }[];
+  /** Shell layout from the frame (`data-naeil-shell-layout`), "page" by default; null without a frame. */
+  layout: "page" | "workspace" | null;
+  /** Viewport top of main's border box and the shared header's bottom (workspace: equal). */
+  mainTop: number | null;
+  headerBottom: number | null;
+  /** `document.documentElement.scrollHeight`; a workspace at desktop width must not exceed the viewport. */
+  scrollHeight: number;
+  /** `.ui-workspace-bar` elements inside main, and whether main's first h1 is inside one. */
+  workspaceBarCount: number;
+  titleInWorkspaceBar: boolean | null;
+  /** Border-box height of the `.ui-workspace-bar` holding main's first h1; null otherwise. */
+  workspaceBarHeight: number | null;
 }
 
 /**
@@ -144,5 +156,15 @@ export function measureNaeilPage(): NaeilPageMeasurements {
     icons: Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel]'))
       .filter(link => /(?:^|\s)(?:icon|apple-touch-icon|apple-touch-icon-precomposed)(?:\s|$)/i.test(link.rel))
       .map(link => ({ rel: link.rel, href: link.href, type: link.type, sizes: link.sizes.value })),
+    layout: (() => {
+      const frame = document.querySelector('.ui-service-shell[data-naeil-shell]');
+      return frame ? (frame.getAttribute('data-naeil-shell-layout') === 'workspace' ? 'workspace' as const : 'page' as const) : null;
+    })(),
+    mainTop: main?.getBoundingClientRect().top ?? null,
+    headerBottom: header?.getBoundingClientRect().bottom ?? null,
+    scrollHeight: document.documentElement.scrollHeight,
+    workspaceBarCount: main ? main.querySelectorAll('.ui-workspace-bar').length : 0,
+    titleInWorkspaceBar: title ? title.closest('.ui-workspace-bar') !== null : null,
+    workspaceBarHeight: title?.closest('.ui-workspace-bar')?.getBoundingClientRect().height ?? null,
   };
 }

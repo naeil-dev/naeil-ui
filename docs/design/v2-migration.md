@@ -6,6 +6,10 @@ Home API는 0.8.0부터, 공통 root 예약 기본값은 0.9.0부터 제공한�
 
 소유한 Next 서비스는 [공통 언어 런타임](../components/naeil-locale.md)의 `/naeil-locale`, `/client`, `/server`, `/messages`, `/checker`를 사용한다. `NaeilLocaleProvider` 안에서는 `NaeilServiceShell`·`NaeilThemeProvider`·`PageHeader`·계정 컨트롤을 `/naeil-locale/chrome`에서 가져온다. `/naeil-header`와 `/naeil-footer`는 독립 React 어댑터로 유지된다. 공유 server/client 경로에는 정확한 `next-intl@4.16.2`이 필요하다.
 
+## 0.22.0 consumer migration
+
+**Unpublished 0.22.0 candidate.** Additive; no API, export or default changes. Existing services need only the dependency/lockfile bump and their usual checks. A tool screen that should fill the viewport below the header (deck's session screen) opts in with `layout="workspace"`, starts main with `WorkspaceBar` instead of `PageHeader`, drops its footer and lists the route with runtime `--workspace`; see [workspace screens](../components/naeil-shell.md#workspace-screens-0220). Do not rebuild that frame with your own height wrappers on a page-layout shell.
+
 ## 0.21.0 consumer migration
 
 **Unpublished 0.21.0 candidate.** Adds the `deck` service id; no API is removed. Next services that use `/naeil-locale/*` (storm, jev, estimate; naeil.dev in this repository already uses it) must move `next-intl` to exactly `4.16.2` in the same change as the package bump. Home (standalone `/naeil-shell`) needs only the dependency/lockfile bump. A service that also imports `lucide-react` 0.x keeps working but bundles a second copy until it moves to 1.x. Run the usual types/build, static/runtime conformance and anonymous/authenticated checks. Deck starts directly on 0.21.0; see [server-rendered pages](../components/naeil-shell.md#server-rendered-pages-react-island-0210).
