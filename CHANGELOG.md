@@ -2,6 +2,12 @@
 
 Current publication, hosted Docs and service adoption status live in [STATUS.md](https://github.com/naeil-dev/naeil-ui/blob/main/STATUS.md#current-state).
 
+## 0.22.1 — next-intl peer range (unpublished candidate)
+
+### Changed
+
+- **Peer `next-intl` widens from exact `4.16.2` to `^4.16.2`.** Next services that already use a later 4.x (Co-STORM-Lab pins 4.16.3) now install the package without an npm peer conflict. It stays an optional peer, so the host application still provides the single copy shared with the package. The release checks a clean Next consumer with 4.16.2 and 4.16.3. No code, style or export change. See the [0.22.1 migration](docs/design/v2-migration.md#0221-consumer-migration).
+
 ## 0.22.0 — workspace screen layout (unpublished candidate)
 
 ### Added
