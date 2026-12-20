@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { NaeilServiceShell } from "@/naeil-locale/chrome";
 import { localePath, resolveLocaleUrl, type NaeilLocale } from "@/naeil-locale";
 import { useLocaleController } from "@/naeil-locale/client";
+import { showcases } from "@/app/[locale]/(content)/projects/showcases";
+import { SiteShowcases } from "./naeil-messages-context";
 import { useHeaderAccount } from "./auth-slot";
 
 interface NavWrapperProps {
@@ -21,7 +23,16 @@ export function NavWrapper({ user, sessionPresent = false, translatedBlogLocales
   const controller = useLocaleController();
   const t = useTranslations("naeil.locale");
   const account = useHeaderAccount(user, sessionPresent);
-  return <>
+  const project = useTranslations("site.showcase.projects");
+  const projectLinks = Object.entries(showcases).map(([slug, { menu }]) => ({
+    key: slug,
+    href: `/projects/${slug}`,
+    name: project(`${slug}.name`),
+    description: project(`${slug}.${menu?.descriptionKey ?? "promise"}`),
+    iconSrc: menu?.iconSrc ?? "/images/fish.png",
+    accent: "var(--primary)",
+  }));
+  return <SiteShowcases.Provider value={projectLinks}>
     <NaeilServiceShell
       service="main" locale={locale} Link={NextLink} account={account}
       footer={{ resolveHref: path => localePath("main", path, locale) }}
@@ -45,5 +56,5 @@ export function NavWrapper({ user, sessionPresent = false, translatedBlogLocales
       <p>{t("failed")}</p>
       <button type="button" className="ui-focus min-h-11 underline" onClick={() => controller.retry()}>{t("retry")}</button>
     </div>}
-  </>;
+  </SiteShowcases.Provider>;
 }

@@ -18,6 +18,7 @@ const themes = ['light', 'dark'];
 const evidence = resolve(process.env.SHOWCASE_EVIDENCE || 'test-results/showcase');
 const browsers = (process.env.SHOWCASE_BROWSERS || 'chromium,firefox,webkit').split(',');
 const messages = Object.fromEntries(locales.map(l => [l, JSON.parse(readFileSync(`messages/${l}.json`, 'utf8')).site.showcase]));
+const nav = Object.fromEntries(locales.map(l => [l, JSON.parse(readFileSync(`src/naeil-locale/messages/${l}.json`, 'utf8')).naeil.header.nav]));
 const cardBaseline = JSON.parse(readFileSync('scripts/showcase/naeil-ui-card.baseline.json', 'utf8'));
 const prefix = locale => (locale === 'en' ? '' : '/' + locale);
 mkdirSync(join(evidence, 'screens'), { recursive: true });
@@ -68,6 +69,34 @@ async function loadLazy(page) {
   });
 }
 
+async function checkProjectMenu(page, locale, width, theme, browser) {
+  const cards = await page.locator('main a[href]').evaluateAll(links => links.map(a => a.pathname));
+  const mobile = width === 390;
+  await page.locator('[data-naeil-header]').getByRole('button', {
+    name: mobile ? nav[locale].menu : nav[locale].projects, exact: true,
+  }).click();
+  const menu = page.locator(mobile ? '[data-slot="navigation-sheet"] section' : '[data-slot="navigation-popover"]');
+  const link = menu.locator(`a[href="${prefix(locale)}/projects/${slug}"]`);
+  await link.waitFor();
+  const entries = menu.locator('a[href]');
+  assert.deepEqual(await entries.evaluateAll(links => links.map(a => a.pathname)), cards);
+  assert.ok(await entries.evaluateAll(links => links.every((a, i) =>
+    !i || a.getBoundingClientRect().top >= links[i - 1].getBoundingClientRect().bottom)), 'project order must be vertical');
+  const copy = messages[locale].projects[slug];
+  assert.equal(await link.locator('.ui-navigation-title').innerText(), copy.name);
+  const description = link.locator('.ui-navigation-description');
+  assert.equal(await description.innerText(), copy.how.steps.debate.title);
+  assert.ok(await description.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))), 'showcase description wrapped');
+  await link.locator('img').evaluate(img => img.decode());
+  if (browser === 'chromium') {
+    await menu.locator('img').evaluateAll(images => Promise.allSettled(images.map(img => img.decode())));
+    await page.screenshot({ path: join(evidence, 'screens', `menu-${locale}-${width}-${theme}.png`), animations: 'disabled' });
+  }
+  await link.click();
+  await page.waitForURL(base + prefix(locale) + '/projects/' + slug);
+  await page.locator('[data-showcase]').waitFor();
+}
+
 async function axe(page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target.join(' ')).slice(0, 5) }));
@@ -96,6 +125,7 @@ for (const name of browsers) {
           const showcase = page.locator(`main a[href="${prefix(locale)}/projects/${slug}"]`);
           await showcase.waitFor();
           assert.match(await showcase.innerText(), new RegExp(messages[locale].projects[slug].promise.replace(/[.?]/g, '\\$&')));
+          await checkProjectMenu(page, locale, width, theme, name);
         }
         assert.deepEqual(errors, []);
         await context.close();

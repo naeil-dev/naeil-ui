@@ -1,5 +1,5 @@
 // Project showcase registry. Visible copy lives in messages/*.json under
-// site.showcase.projects.<slug>; this file holds only media and layout data.
+// site.showcase.projects.<slug>; this file holds media, layout and menu metadata.
 // A project omits a section by leaving it out of its messages. The shared
 // message checker allows only strings and objects, so ordered lists are keyed
 // objects; the transcript is keyed by its "m:ss" start time.
@@ -27,6 +27,8 @@ export interface ShowcaseCopy {
 interface Picture { src: string; width: number; height: number }
 
 export interface Showcase {
+  /** Optional header artwork and short copy key relative to this project's messages. */
+  menu?: { iconSrc?: string; descriptionKey?: string };
   /** Public folder holding `<locale>.mp4`, `<locale>.jpg` (poster) and `<locale>.vtt`. */
   media: string;
   /** Length in seconds; captions and transcript come from the messages. */
@@ -42,6 +44,7 @@ const media = "/images/projects/co-storm-lab";
 export const showcases: Record<string, Showcase> = {
   "co-storm-lab": {
     media,
+    menu: { iconSrc: "/images/jellyfish.png", descriptionKey: "how.steps.debate.title" },
     video: { length: 47 },
     steps: {
       input: { src: `${media}/step-input.jpg`, width: 1680, height: 945 },
