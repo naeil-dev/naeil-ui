@@ -9,6 +9,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import matter from 'gray-matter';
+import { showcases } from '../src/app/[locale]/(content)/projects/showcases.ts';
 
 // Acceptance of the actual built Site and packed common preference reader.
 // All server/business transport stays local. The HTTPS cases use browser request
@@ -238,7 +239,7 @@ export async function runSiteLanguageAcceptance({ browser, origin, authOrigin, i
         if (document.querySelector('parsererror')) throw new Error('Invalid sitemap XML');
         return [...document.getElementsByTagName('url')].map(node => ({ url: node.getElementsByTagName('loc')[0].textContent, alternates: [...node.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')].map(link => [link.getAttribute('hreflang'), link.getAttribute('href')]).sort() }));
       }, xml);
-      const routes = ['/', '/projects', '/projects/co-storm-lab', '/design', '/blog', ...new Set(fixture.originalPosts.map(post => '/blog/' + post.slug))];
+      const routes = ['/', '/projects', ...Object.keys(showcases).map(slug => '/projects/' + slug), '/design', '/blog', ...new Set(fixture.originalPosts.map(post => '/blog/' + post.slug))];
       const expected = routes.flatMap(route => {
         const available = route.startsWith('/blog/') ? locales.filter(locale => fixture.originalPosts.some(post => post.locale === locale && '/blog/' + post.slug === route)) : locales;
         const alternates = available.map(locale => [locale, 'https://naeil.dev' + pathFor(locale, route)]);

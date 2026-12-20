@@ -6,6 +6,7 @@ import { HeroSection } from "@/components/hero-section";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { SectionTitle } from "@/components/typography";
+import { showcaseLinks } from "../(content)/projects/showcases";
 import styles from "@/app/home-blog.module.css";
 
 export default async function HubPage({
@@ -19,20 +20,24 @@ export default async function HubPage({
   return <HubContent />;
 }
 
-const PROJECTS = [
-  {
-    key: "naeilUi" as const,
-    href: "/design" as const,
-    icon: "/images/whale.png",
-    accent: "var(--project-naeilUi)",
-    tags: ["React", "Tailwind", "OKLCH"],
-    status: "active" as "active" | "coming",
-    featured: true,
-  },
-] as const;
-
 function HubContent() {
   const t = useTranslations("site");
+  const projectCopy = useTranslations("site.showcase.projects");
+  const projects = [
+    ...showcaseLinks(projectCopy).map(project => ({
+      ...project,
+      tags: [projectCopy(`${project.key}.status`), projectCopy(`${project.key}.access`)],
+    })),
+    {
+      key: "naeilUi",
+      name: t("projects.naeilUi.name"),
+      description: t("projects.naeilUi.description"),
+      href: "/design",
+      iconSrc: "/images/whale.png",
+      accent: "var(--project-naeilUi)",
+      tags: ["React", "Tailwind", "OKLCH"],
+    },
+  ];
 
   return (
     <>
@@ -49,11 +54,11 @@ function HubContent() {
         </p>
 
         <div className={styles.projectGrid}>
-          {PROJECTS.map((project) => (
+          {projects.map((project) => (
             <Link
               key={project.key}
               href={project.href}
-              className={`${styles.projectLink} ${project.featured ? styles.featuredProject : ""}`}
+              className={`${styles.projectLink} ${styles.featuredProject}`}
             >
               {/* Icon */}
               <div
@@ -64,10 +69,10 @@ function HubContent() {
                 }}
               >
                 <Image
-                  src={project.icon}
+                  src={project.iconSrc}
                   alt=""
-                  width={project.featured ? 52 : 36}
-                  height={project.featured ? 52 : 36}
+                  width={52}
+                  height={52}
                   className="object-contain"
                 />
               </div>
@@ -75,20 +80,9 @@ function HubContent() {
               {/* Text */}
               <div className={styles.projectCopy}>
                 <div className={styles.projectHeading}>
-                  <h3>
-                  {t(`projects.${project.key}.name`)}
-                  </h3>
-                  {project.status === "coming" && (
-                    <Badge
-                      variant="outline"
-                    >
-                      {t("projects.status.coming")}
-                    </Badge>
-                  )}
+                  <h3>{project.name}</h3>
                 </div>
-                <p className={styles.projectDescription}>
-                  {t(`projects.${project.key}.description`)}
-                </p>
+                <p className={styles.projectDescription}>{project.description}</p>
                 <div className={styles.badges}>
                   {project.tags.map((tag) => (
                     <Badge key={tag} variant="secondary">

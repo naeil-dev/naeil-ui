@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { NaeilServiceShell } from "@/naeil-locale/chrome";
 import { localePath, resolveLocaleUrl, type NaeilLocale } from "@/naeil-locale";
 import { useLocaleController } from "@/naeil-locale/client";
-import { showcases } from "@/app/[locale]/(content)/projects/showcases";
+import { showcaseLinks } from "@/app/[locale]/(content)/projects/showcases";
 import { SiteShowcases } from "./naeil-messages-context";
 import { useHeaderAccount } from "./auth-slot";
 
@@ -24,14 +24,7 @@ export function NavWrapper({ user, sessionPresent = false, translatedBlogLocales
   const t = useTranslations("naeil.locale");
   const account = useHeaderAccount(user, sessionPresent);
   const project = useTranslations("site.showcase.projects");
-  const projectLinks = Object.entries(showcases).map(([slug, { menu }]) => ({
-    key: slug,
-    href: `/projects/${slug}`,
-    name: project(`${slug}.name`),
-    description: project(`${slug}.${menu?.descriptionKey ?? "promise"}`),
-    iconSrc: menu?.iconSrc ?? "/images/fish.png",
-    accent: "var(--primary)",
-  }));
+  const projectLinks = showcaseLinks(project);
   return <SiteShowcases.Provider value={projectLinks}>
     <NaeilServiceShell
       service="main" locale={locale} Link={NextLink} account={account}
