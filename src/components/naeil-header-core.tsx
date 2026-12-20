@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type JSX, type ReactNode } from "react";
+import { useContext, useSyncExternalStore, type JSX, type ReactNode } from "react";
 import { useNaeilTheme } from "./naeil-theme-provider";
 import { Moon, Sun } from "lucide-react";
 import { Logo } from "./logo";
@@ -11,7 +11,7 @@ import { Navigation, type NavigationItem, type NavigationLink, type NavigationLi
 import { cn } from "../lib/utils";
 import { uiRelease } from "../lib/ui-release";
 import { headerLocales, headerProjects, type NaeilHeaderLocale } from "./naeil-header-data";
-import { useNaeilMessages } from "./naeil-messages-context";
+import { SiteShowcases, useNaeilMessages } from "./naeil-messages-context";
 import { isNaeilService, type NaeilService } from "./naeil-services";
 export { naeilServices, naeilServiceName, naeilDocumentTitle, type NaeilService } from "./naeil-services";
 
@@ -153,12 +153,18 @@ function HeaderComposition({
 }: Omit<NaeilHeaderProps, "service"> & { service?: NaeilService }) {
   if (service) { brandSuffix = service; showProjects = false; showBlog = false; }
   const content = useNaeilMessages(locale).header;
-  const projectLinks: NavigationLink[] = !showProjects ? [] : projects ?? headerProjects.map(project => {
+  const showcases = useContext(SiteShowcases);
+  const projectLinks: NavigationLink[] = !showProjects ? [] : projects ?? [...showcases, ...headerProjects].map(project => {
     const current = project.key === currentProjectKey;
+    const { name, description, iconSrc } = "name" in project ? project : {
+      name: translations?.project(`${project.key}.name`) ?? content.projects[project.key].name,
+      description: translations?.project(`${project.key}.description`) ?? content.projects[project.key].description,
+      iconSrc: `https://naeil.dev/images/${project.icon}.png`,
+    };
     return {
       id: project.key,
-      label: translations?.project(`${project.key}.name`) ?? content.projects[project.key].name,
-      description: translations?.project(`${project.key}.description`) ?? content.projects[project.key].description,
+      label: name,
+      description,
       href: current ? currentProjectHref || "/" : resolveHref(project.href),
       external: !current && projectsExternal,
       active: current || currentHref === project.href || currentHref?.startsWith(`${project.href}/`) || currentHref === resolveHref(project.href),
@@ -168,11 +174,13 @@ function HeaderComposition({
       }}>
         {/* Official decorative artwork is referenced, never redistributed by this package. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`https://naeil.dev/images/${project.icon}.png`} alt="" width={24} height={24} />
+        <img src={iconSrc} alt="" width={24} height={24} />
       </span>,
-      badge: project.status === "coming" ? <Badge variant="outline">{translations?.project("status.coming") ?? content.projects.status.coming}</Badge> : undefined,
+      badge: "status" in project && project.status === "coming" ? <Badge variant="outline">{translations?.project("status.coming") ?? content.projects.status.coming}</Badge> : undefined,
     };
   });
+  // Keep the site catalog in the same vertical order as the project cards.
+  const siteCatalog = !projects && showcases.length > 0;
   const brandDestination = brandHref ?? (service ? "/" : resolveHref("/"));
   const BrandLink = brandLinkComponent ?? Link;
   const { onClick: onBrandClick, ...brandProps } = brandLinkProps ?? {};
@@ -198,7 +206,7 @@ function HeaderComposition({
       Link={Link} currentHref={currentHref} onNavigate={onNavigate}
       brand={statusSlot != null ? <div className="naeil-header-brand-row">{brand}{statusSlot}</div> : brand}
       items={[
-        ...(showProjects ? [{ id: "projects", label: translations?.projects ?? content.nav.projects, items: projectLinks, columns: projectLinks.length > 1 ? 2 as const : 1 as const }] : []),
+        ...(showProjects ? [{ id: "projects", label: translations?.projects ?? content.nav.projects, items: projectLinks, columns: !siteCatalog && projectLinks.length > 1 ? 2 as const : 1 as const }] : []),
         ...(showBlog ? [{ id: "blog", label: translations?.blog ?? content.nav.blog, href: resolveHref("/blog"), external: projectsExternal }] : []),
         ...(appNavigation ?? []),
         ...(subNav ?? []).map(item => ({ ...item, id: item.href })),

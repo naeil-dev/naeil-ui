@@ -7,6 +7,11 @@ import type { NaeilHeaderLocale } from "./naeil-header-data";
 export type NaeilCommonMessages = typeof en.naeil;
 const NaeilMessages = createContext<{ locale: NaeilHeaderLocale; messages: NaeilCommonMessages } | null>(null);
 
+// Private to the naeil.dev catalog. Keep site dictionaries and media out of the package.
+export const SiteShowcases = createContext<readonly {
+  key: string; href: string; name: string; description: string; iconSrc: string; accent: string;
+}[]>([]);
+
 /** React-only bridge: the locale runtime supplies its already selected JSON. */
 export function NaeilMessagesProvider({ locale, messages, children }: {
   locale: NaeilHeaderLocale; messages: NaeilCommonMessages; children: ReactNode;
