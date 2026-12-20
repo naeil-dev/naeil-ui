@@ -1,4 +1,4 @@
-// Built-site acceptance for the project showcase template (Co-STORM-Lab) and /projects.
+// Built-site acceptance for project discovery and the Co-STORM-Lab showcase.
 // Usage: SHOWCASE_BASE=http://127.0.0.1:3311 node scripts/showcase-acceptance.mjs
 //   SHOWCASE_BROWSERS=chromium,firefox,webkit (default all three)
 //   SHOWCASE_CHANNEL=chrome  optional Chromium channel (H.264 playback, screenshots)
@@ -10,6 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, firefox, webkit } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { showcases } from '../src/app/[locale]/(content)/projects/showcases.ts';
 
 const slug = 'co-storm-lab';
 const locales = ['en', 'ko', 'ja'];
@@ -69,8 +70,21 @@ async function loadLazy(page) {
   });
 }
 
-async function checkProjectMenu(page, locale, width, theme, browser) {
-  const cards = await page.locator('main a[href]').evaluateAll(links => links.map(a => a.pathname));
+async function checkProjectCatalog(page, locale, width, theme, browser) {
+  // Compare each surface to the registry, so two equally incomplete lists cannot pass.
+  const slugs = Object.keys(showcases);
+  const root = prefix(locale);
+  const expected = [...slugs.map(key => `${root}/projects/${key}`), `${root}/design`];
+  const paths = locator => locator.evaluateAll(links => links.map(a => a.getAttribute('href')));
+  assert.deepEqual(await paths(page.locator('main a[href]')), expected, '/projects');
+  if (width === 1440 && theme === 'light') {
+    const xml = await (await page.request.get(base + '/sitemap.xml')).text();
+    const urls = await page.evaluate(text => {
+      const doc = new DOMParser().parseFromString(text, 'application/xml');
+      return [...doc.querySelectorAll('loc')].map(loc => new URL(loc.textContent).pathname);
+    }, xml);
+    assert.deepEqual(urls.filter(path => path.startsWith(root + '/projects/') || path === root + '/design'), expected, 'sitemap');
+  }
   const mobile = width === 390;
   await page.locator('[data-naeil-header]').getByRole('button', {
     name: mobile ? nav[locale].menu : nav[locale].projects, exact: true,
@@ -79,7 +93,7 @@ async function checkProjectMenu(page, locale, width, theme, browser) {
   const link = menu.locator(`a[href="${prefix(locale)}/projects/${slug}"]`);
   await link.waitFor();
   const entries = menu.locator('a[href]');
-  assert.deepEqual(await entries.evaluateAll(links => links.map(a => a.pathname)), cards);
+  assert.deepEqual(await paths(entries), expected, mobile ? 'mobile menu' : 'desktop menu');
   assert.ok(await entries.evaluateAll(links => links.every((a, i) =>
     !i || a.getBoundingClientRect().top >= links[i - 1].getBoundingClientRect().bottom)), 'project order must be vertical');
   const copy = messages[locale].projects[slug];
@@ -95,6 +109,36 @@ async function checkProjectMenu(page, locale, width, theme, browser) {
   await link.click();
   await page.waitForURL(base + prefix(locale) + '/projects/' + slug);
   await page.locator('[data-showcase]').waitFor();
+
+  await page.goto(base + (root || '/'));
+  const section = page.locator('#projects');
+  await section.scrollIntoViewIfNeeded();
+  assert.equal(await page.locator('html').getAttribute('lang'), locale);
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark')), theme === 'dark');
+  const cards = section.locator('a[href]');
+  assert.deepEqual(await paths(cards), expected, 'home projects');
+  assert.equal(await page.locator(`[data-naeil-footer] a[href="${root}/projects"]`).count(), 1);
+  await page.evaluate(() => document.fonts.ready);
+  await cards.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  for (const [i, key] of slugs.entries()) {
+    const card = cards.nth(i);
+    const project = messages[locale].projects[key];
+    assert.equal(await card.locator('h3').innerText(), project.name);
+    assert.deepEqual(await card.locator('[data-slot="badge"]').allTextContents(), [project.status, project.access]);
+    assert.ok(await card.locator('p').evaluate(p => p.innerText.trim() && p.clientHeight <= Math.ceil(parseFloat(getComputedStyle(p).lineHeight))), 'home description wrapped');
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'home overflow');
+  await section.screenshot({ path: join(evidence, 'screens', `home-${browser}-${locale}-${width}-${theme}.png`), animations: 'disabled' });
+  await section.locator(`a[href="${root}/projects/${slug}"]`).click();
+  await page.waitForURL(base + root + '/projects/' + slug);
+  await page.locator('[data-showcase]').waitFor();
+  if (width === 1440 && theme === 'light') {
+    for (const [i, key] of slugs.entries()) {
+      if (key !== slug) await page.goto(base + expected[i]);
+      assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://naeil.dev' + expected[i]);
+      assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), messages[locale].projects[key].name + ' — .naeil');
+    }
+  }
 }
 
 async function axe(page) {
@@ -125,7 +169,7 @@ for (const name of browsers) {
           const showcase = page.locator(`main a[href="${prefix(locale)}/projects/${slug}"]`);
           await showcase.waitFor();
           assert.match(await showcase.innerText(), new RegExp(messages[locale].projects[slug].promise.replace(/[.?]/g, '\\$&')));
-          await checkProjectMenu(page, locale, width, theme, name);
+          await checkProjectCatalog(page, locale, width, theme, name);
         }
         assert.deepEqual(errors, []);
         await context.close();

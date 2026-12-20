@@ -27,7 +27,7 @@ export interface ShowcaseCopy {
 interface Picture { src: string; width: number; height: number }
 
 export interface Showcase {
-  /** Optional header artwork and short copy key relative to this project's messages. */
+  /** Optional home and header artwork and short copy key relative to this project's messages. */
   menu?: { iconSrc?: string; descriptionKey?: string };
   /** Public folder holding `<locale>.mp4`, `<locale>.jpg` (poster) and `<locale>.vtt`. */
   media: string;
@@ -59,6 +59,18 @@ export const showcases: Record<string, Showcase> = {
 };
 
 export const showcaseSlugs = Object.keys(showcases);
+
+/** Home cards and both site menus share localized links and artwork. */
+export function showcaseLinks(project: (key: string) => string) {
+  return Object.entries(showcases).map(([slug, { menu }]) => ({
+    key: slug,
+    href: `/projects/${slug}`,
+    name: project(`${slug}.name`),
+    description: project(`${slug}.${menu?.descriptionKey ?? "promise"}`),
+    iconSrc: menu?.iconSrc ?? "/images/fish.png",
+    accent: "var(--primary)",
+  }));
+}
 
 export const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
