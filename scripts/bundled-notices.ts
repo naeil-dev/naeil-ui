@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { Plugin } from "vite";
 
 export type PackageNotice = { name: string; version: string; source: string; notices: { file: string; text: string }[] };
 export function installedNotice(root: string): PackageNotice {
@@ -27,28 +28,36 @@ export function installedNotice(root: string): PackageNotice {
     source: embedded ? `Embedded in next@${nextVersion}; original vendored notice, manifest omits version` : `https://registry.npmjs.org/${pkg.name}/${pkg.version}`, notices };
 }
 
-export function previewNoticePlugin() {
+export function previewNoticePlugin(): Plugin {
   return {
     name: "naeil-bundled-preview-notices",
-    generateBundle(this: { emitFile: (file: { type: "asset"; fileName: string; source: string }) => unknown }, _options: unknown,
-      bundle: Record<string, { type: string; modules?: Record<string, unknown> }>) {
-      const roots = new Set<string>();
+    generateBundle(_options, bundle) {
+      const ids = new Set<string>();
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== "chunk") continue;
-        for (const id of Object.keys(chunk.modules || {})) {
-          if (!id.includes("/node_modules/") || id.startsWith("\0")) continue;
-          let dir = dirname(id.split("?")[0]);
-          while (dir !== dirname(dir)) {
-            if (existsSync(join(dir, "package.json"))) {
-              const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-              if (manifest.name) { roots.add(dir); break; }
-            }
-            dir = dirname(dir);
+        for (const id of Object.keys(chunk.modules)) {
+          ids.add(id);
+          // Rolldown can omit re-export-only entry points (e.g. radix-ui)
+          // from chunks. Keep resolved imports of emitted project modules too.
+          if (!id.includes("/node_modules/") && !id.startsWith("\0")) {
+            for (const imported of this.getModuleInfo(id)?.importedIds ?? []) ids.add(imported);
           }
         }
       }
+      const roots = new Set<string>();
+      for (const id of ids) {
+        if (!id.includes("/node_modules/") || id.startsWith("\0")) continue;
+        let dir = dirname(id.split("?")[0]);
+        while (dir !== dirname(dir)) {
+          if (existsSync(join(dir, "package.json"))) {
+            const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+            if (manifest.name) { roots.add(dir); break; }
+          }
+          dir = dirname(dir);
+        }
+      }
       const packages = [...roots].map(installedNotice).sort((a, b) => `${a.name}@${a.version}`.localeCompare(`${b.name}@${b.version}`));
-      this.emitFile({ type: "asset", fileName: "licenses/bundled-preview-code.json", source: JSON.stringify({ scope: "Actual Vite preview chunk module packages; full installed notices, with pinned original-source fallbacks.", packages }, null, 2) + "\n" });
+      this.emitFile({ type: "asset", fileName: "licenses/bundled-preview-code.json", source: JSON.stringify({ scope: "Vite preview chunk packages and direct imports of emitted project modules; full installed notices, with pinned original-source fallbacks.", packages }, null, 2) + "\n" });
     },
   };
 }
