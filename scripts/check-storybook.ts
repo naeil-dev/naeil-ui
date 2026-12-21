@@ -19,7 +19,7 @@ for (const entry of [...previewNotices.packages, ...managerNotices.packages]) {
   assert(entry.notices?.length, `No complete notice for ${entry.name}`);
   for (const notice of entry.notices) assert(notice.text.trim().length > 0, `Empty notice: ${entry.name}`);
 }
-for (const name of ["react-builtin", "react-dom-builtin", "radix-ui", "sonner", "lucide-react"])
+for (const name of ["react-builtin", "react-dom-builtin", "radix-ui", "@radix-ui/react-dialog", "sonner", "lucide-react"])
   assert(previewNotices.packages.some((entry: { name: string }) => entry.name === name), `Bundled runtime notice missing: ${name}`);
 const covered = new Set([...previewNotices.packages, ...managerNotices.packages].map(entry => entry.name));
 function files(dir: string): string[] {
@@ -31,7 +31,7 @@ for (const file of files(root).filter(file => file.endsWith(".js") && !file.incl
 }
 for (const path of ["licenses/bundled-preview-code.json", "licenses/manager-dependency-notices.json"])
   assert(!readFileSync(`${root}/${path}`, "utf8").includes(process.cwd()), `Private build path shipped: ${path}`);
-console.log(`Bundled notice coverage: PASS (${previewNotices.packages.length} actual preview packages, ${managerNotices.packages.length} conservative manager version notices)`);
+console.log(`Bundled notice coverage: PASS (${previewNotices.packages.length} preview packages, ${managerNotices.packages.length} conservative manager version notices)`);
 
 assert.equal(index.entries["brand-logo--docs"]?.type, "docs", "Missing Brand Logo Docs");
 assert.equal(index.entries["brand-logo--usage"]?.type, "story", "Missing Brand Logo usage");
