@@ -46,6 +46,8 @@
 .transcript p { display: grid; grid-template-columns: 3em 1fr; gap: 8px; padding-block: 8px }
 .identifier { white-space: nowrap }
 :is(.transcript, .strip):lang(ja) { word-break: normal; word-break: auto-phrase }
+/* Firefox has neither auto-phrase nor pretty: balance keeps one character from ending up alone there. */
+.transcript p:lang(ja) { text-wrap: balance; text-wrap: pretty }
 .transcript time { font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--muted-foreground) }
 .status { font-size: var(--text-sm); color: var(--muted-foreground) }
 

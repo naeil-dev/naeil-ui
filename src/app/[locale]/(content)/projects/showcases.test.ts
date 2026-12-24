@@ -47,6 +47,7 @@ describe("Co-STORM-Lab showcase copy", () => {
 
   it("marks where a Japanese line may break without changing its text", () => {
     expect(withPhrases("専門家役が、前の回答を踏まえて問い直します。進め方")).toBe("専門家役が、\u200b前の回答を\u200b踏まえて\u200b問い直します。\u200b進め方");
+    expect(withPhrases("賛成なのに、なぜ不安なのでしょう？")).toBe("賛成なのに、\u200bなぜ不安なのでしょう？");
   });
 
   it.each(Object.entries(dictionaries))("keeps the %s catalog copy in the same shape", (_, messages) => {

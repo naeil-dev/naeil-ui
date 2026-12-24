@@ -333,7 +333,13 @@ for (const name of browsers) {
       assert.equal(await page.locator(selector).getAttribute('content'), pageText['hero-video'].body, selector);
     await page.locator('[data-showcase] summary').click(); // measure the transcript as people read it, open
     assert.ok(await page.locator('[data-showcase] :is(p, h1, h2, figcaption)').evaluateAll(elements =>
-      elements.every(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)));
+      elements.every(el => {
+        // Firefox counts the font's own box, which is taller than a heading's line in Japanese. That excess is empty space, not text.
+        const range = document.createRange(); range.selectNodeContents(el);
+        const box = Math.max(0, ...[...range.getClientRects()].map(rect => rect.height).filter(height => height < 2 * parseFloat(getComputedStyle(el).lineHeight)));
+        const excess = Math.max(0, (box - parseFloat(getComputedStyle(el).lineHeight)) / 2);
+        return el.scrollHeight <= el.clientHeight + 1 + excess && el.scrollWidth <= el.clientWidth + 1;
+      })));
     const facts = await page.evaluate(() => {
       const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
       return {
@@ -353,8 +359,11 @@ for (const name of browsers) {
     const covered = await parts.nth(sections.indexOf('problem')).locator('li').evaluateAll(items => items.filter(item => {
       item.scrollIntoView({ block: 'center', behavior: 'instant' });
       const range = document.createRange(); range.selectNodeContents(item);
-      return [...range.getClientRects()].some(box => [.02, .25, .5, .75, .98].some(x => [.2, .8].some(y =>
-        !item.contains(document.elementFromPoint(box.x + box.width * x, box.y + box.height * y)))));
+      // The box of a tilted line has empty corners, so only another worry on top counts, not the page behind it.
+      return [...range.getClientRects()].some(box => [.02, .25, .5, .75, .98].some(x => [.2, .8].some(y => {
+        const top = document.elementFromPoint(box.x + box.width * x, box.y + box.height * y)?.closest('li');
+        return top && top !== item;
+      })));
     }).map(item => item.textContent));
     assert.deepEqual(covered, [], 'covered words');
     await page.evaluate(() => scrollTo(0, 0));
