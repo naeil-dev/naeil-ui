@@ -6,6 +6,7 @@ const ORIGINS = new Set([
   "https://abstorm.naeil.dev",
   "https://storm.naeil.dev",
   "https://deck.naeil.dev",
+  "https://apps.naeil.dev",
 ]);
 const UNSAFE = /[\s\\\x00-\x1f\x7f]/;
 
