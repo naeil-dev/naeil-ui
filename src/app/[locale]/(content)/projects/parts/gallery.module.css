@@ -1,0 +1,40 @@
+/* Local tool. The chrome around the parts stays small so the parts are what you look at. */
+.page { word-break: keep-all; overflow-wrap: anywhere }
+.intro { display: grid; gap: 12px }
+.intro h1 { font-size: var(--text-3xl); line-height: 1.3125; font-weight: 600 }
+.intro p { color: var(--muted-foreground) }
+.views { display: flex; gap: 8px; margin-top: 12px }
+.views a, .label a, .solo a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md-value); font-weight: 500; white-space: nowrap;
+}
+.views a[aria-current] { background: var(--primary); color: var(--primary-foreground); border-color: transparent }
+.jump {
+  position: sticky; top: calc(var(--ui-navigation-height) + 1px); z-index: 20;
+  display: flex; gap: 4px; overflow-x: auto; margin: 24px calc(var(--ui-frame-gutter) * -1) 0; padding: 4px var(--ui-frame-gutter);
+  background: var(--background); border-bottom: 1px solid var(--border); scrollbar-width: none;
+}
+.jump a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 12px; white-space: nowrap; font-size: var(--text-sm); border-radius: var(--radius-md-value) }
+.jump a:hover { background: var(--surface-subtle) }
+.jump span { color: var(--muted-foreground); font-variant-numeric: tabular-nums }
+.group { font-size: 28px; line-height: 1.4; font-weight: 600; padding-top: 72px; scroll-margin-top: 80px }
+.entry { scroll-margin-top: 128px; margin-top: 56px }
+.label { display: flex; align-items: center; gap: 16px; padding-bottom: 16px }
+.label > div { flex: 1; min-width: 0 }
+.label h3 { font-weight: 600 }
+.label p { font-size: var(--text-sm); color: var(--muted-foreground) }
+.number { display: inline-grid; place-items: center; flex: none; min-width: 48px; height: 48px; padding-inline: 8px; border-radius: var(--radius-md-value); background: var(--primary); color: var(--primary-foreground); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums }
+.pending { display: grid; place-items: center; min-height: 120px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg-value); color: var(--muted-foreground) }
+.solo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 24px }
+.solo h1 { display: flex; align-items: center; gap: 16px; font-weight: 600 }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 32px 24px; margin-top: 24px }
+.window { position: relative; container-type: inline-size; aspect-ratio: 16/10; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md-value); background: var(--background) }
+.window[data-built="false"] { display: grid; place-items: center; border: 1px dashed var(--border-strong); color: var(--muted-foreground) }
+/* Render at 1440px and shrink. tan(atan2()) turns the two lengths into a plain ratio. */
+.mini { --part-width: 1440px; --part-bleed: 0px; position: absolute; inset: 0 auto auto 0; width: 1440px; transform-origin: 0 0; transform: scale(tan(atan2(100cqi, 1440px))) }
+/* Thumbnails show finished headings, not a word-by-word scroll effect half way. */
+.mini h2 * { animation: none !important }
+.thumb a { display: flex; gap: 10px; min-height: 44px; padding-top: 8px; font-size: var(--text-sm) }
+.thumb b { font-variant-numeric: tabular-nums }
+@media (max-width: 40rem) { .grid { grid-template-columns: 1fr 1fr; gap: 20px 12px } .label a { padding-inline: 12px; font-size: var(--text-sm) } }

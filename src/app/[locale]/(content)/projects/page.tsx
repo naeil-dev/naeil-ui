@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/typography";
 import { ArrowRight, Play } from "lucide-react";
+import { withPhrases } from "./co-storm-lab";
 import { showcases, stamp, type ShowcaseCopy } from "./showcases";
 import styles from "./[slug]/showcase.module.css";
 
@@ -47,7 +48,7 @@ function ProjectsContent() {
 
       <div className="grid gap-4">
         {Object.entries(showcases).map(([slug, showcase]) => (
-          <ShowcaseCard key={slug} slug={slug} poster={`${showcase.media}/${locale}.jpg`} length={showcase.video?.length} copy={t.raw(`showcase.projects.${slug}`) as ShowcaseCopy} />
+          <ShowcaseCard key={slug} slug={slug} poster={`${showcase.media}/${locale}.jpg`} length={showcase.video && Math.round(showcase.video.length)} copy={t.raw(`showcase.projects.${slug}`) as ShowcaseCopy} />
         ))}
         {PROJECTS.map((project) => (
           <Link key={project.name} href={project.href}>
@@ -91,8 +92,8 @@ function ShowcaseCard({ slug, poster, length, copy }: { slug: string; poster: st
           )}
           <div className={styles.info}>
             <h2 className={styles.cardName}>{copy.name}</h2>
-            <p className={styles.promise}>{copy.promise}</p>
-            <p>{copy.subline}</p>
+            <p className={styles.promise}>{withPhrases(copy.promise)}</p>
+            <p>{withPhrases(copy.subline)}</p>
             <div className={styles.chips}><Badge variant="info">{copy.status}</Badge><Badge variant="outline">{copy.access}</Badge></div>
           </div>
           <ArrowRight aria-hidden />

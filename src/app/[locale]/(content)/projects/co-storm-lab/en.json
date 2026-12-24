@@ -1,0 +1,203 @@
+{
+  "page": {
+    "hero-video": {
+      "title": "Catch what's missing before you decide",
+      "body": "In Co-STORM-Lab, AI takes on expert roles to examine your topic. It asks you for missing details, then gives you one report with a judgment for each condition and its sources.",
+      "guide": "1-minute video",
+      "caption": "Fictional case"
+    },
+    "problem": {
+      "title": "Everyone says it's fine. So why the doubt?",
+      "body": "Once you've decided, a missing condition that turns up later is hard to undo.",
+      "worries": {
+        "a": "Are the original assumptions still true?",
+        "b": "Did anyone read the source all the way through?",
+        "e": "Can't we just go with this for now?"
+      },
+      "note": "Illustrative scenarios, not real user quotes."
+    },
+    "flow-diagram": {
+      "title": "Don't decide from just one angle",
+      "lead": "An AI moderator asks questions, and expert roles answer from their own angle using source evidence. When needed, the moderator follows up on an earlier reply.",
+      "in": {
+        "question": "Question",
+        "background": "Background",
+        "sources": "Public sources"
+      },
+      "middle": {
+        "moderator": "Moderator",
+        "role": "Expert roles"
+      },
+      "out": {
+        "conclusion": "Conclusion",
+        "grounds": "Reasons & sources",
+        "missing": "Missing info",
+        "next": "Next checks"
+      },
+      "note": "This shows the moderated flow. Every role is played by AI.",
+      "again": "Ask again"
+    },
+    "feature-scroll-swap": {
+      "title": "Surface missing conditions early",
+      "steps": {
+        "flowQuestion": {
+          "title": "Asks you when info is missing",
+          "body": "Instead of guessing, the debate pauses until you reply.",
+          "example": "The moderator asks the company picking parts for several missing details."
+        },
+        "flowAnswer": {
+          "title": "Add the facts you already know",
+          "body": "Drop in an answer or new fact at any point during the debate.",
+          "example": "The prototype car uses a different part than the quote. This is a preset answer from the fictional company."
+        },
+        "flowFollowup": {
+          "title": "Re-checks earlier judgments",
+          "body": "The moderator asks an expert role again whether the new fact changes an earlier judgment.",
+          "example": "It tells the US regulation role not to apply the quoted part's judgment to the prototype car, and asks again."
+        }
+      },
+      "note": "Mobile-sized browser view. Fictional case.",
+      "exampleLabel": "For example"
+    },
+    "hero-result": {
+      "title": "Judgments by condition and next steps, on one page",
+      "body": "Instead of one blended answer, it separates which judgment applies to which condition. Open checks and the sources behind each judgment stay in the report.",
+      "caption": "Fictional case · Report excerpt · Not legal advice",
+      "more": "Show the other two parts",
+      "sourceOpen": "View source text",
+      "exampleBefore": "At first: “use as is” based on the quoted part alone",
+      "exampleAfter": "After the answer: “replace by default” for the prototype car part",
+      "points": {
+        "split": "Splits judgments by condition",
+        "next": "Lists what still needs checking",
+        "grounds": "Opens the source text directly"
+      },
+      "exampleLabel": "For example"
+    },
+    "feature-carousel": {
+      "title": "Tailor the expert roles to your work",
+      "cards": {
+        "role": {
+          "title": "Save expert roles in advance",
+          "body": "Define the roles your work needs and reuse them in future reviews."
+        },
+        "method": {
+          "body": "Choose between a quick ask or a deeper, role-based review.",
+          "title": "Pick a method for the situation"
+        }
+      },
+      "note": "Real app screen. The roles shown are fictional.",
+      "also": "Export reports as files in another language, and set a usage limit before each debate."
+    },
+    "audience": {
+      "title": "Knowing what to check makes prep easier",
+      "alone": {
+        "who": "Deciding on your own",
+        "body": "Spot questions you might overlook when thinking it through alone."
+      },
+      "team": {
+        "who": "Deciding as a team",
+        "body": "Line up what to check before your next meeting."
+      },
+      "link": "See other projects"
+    }
+  },
+  "labels": {
+    "problem": {
+      "example": "Example"
+    },
+    "flow-diagram": {
+      "label": "Diagram showing a question, background, and public sources going to a moderator who asks expert roles. Each role replies with evidence, and the moderator follows up on earlier answers. The output is a report with a conclusion, grounds, missing info, and next checks."
+    },
+    "feature-scroll-swap": {
+      "steps": {
+        "flowQuestion": {
+          "alt": "Phone screen showing an empty answer field, an Answer button, a Continue without answering button, and Auto advance switched on."
+        },
+        "flowAnswer": {
+          "alt": "Preset answer from the fictional company in the answer field: the prototype car uses C-UB, and the mass-production circuit diagrams for both part numbers are due to be compared on December 25."
+        },
+        "flowFollowup": {
+          "alt": "The US regulation role's reply to the moderator: it shows two judgments, use C-U as is and replacement as the basic policy for C-UB."
+        }
+      }
+    },
+    "hero-result": {
+      "paper": {
+        "kind": "Report",
+        "question": "Can three communication parts with ties to China be used as is in cars for the US?",
+        "rows": {
+          "A": {
+            "name": "In-car 5G unit",
+            "verdict": "Use with conditions",
+            "reason": "A Chinese entity's 20% voting rights and one director nomination alone can't confirm whether control exists.",
+            "sources": "4 9 10 11",
+            "tone": "wait",
+            "quiet": true
+          },
+          "B": {
+            "name": "Connection software",
+            "verdict": "Replacement as the basic policy",
+            "reason": "The stated execution location and function align with the definition of covered software.",
+            "sources": "1 8 11",
+            "tone": "stop",
+            "quiet": true
+          },
+          "C-U": {
+            "name": "Quoted radio part",
+            "verdict": "Use as is",
+            "reason": "UWB-only communication for unlocking falls under the exclusion for dedicated functions that directly enable physical vehicle access.",
+            "sources": "4 9 10",
+            "tone": "go"
+          },
+          "C-UB": {
+            "name": "Prototype car radio part",
+            "verdict": "Replace by default",
+            "reason": "If it handles both UWB and 2.4 GHz Bluetooth (BLE) authentication communication, the UWB-only exclusion doesn't apply and it is assessed as VCS hardware.",
+            "sources": "2 4 9 10 11",
+            "tone": "stop"
+          }
+        },
+        "openTitle": "Still open",
+        "open": "Because the part number for mass production is undecided, approval of C for mass production is on hold."
+      },
+      "source": {
+        "title": "Basis for decision [9]",
+        "row": "C-U",
+        "number": "9",
+        "name": "15 CFR § 791.301",
+        "text": "(2) enables the transmission, receipt, conversion, or processing of ultrawideband communications to directly enable physical vehicle access (e.g., key fobs);"
+      }
+    },
+    "feature-carousel": {
+      "label": "How to tailor it",
+      "previous": "Previous card",
+      "next": "Next card",
+      "cards": {
+        "role": {
+          "alt": "Screen for editing the US regulation expert role, with a name field and a purpose field: clarify which provisions apply to each part and who bears the obligations."
+        },
+        "method": {
+          "alt": "Screen for choosing a debate method. Single AI review by role is marked Recommended. Below it are Single AI review, Moderator + recommended experts, Moderator + selected experts, and Expert discussion."
+        }
+      }
+    }
+  },
+  "transcript": {
+    "0:00.000": "[Music] Have you looked at that decision from another angle?",
+    "0:02.900": "An AI moderator runs a debate with AIs in expert roles.",
+    "0:05.700": "Enter a topic to see the issues and what the decision depends on.",
+    "0:08.800": "A fictional case. Can three communication parts with ties to China be used as is in cars for the US?",
+    "0:12.800": "The parts: A, an in-car 5G unit; B, connection software; C, a digital key radio part.",
+    "0:16.800": "Five AIs in expert roles join: in-car comms development, parts procurement, compliance and audit, US sales, and US regulation.",
+    "0:22.000": "The moderator asks, the expert AIs answer.",
+    "0:23.800": "In-car comms development rates C-U, as specified, “use as is”.",
+    "0:28.000": "[Music lifts] The fictional company’s answer to the moderator: “The prototype car uses C-UB.” C-UB combines UWB and Bluetooth.",
+    "0:32.200": "The moderator says not to apply the C-U conclusion to C-UB, and asks the US regulation AI again.",
+    "0:36.200": "US regulation answers: C-U “use as is”; for C-UB, “replacement is the basic policy”.",
+    "0:42.200": "Why: unlock-only UWB is outside this rule; with Bluetooth, the rule applies.",
+    "0:45.600": "The report: A, use with conditions. B, replace. C: if C-U, use as is; if C-UB, replace by default.",
+    "0:51.300": "Still open: the part number for mass production is undecided, so approval of C for production is on hold.",
+    "0:56.300": "[Music fades] .naeil storm"
+  }
+}

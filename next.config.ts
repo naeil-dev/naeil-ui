@@ -36,10 +36,16 @@ const withMDX = createMDX({
   },
 });
 
+// The parts gallery is a local tool. Without this flag its route file is not a
+// page at all, so a production build contains neither the route nor its code.
+const partsGallery = process.env.NAEIL_PARTS_GALLERY === "1" && !process.env.VERCEL;
+
 const distDir = process.env.NAEIL_INVITE_DIST_DIR || ".next";
 const actionManifestPath = `${distDir}/${process.env.NODE_ENV === "development" ? "dev/" : ""}server/server-reference-manifest.json`;
 
 const nextConfig: NextConfig = {
+  // `next dev` otherwise rewrites the repository's own AGENTS.md on every gallery run.
+  ...(partsGallery ? { agentRules: false, experimental: { agentUpgrade: false } } : {}),
   output: process.env.NAEIL_ROLLOUT_STANDALONE === '1' ? 'standalone' : undefined,
   generateBuildId: async () => artifactId,
   env: { NAEIL_APP_ARTIFACT_ID: artifactId, NAEIL_SOURCE_REVISION: sourceRevision, NAEIL_ACTION_MANIFEST_PATH: actionManifestPath },
@@ -92,7 +98,7 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
-  pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
+  pageExtensions: ["js", "jsx", "mdx", "ts", "tsx", ...(partsGallery ? ["gallery.tsx"] : [])],
   async headers() {
     return [
       {

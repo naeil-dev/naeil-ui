@@ -1,0 +1,220 @@
+/* Group 01. Sizes use cqi: the shared Section is the size container. */
+
+/* 1 Centre title, large real screen running off the bottom edge */
+.center { text-align: center }
+.center figure { position: relative; margin-top: clamp(40px, 5cqi, 72px) }
+.center figcaption { margin-bottom: 16px; font-size: var(--text-sm); color: var(--muted-foreground) }
+/* The source stands beside the report, so the pressed number stays in view. */
+.wideShot { display: grid; grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr); align-items: end }
+.wideShot > div:first-child { border-radius: 14px 14px 0 0 }
+.pressed { position: absolute; left: 90.75%; top: 91.8%; width: 3.6%; aspect-ratio: 1.2; translate: -50% -50%; border-radius: 10px; box-shadow: 0 0 0 3px #2f6bff, 0 0 0 9px rgb(47 107 255 / .22) }
+.panel { z-index: 1; margin: 0 0 0 -28px; border-radius: 16px 16px 0 0 !important; box-shadow: 0 0 0 1px var(--border-strong), -12px -8px 56px rgb(0 0 0 / .28) }
+.panel img { aspect-ratio: 956 / 1290; object-fit: cover; object-position: top }
+.phoneShot { display: none }
+@container (max-width: 44rem) {
+  .wideShot { display: none }
+  .phoneShot { display: block; margin-inline: auto; max-width: 330px !important; padding-bottom: 0 !important; border-end-start-radius: 0 !important; border-end-end-radius: 0 !important }
+  .phoneShot > div { border-end-start-radius: 0 !important; border-end-end-radius: 0 !important }
+  .phoneShot > div { aspect-ratio: 780 / 1300 }
+  .sheet { position: absolute; inset: 58% 0 auto; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px var(--border-strong), 0 -12px 40px rgb(0 0 0 / .3) }
+}
+
+/* 2 Split down the page: words on paper, a moving scene to the edge */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) }
+.split > div { align-content: center; padding: 64px clamp(32px, 5cqi, 88px) 64px max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
+.split h2 { font-size: clamp(36px, 3.9cqi, 64px) !important }
+.split figure { position: relative; background: #0a0f16; aspect-ratio: 1120 / 760; min-height: 0 }
+.split figure > div { position: absolute; inset: 0 }
+.split figcaption { position: absolute; left: 24px; bottom: 20px; font-size: var(--text-sm); color: #c6c9d3 }
+@container (max-width: 56rem) {
+  .split { display: flex; flex-direction: column-reverse; min-height: 0 }
+  .split > div { padding: 40px 20px 64px }
+  .split figcaption { left: 16px; bottom: 12px }
+}
+
+/* 4 Photograph with words in the open sky */
+.photo {
+  display: grid; align-items: start; justify-items: center;
+  min-height: clamp(600px, 88svh, 920px); padding: clamp(72px, 11svh, 120px) 20px 280px !important;
+  background: url(/images/hero/sunset-a-light.webp) 50% 100% / cover no-repeat;
+}
+.photo h2 { color: #0d1f3a }
+.photo > div > p { color: #142a4a; font-weight: 500 }
+.photo a { background: #0d1f3a; color: #fff }
+.photo a:hover { background: #1a3154 }
+:global(.dark) .photo { background-image: url(/images/hero/sunset-a.webp) }
+:global(.dark) .photo h2 { color: #fff }
+:global(.dark) .photo > div > p { color: #e6ecf6 }
+:global(.dark) .photo a { background: #fff; color: #14233c }
+:global(.dark) .photo a:hover { background: #e6ecf6 }
+
+/* 5 The question box is the page */
+.ask { display: grid; justify-items: center; min-height: clamp(560px, 46cqi, 720px); align-content: center }
+.ask form { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: clamp(32px, 4cqi, 56px); padding: 10px 10px 10px 24px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--card); box-shadow: 0 24px 48px -28px rgb(0 0 0 / .3) }
+.ask form:focus-within { outline: 2px solid var(--ring); outline-offset: 3px }
+.ask form > svg { flex: none; width: 24px; height: 24px; color: var(--muted-foreground) }
+.ask form input { flex: 1; height: 56px; padding: 0; border: 0; background: none; box-shadow: none; outline: none; font-size: clamp(18px, 1.6cqi, 22px) }
+.ask form button { height: 56px; border-radius: 12px; padding-inline: 28px; font-size: 18px }
+.ask ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px }
+.ask li button { min-height: 44px; padding: 8px 16px; border-radius: 22px; background: var(--background); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer }
+.ask li button:is(:hover, [aria-pressed="true"]) { background: var(--primary); color: var(--primary-foreground) }
+.answer { display: grid; place-items: center; width: 100%; min-height: 148px; padding-block: 24px; text-align: center }
+.answer div { display: grid; gap: 8px; animation: rise 180ms ease-out }
+.answer b { font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
+.answer div p { font-size: clamp(20px, 2cqi, 28px); line-height: 1.5; font-weight: 600; max-width: 30em; text-wrap: balance }
+.ask > p { text-align: center }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } }
+@container (max-width: 40rem) {
+  .ask form { padding: 6px 6px 6px 16px; gap: 8px; border-radius: 16px }
+  .ask form > svg { display: none }
+  .ask form button { height: 48px; padding-inline: 18px; font-size: 16px }
+  .ask form input { height: 48px; font-size: 16px }
+  .ask ul { display: grid; justify-content: stretch; width: 100% }
+  .ask li button { width: 100%; text-align: start; border-radius: 12px }
+}
+
+/* 6 Code types itself, the real component appears beside it */
+.demo > div:first-child { max-width: 900px }
+.demo > div:last-child { margin-top: clamp(32px, 4cqi, 56px) }
+.bench { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); margin-top: 16px; min-height: 360px; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--border) }
+.editor { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(24px, 3cqi, 44px); background: #0d1117; color: #e6e9f0 }
+.editor pre:not(:global(.sr-only)) { white-space: pre-wrap; font-family: var(--font-jetbrains-mono), ui-monospace, monospace; font-size: clamp(14px, 1.75cqi, 25px); line-height: 2 }
+.editor code > span { display: block; overflow-wrap: anywhere }
+.editor i { color: transparent }
+.editor button { display: inline-flex; align-items: center; gap: 8px; align-self: start; min-height: 44px; padding-inline: 16px; border: 1px solid #59606e; border-radius: 8px; cursor: pointer; font-size: var(--text-sm) }
+.editor button:disabled { opacity: 0; pointer-events: none }
+.output { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px 24px; background-color: var(--card); background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 20px 20px }
+.output > div { opacity: 0; transform: translateY(8px); transition: opacity 180ms, transform 180ms }
+.output > div[data-on="true"] { opacity: 1; transform: none }
+.output[data-demo="input"] > div { width: min(100%, 320px) }
+.output[data-demo="input"] { gap: 10px }
+.output button[data-size="lg"] { min-width: 160px }
+.output[data-demo="input"] button { width: 100%; margin-top: 8px }
+.output label { font-weight: 500 }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 32px; width: 240px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); font-weight: 500 }
+@container (max-width: 52rem) {
+  .bench { grid-template-columns: 1fr }
+  .output { min-height: 260px }
+}
+@media (prefers-reduced-motion: reduce) { .output > div { transition: none } .answer div { animation: none } }
+
+/* 7 The command itself is the picture */
+.install { display: grid; justify-items: center; text-align: center; padding-top: clamp(64px, 7cqi, 112px) !important }
+.command { display: block; max-width: 100%; padding: 12px 20px; font-family: var(--font-jetbrains-mono), ui-monospace, monospace; font-size: clamp(25px, 7.3cqi, 124px); line-height: 1.3; letter-spacing: -.05em; font-weight: 500; overflow-wrap: normal; white-space: nowrap }
+.installTools { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px }
+.installTools fieldset { display: flex; padding: 3px; border-radius: 10px; background: var(--surface-subtle) }
+.installTools label { display: grid; place-items: center; min-height: 44px; padding-inline: 18px; border-radius: 8px; cursor: pointer; font-weight: 500; color: var(--muted-foreground) }
+.installTools label:has(:checked) { background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border-strong) }
+.installTools label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px }
+@container (max-width: 26rem) { .installTools label { padding-inline: 14px } .installTools button { min-width: 116px !important } }
+.installTools button { height: 50px; min-width: 140px }
+.copyFailed { margin-top: 12px; color: var(--error) }
+.installBody { max-width: 34em; margin-top: 28px; padding-inline: 20px; font-size: clamp(17px, 1.45cqi, 20px); line-height: 1.65; color: var(--muted-foreground); text-wrap: balance }
+.halves { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: clamp(40px, 5cqi, 72px) }
+.halves > div { display: flex; padding: clamp(40px, 5cqi, 72px) clamp(20px, 5cqi, 80px); background: var(--background); color: var(--foreground) }
+.halves > div:first-child { justify-content: end }
+/* The theme file has no .light scope, so this half restates the light values it uses. */
+.halves > [data-half="light"] {
+  --background: #ffffff; --foreground: #202127; --card: #ffffff; --primary: #292929; --primary-foreground: #ffffff; --primary-hover: #414141;
+  --secondary: #ebebeb; --secondary-foreground: #202127; --muted-foreground: #5f626e; --surface-subtle: #f0f1f5; --surface-selected: #ebebeb;
+  --border: #e2e3e9; --border-strong: #8c8f9b; --input: #8c8f9b; --ring: #616161;
+}
+.halves > [data-half="dark"] { background: #0b0c0e }
+.specimen { display: grid; gap: 16px; width: min(100%, 360px); text-align: start }
+.specimen p { font-weight: 600 }
+.specimen > div { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.specimen button[data-slot="button"] { flex: 1 }
+@container (max-width: 40rem) { .halves { grid-template-columns: 1fr } .specimen { margin-inline: auto } }
+
+/* 9 A conversation in a handset, standing on a coloured floor */
+.chat { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: clamp(24px, 6cqi, 96px); padding-inline: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) !important; background: #dfe5fb }
+:global(.dark) .chat { background: #161c34 }
+.chatText { align-self: center; display: grid; justify-items: start; gap: 28px; padding-block: 64px }
+.chatText > div > p { color: #454c66 }
+:global(.dark) .chatText > div > p { color: #b9c1dc }
+.chatText > p { color: #454c66; max-width: 30em }
+:global(.dark) .chatText > p { color: #b9c1dc }
+.handset { width: min(100%, 400px); margin-top: 64px; padding: 12px 12px 0; border-radius: 52px 52px 0 0; background: #17191e; box-shadow: 0 0 0 1px #3a3e48, 0 24px 80px -16px rgb(20 26 60 / .5) }
+.handsetScreen { min-height: 640px; border-radius: 40px 40px 0 0; background: var(--background); overflow: hidden }
+.room { display: grid; justify-items: center; gap: 8px; padding: 24px 16px 16px; border-bottom: 1px solid var(--border); font-size: 15px }
+.room > span { display: flex; --face: 36px }
+.room > span > span + span { margin-inline-start: -8px }
+.handset ol { display: grid; gap: 18px; padding: 20px 16px 28px }
+.handset li { --face: 36px; opacity: 0; transform: translateY(10px) }
+.handset li[data-on="true"] { opacity: 1; transform: none; transition: opacity 180ms, transform 180ms }
+.handset li > div { gap: 10px }
+.handset li p + div { font-size: 16px; line-height: 1.55; padding: 10px 14px; border-radius: 4px 18px 18px; background: var(--surface-subtle) }
+.handset li[data-who="company"] > div { flex-direction: row-reverse; text-align: end }
+.handset li[data-who="company"] p { justify-content: end }
+.handset li[data-who="company"] p + div { border-radius: 18px 4px 18px 18px; background: #f9d3e1; color: #47172b; text-align: start }
+@container (max-width: 56rem) {
+  .chat { grid-template-columns: 1fr; justify-items: center; gap: 0 }
+  .chatText { padding-block: 56px 0; gap: 20px }
+  .handset { margin-top: 40px; max-width: 350px }
+  .handsetScreen { min-height: 0 }
+}
+
+/* 9b The app's own discussion stage first, words below it */
+.stage figure > div { overflow: hidden; border-radius: 16px }
+.stagePhone { display: none }
+.stageText { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 24px clamp(32px, 6cqi, 96px); margin-top: clamp(36px, 4.4cqi, 64px) }
+.stageText > div:last-child { display: grid; gap: 12px }
+.stageText > div:last-child > p:first-child { font-size: 18px; line-height: 1.7; color: var(--muted-foreground) }
+@container (max-width: 44rem) {
+  .stageWide { display: none }
+  .stagePhone { display: block }
+  .stageText { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) { .handset li { transition: none !important } }
+
+/* 10 One creature, one sentence, a lot of air */
+.minimal { display: grid; justify-items: center; align-content: center; gap: 24px; min-height: clamp(600px, 80svh, 820px); text-align: center }
+.minimal img { width: clamp(150px, 16cqi, 220px); height: auto; animation: drift 6s ease-in-out infinite }
+.minimal > a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-size: 18px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px }
+@keyframes drift { 50% { transform: translateY(-14px) rotate(2deg) } }
+@media (prefers-reduced-motion: reduce) { .minimal img { animation: none } }
+
+/* 11 The part as an object: turns as you scroll */
+.object { position: relative; display: grid; justify-items: center; padding-top: 0 !important; overflow: hidden; background: radial-gradient(60cqi 34cqi at 50% 34%, #23304a, transparent) }
+.object > div:nth-child(2) { padding-inline: 20px; justify-items: center; text-align: center }
+.object > p { margin-top: 24px; padding-inline: 20px; text-align: center }
+.chipStage { --u: clamp(.62px, .092cqi, 1.3px); display: grid; place-items: center; width: 100%; height: calc(560 * var(--u)); perspective: calc(1500 * var(--u)) }
+.chip { position: relative; width: calc(460 * var(--u)); height: calc(330 * var(--u)); transform-style: preserve-3d; transform: rotateX(54deg) rotateZ(-26deg); animation: turn linear both; animation-timeline: view(); animation-range: cover 10% cover 90% }
+@keyframes turn { from { transform: rotateX(60deg) rotateZ(-52deg) } to { transform: rotateX(46deg) rotateZ(-4deg) } }
+@media (prefers-reduced-motion: reduce) { .chip { animation: none } }
+.chip > div { position: absolute; inset: 0 }
+.chipTop { transform: translateZ(calc(56 * var(--u))); border-radius: calc(10 * var(--u)); background: linear-gradient(135deg, #5b6170, #30343d 62%); box-shadow: inset 0 0 0 calc(2 * var(--u)) #7a8191; color: #fff }
+.chipTop b { position: absolute; left: 9%; top: 32%; font-size: calc(92 * var(--u)); line-height: 1; letter-spacing: -.03em; font-weight: 700 }
+.chipTop span { position: absolute; top: 9%; bottom: 9%; width: 13%; display: grid; place-items: center; writing-mode: vertical-rl; border-radius: calc(6 * var(--u)); font-size: calc(24 * var(--u)); font-weight: 700; color: #14202f; background: #cfe5ff }
+.chipTop span:nth-of-type(1) { right: 20% }
+.chipTop span:nth-of-type(2) { right: 4%; background: #ffb45e; box-shadow: 0 0 calc(60 * var(--u)) rgb(255 160 70 / .7) }
+.chipBase { transform: translateZ(calc(-26 * var(--u))) scale(1.35); background: radial-gradient(closest-side, rgb(255 170 90 / .34), transparent); filter: blur(calc(14 * var(--u))) }
+.chip > .chipFront { inset: auto 0 0; height: calc(56 * var(--u)); transform-origin: 50% 100%; transform: rotateX(-90deg); background: linear-gradient(#3a3f4a, #181b21) }
+.chip > .chipSide { inset: 0 auto 0 0; width: calc(56 * var(--u)); transform-origin: 0 50%; transform: rotateY(-90deg); background: linear-gradient(90deg, #15181d, #2b2f38) }
+.chip > .pins { inset: auto 0 calc(-26 * var(--u)); height: calc(30 * var(--u)); transform: translateZ(calc(14 * var(--u))) }
+.chip > .pins[data-side="far"] { inset: calc(-26 * var(--u)) 0 auto }
+.pins i { position: absolute; left: calc(5% + var(--i) * 8.4%); width: 4.6%; height: 100%; border-radius: calc(3 * var(--u)); background: linear-gradient(#f1d9a0, #b08a45) }
+
+/* 12 Cover sheet: ink block, picture across the seam, credits on paper */
+.study { --gap: clamp(24px, 4cqi, 56px); --edge: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
+.studyTop { padding: clamp(64px, 8cqi, 120px) var(--edge) clamp(140px, 17cqi, 260px); background: #14161b; color: #f5f6f8 }
+:global(.dark) .studyTop { background: #e9eaee; color: #17191e }
+.studyTop > div { margin-inline-start: calc((100% - var(--gap)) / 3 + var(--gap)) }
+.studyTop h2 { max-width: 19em }
+.studyBottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--gap); padding: 0 var(--edge) clamp(64px, 8cqi, 112px) }
+.studyBottom figure { grid-column: 2; grid-row: 1; margin-top: calc(-1 * clamp(96px, 12cqi, 190px)) }
+.studyBottom img { border-radius: 6px }
+.studyBottom figcaption { margin-top: 12px; font-size: var(--text-sm); color: var(--muted-foreground) }
+.studyBottom > div { grid-row: 1; padding-top: clamp(32px, 4cqi, 56px) }
+.studyBottom > div > p { font-size: 18px; line-height: 1.65; font-weight: 500 }
+.studyBottom dl { display: grid; gap: 14px; margin-top: 28px }
+.studyBottom dt { font-size: var(--text-sm); color: var(--muted-foreground) }
+@container (max-width: 52rem) {
+  .studyTop > div { margin-inline-start: 0 }
+  .studyTop { padding-bottom: 32cqi }
+  .studyBottom { grid-template-columns: 1fr; gap: 0 }
+  .studyBottom figure { grid-column: 1; margin-top: -24cqi; margin-inline: -20px 0 }
+  .studyBottom img { border-radius: 0 6px 6px 0 }
+  .studyBottom figcaption { padding-inline-start: 20px }
+  .studyBottom > div { grid-row: 2 }
+}

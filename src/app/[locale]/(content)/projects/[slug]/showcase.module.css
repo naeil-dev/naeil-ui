@@ -1,4 +1,4 @@
-/* Project showcase template (approved Co-STORM-Lab v8 mock). Site-only styles. */
+/* The project film, the list card and the page of a project without its own page. Site-only styles. */
 .page { container-type: inline-size; word-break: normal; overflow-wrap: break-word; margin-top: -16px }
 /* Korean words never split at a line end; Japanese and English keep normal breaking. */
 .page:lang(ko) { word-break: keep-all }
@@ -9,7 +9,6 @@
 .phrase { display: inline-block }
 
 .beat { padding-block: clamp(64px, 9cqi, 128px); margin-inline: auto; max-width: 1200px }
-.beat h2 { font-size: clamp(28px, 3.4cqi, 40px); line-height: 1.3; font-weight: 600; margin-top: 8px }
 
 /* Video */
 .film { min-width: 0 }
@@ -18,6 +17,13 @@
 .screen video, .start { width: 100%; height: 100%; display: block }
 .screen video { scroll-margin-top: var(--ui-navigation-height) }
 .screen:has(video:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px }
+/* Captions under the film: always as tall as the longest one, so nothing moves when they change. */
+.film[data-captions-below] { container-type: inline-size }
+.film[data-captions-below] .screen { border-radius: var(--radius-lg-value) var(--radius-lg-value) 0 0 }
+.screen[data-cue-hidden] video::cue { visibility: hidden; opacity: 0 }
+.film .strip { display: grid; place-content: center; height: calc(2lh + 16px); padding: 8px 20px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius-lg-value) var(--radius-lg-value); background: #090c11; color: #f2f4f8; font-size: 17px; line-height: 1.45; text-align: center; text-wrap: balance }
+/* On a phone the longest captions need a third line at a readable size. */
+@container (max-width: 40rem) { .film[data-captions-below] .screen { border-radius: 0 } .film .strip { height: calc(3lh + 12px); padding: 6px 12px; border-inline: 0; border-radius: 0; font-size: 15px } }
 .start { position: absolute; inset: 0; cursor: pointer; text-align: left; display: flex; align-items: end; padding: 0 0 6% 8%; color: var(--foreground) }
 .start span { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; border-radius: var(--radius-md-value); background: var(--card); color: var(--card-foreground); font-weight: 600 }
 .start b { font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 500; border-left: 1px solid var(--border); padding-left: 12px; color: var(--muted-foreground) }
@@ -31,75 +37,25 @@
 .tools { display: flex; justify-content: space-between; align-items: start; gap: 8px; flex-wrap: wrap; margin-top: 8px }
 .mediaButtons { display: flex; align-items: center; flex-wrap: wrap; gap: 4px }
 .mediaButtons button { min-height: var(--ui-touch-target); font-size: var(--text-sm) }
+.guide { order: -1; padding-inline: 12px 4px; font-size: var(--text-sm); color: var(--muted-foreground) }
 .transcript { max-width: var(--ui-width-reading) }
 .transcript summary { display: flex; align-items: center; width: fit-content; gap: 8px; min-height: var(--ui-touch-target); cursor: pointer; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
 .transcript summary::-webkit-details-marker { display: none }
 .transcript summary:hover { color: var(--foreground) }
 .transcript[open] summary svg:last-child { transform: rotate(180deg) }
 .transcript p { display: grid; grid-template-columns: 3em 1fr; gap: 8px; padding-block: 8px }
+.identifier { white-space: nowrap }
+:is(.transcript, .strip):lang(ja) { word-break: normal; word-break: auto-phrase }
+/* Firefox has neither auto-phrase nor pretty: balance keeps one character from ending up alone there. */
+.transcript p:lang(ja) { text-wrap: balance; text-wrap: pretty }
 .transcript time { font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--muted-foreground) }
-.note, .status { font-size: var(--text-sm); color: var(--muted-foreground) }
-.note { margin-top: 4px }
+.status { font-size: var(--text-sm); color: var(--muted-foreground) }
 
-/* 1 Hero */
+/* The page of a project without its own page */
 .hero { padding-top: 0 }
 .heroCopy { text-align: center; display: grid; justify-items: center; gap: 16px; margin-top: clamp(40px, 5cqi, 64px) }
 .hero h1 { font-size: clamp(36px, 5.6cqi, 68px); line-height: 1.18; font-weight: 600; letter-spacing: -.01em; max-width: 14em }
 .sub { font-size: clamp(17px, 1.6cqi, 20px); line-height: 1.65; color: var(--muted-foreground); max-width: 34em }
-
-/* 2 Problem */
-.problem { max-width: 1080px; text-align: center; border-top: 1px solid var(--border) }
-.problem h2 { margin-top: 24px; font-size: clamp(26px, 3.6cqi, 46px); line-height: 1.4 }
-.problem p { margin: 40px auto 0; max-width: 34em; font-size: clamp(17px, 1.6cqi, 20px); line-height: 1.7 }
-
-/* 3 How it works */
-.howHead { text-align: center; margin-bottom: clamp(40px, 6cqi, 80px) }
-.steps { display: grid; gap: clamp(48px, 7cqi, 96px) }
-.step { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(24px, 5cqi, 72px); align-items: center }
-.step:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) }
-.step:nth-child(even) figure { order: 2 }
-.step figure { border-radius: var(--radius-lg-value); overflow: hidden; border: 1px solid var(--border); background: #0b0c0f }
-.step img { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover }
-.num { font-size: var(--text-sm); font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums }
-.step h3 { font-size: clamp(20px, 2.2cqi, 26px); line-height: 1.35; font-weight: 600; margin-top: 8px }
-.step p { margin-top: 12px; line-height: 1.8; color: var(--muted-foreground); max-width: 26em }
-
-/* 4 Output */
-.outputHead { max-width: 44rem }
-.outputHead p { margin-top: 16px; line-height: 1.8; color: var(--muted-foreground) }
-.annotated { margin-top: clamp(32px, 4cqi, 48px) }
-.shot { position: relative; border: 1px solid var(--border); border-radius: var(--radius-lg-value); overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 24px 48px -28px rgb(0 0 0 / .4) }
-.shot img { display: block; width: 100%; height: auto }
-.pin { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--foreground); color: var(--background); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 4px rgb(255 255 255 / .85), 0 4px 12px rgb(0 0 0 / .25) }
-.shot .pin { position: absolute; transform: translate(-50%, -50%) }
-:global(.dark) .shot .pin { background: #16181d; color: #fff }
-.callouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3cqi, 40px); margin-top: 24px }
-.callouts li { display: flex; gap: 12px; align-items: flex-start }
-.callouts .pin { flex-shrink: 0; box-shadow: none }
-.callouts h3 { font-size: 17px; line-height: 1.45; font-weight: 600 }
-.callouts p { margin-top: 4px; line-height: 1.7; color: var(--muted-foreground) }
-.annotated figcaption { margin-top: 16px; font-size: var(--text-sm); color: var(--muted-foreground) }
-
-/* 5 Proof */
-.proof { text-align: center }
-.proof h2 { max-width: 20em; margin-inline: auto }
-.question { max-width: 30em; margin-inline: auto; margin-top: clamp(24px, 3cqi, 40px); font-size: clamp(19px, 2.2cqi, 26px); line-height: 1.45; font-weight: 600 }
-.question span { color: var(--muted-foreground) }
-.versus { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4cqi, 32px); margin-top: clamp(28px, 3.5cqi, 48px); text-align: left }
-.side { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg-value); padding: clamp(20px, 2.8cqi, 32px); background: var(--card) }
-.side h3 { font-size: 18px; font-weight: 600; padding-bottom: 12px }
-.side.miss h3 { color: var(--muted-foreground) }
-.side.catch { border: 2px solid var(--foreground) }
-.sideBody { padding: 16px 0 24px; border-top: 1px solid var(--border); font-size: 17px; line-height: 1.8 }
-.side.miss .sideBody { color: var(--muted-foreground) }
-.sideBody mark { padding: 2px 4px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; font-weight: 600 }
-.catch mark { background: var(--success-bg); color: var(--success) }
-.miss mark { background: var(--warning-bg); color: var(--foreground) }
-.figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding-top: 16px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums }
-.figure strong { font-size: clamp(48px, 6cqi, 72px); line-height: 1; font-weight: 600; letter-spacing: -.02em }
-.miss .figure strong { color: var(--muted-foreground) }
-.figure p { flex-basis: 100%; font-size: var(--text-sm); color: var(--muted-foreground) }
-.footnote { margin: 28px auto 0; max-width: 46em; font-size: var(--text-sm); line-height: 1.75; color: var(--muted-foreground) }
 
 .back { max-width: 1200px; margin: clamp(32px, 5cqi, 64px) auto 0 }
 .back a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
@@ -109,21 +65,13 @@
   .beat { padding-block: 56px }
   .hero { padding-top: 0 }
   .heroCopy { text-align: left; justify-items: start; margin-top: 32px }
-  .problem { text-align: left }
-  .problem p { margin-left: 0 }
-  .howHead { text-align: left }
-  .step, .step:nth-child(even) { grid-template-columns: 1fr; gap: 20px }
-  .step:nth-child(even) figure { order: 0 }
-  .callouts { grid-template-columns: 1fr }
-  .shot .pin { width: 22px; height: 22px; font-size: 12px; box-shadow: 0 0 0 3px rgb(255 255 255 / .85) }
-  .proof { text-align: left }
-  .question { margin-inline: 0 }
-  .versus { grid-template-columns: 1fr }
-  .side { grid-row: auto; grid-template-rows: none }
-  .footnote { margin-left: 0 }
   .tools { gap: 0 }
   .mediaButtons { margin-inline: -8px }
   .mediaButtons button { padding-inline: 8px }
+  /* The longer English names stay on one row with the others. */
+  .mediaButtons:lang(en) { gap: 0 }
+  .mediaButtons:lang(en) button { padding-inline: 4px; gap: 4px }
+  .mediaButtons:lang(en) .guide { padding-inline: 8px 4px }
 }
 @container (max-width: 38rem) {
   .start { padding: 0 0 4% 7% }
@@ -145,6 +93,7 @@
 .thumb span { position: absolute; left: 6%; bottom: 8%; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--radius-sm-value); background: var(--card); color: var(--card-foreground); font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 500 }
 :global(.dark) .thumb span { background: var(--foreground); color: var(--background) }
 .info p { color: var(--muted-foreground); max-width: var(--ui-width-reading) }
+.info p:lang(ja) { word-break: keep-all } /* breaks at the points withPhrases adds */
 .cardName { font-size: var(--text-sm); font-weight: 600; color: var(--muted-foreground) }
 .info .promise { font-size: clamp(20px, 2.4cqi, 24px); line-height: 1.4; font-weight: 600; color: var(--foreground); margin-top: 4px; text-wrap: balance }
 .info .promise + p { margin-top: 8px }

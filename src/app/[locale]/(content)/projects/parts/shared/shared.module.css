@@ -1,0 +1,79 @@
+/* Section. 100vw also counts the reserved scrollbar gutter, so the body is the
+   ruler for the full width: on .section itself, cqi resolves to the body. */
+:global(body):has(.section) { container-type: inline-size }
+.section {
+  container-type: inline-size;
+  width: var(--part-width, 100cqi);
+  margin-inline: var(--part-bleed, calc(50% - 50cqi));
+  background: var(--background);
+  color: var(--foreground);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.section[data-tone="soft"] { background: var(--surface-subtle) }
+.section[data-tone="night"] { background: #090c11 }
+.section :is(h2, h3, h4) { text-wrap: balance }
+.section p { text-wrap: pretty }
+.inner { margin-inline: auto; padding: clamp(72px, 9cqi, 136px) clamp(20px, 4cqi, 56px); max-width: calc(1280px + 2 * clamp(20px, 4cqi, 56px)) }
+.inner[data-width="text"] { max-width: calc(880px + 2 * clamp(20px, 4cqi, 56px)) }
+.inner[data-width="full"] { max-width: none; padding-inline: 0 }
+.section:is([data-flush="top"], [data-flush="both"]) > .inner { padding-top: 0 }
+.section:is([data-flush="bottom"], [data-flush="both"]) > .inner { padding-bottom: 0 }
+
+/* Heading */
+.heading { display: grid; gap: 16px; justify-items: start }
+.heading[data-align="center"] { justify-items: center; text-align: center }
+.heading :is(h1, h2, h3) { font-weight: 650; line-height: 1.24; letter-spacing: -.022em; font-size: clamp(28px, 3.3cqi, 44px) }
+.heading[data-size="large"] :is(h1, h2, h3) { font-size: clamp(32px, 4.4cqi, 60px) }
+/* Eleven full-width characters fit one line of a phone. */
+.heading[data-size="large"] :is(h1, h2, h3):lang(ja) { font-size: clamp(30px, 4.4cqi, 60px) }
+.heading[data-size="hero"] :is(h1, h2, h3) { font-size: clamp(38px, 5.4cqi, 76px); line-height: 1.16; letter-spacing: -.03em }
+.heading > p { max-width: 36em; color: var(--muted-foreground); font-size: clamp(17px, 1.45cqi, 20px); line-height: 1.65 }
+.heading[data-align="center"] > p { text-wrap: balance }
+.keep { white-space: nowrap }
+.phrase { display: inline-block; max-width: 100%; margin-inline-end: .24em; white-space: pre-line; text-wrap: balance }
+.phrase:last-child, .phrase:lang(ja) { margin-inline-end: 0 }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px }
+.actions > * { min-height: 48px }
+.note { font-size: var(--text-sm); line-height: 1.6; color: var(--muted-foreground) }
+.note b { display: inline-block; margin-inline-end: 8px; padding: 0 8px; border-radius: var(--radius-sm-value); background: var(--warning-bg); color: var(--warning); font-weight: 600 }
+
+/* Media */
+.shot { display: block; width: 100%; height: auto }
+.onDark, :global(.dark) .onLight { display: none }
+:global(.dark) .onDark { display: block }
+.onPhone { display: none }
+@container (max-width: 48rem) { .onWide { display: none } .onPhone { display: block } }
+.frame { min-width: 0 }
+.screen { position: relative; overflow: hidden }
+.screen > .shot { width: 100% }
+.frame[data-kind="plain"] { border-radius: 16px; overflow: hidden }
+.frame[data-kind="window"] { border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 40px 80px -32px rgb(0 0 0 / .35) }
+.bar { display: flex; align-items: center; gap: 7px; height: 40px; padding-inline: 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground) }
+.bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); opacity: .5 }
+.bar span { margin-inline-start: 8px }
+.frame[data-kind="phone"] { width: 100%; max-width: 380px; padding: 10px; border-radius: 48px; background: #17191e; box-shadow: 0 0 0 1px #3a3e48, 0 48px 80px -32px rgb(0 0 0 / .5) }
+.frame[data-kind="phone"] .screen { border-radius: 38px; background: var(--background) }
+
+/* Speaker */
+.face { display: grid; place-items: center; flex: none; width: var(--face, 48px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #e9eaee; box-shadow: 0 0 0 2px var(--ring-color, #8c8f9b) }
+.face img { width: 100%; height: auto; margin-top: 6%; mix-blend-mode: multiply }
+.face svg { width: 50%; height: 50%; color: #59243a }
+.face[data-who="moderator"] { --ring-color: #7f95ee }
+.face[data-who="engineering"] { --ring-color: #3fb3c4 }
+.face[data-who="purchasing"] { --ring-color: #a678d0 }
+.face[data-who="audit"] { --ring-color: #4fae80 }
+.face[data-who="sales"] { --ring-color: #c478c9 }
+.face[data-who="regulation"] { --ring-color: #d3a13c }
+.face[data-who="company"] { --ring-color: #dd7fa6; background: #f9d3e1 }
+.speaker { display: flex; align-items: flex-start; gap: 16px; text-align: start }
+.speaker > div { min-width: 0 }
+.role { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
+.role span { padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm-value); font-size: 12px; line-height: 18px }
+.said { margin-top: 4px; font-size: 18px; line-height: 1.6 }
+
+/* Loop */
+.loop { position: relative; height: 100% }
+.loop video { display: block; width: 100%; height: 100%; object-fit: cover }
+.loop button { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(9 12 17 / .78); color: #fff; cursor: pointer }
+.loop button svg { width: 18px; height: 18px }

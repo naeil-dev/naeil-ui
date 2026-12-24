@@ -1,0 +1,13 @@
+/* 18 A strip of scenes that runs off the page */
+.cases { --edge: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
+.casesHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-inline: var(--edge) }
+.casesHead > div:last-child { display: flex; gap: 8px }
+.casesHead button { width: 52px; height: 52px; border-radius: 50% }
+.casesHead button[aria-disabled="true"] { opacity: .4; cursor: default }
+.cases ul { display: flex; gap: clamp(16px, 2.2cqi, 32px); margin-top: clamp(28px, 3.6cqi, 48px); padding: 4px var(--edge); scroll-padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
+.cases li { flex: none; width: clamp(280px, 28cqi, 400px); scroll-snap-align: start }
+.cases li > div { aspect-ratio: 780 / 980; overflow: hidden; border-radius: 20px; box-shadow: 0 0 0 1px var(--border-strong) }
+.cases h3 { margin-top: 20px; font-size: clamp(20px, 1.9cqi, 26px); line-height: 1.4; font-weight: 650 }
+.cases li p { margin-top: 6px; max-width: 26em; font-size: 17px; line-height: 1.65; color: var(--muted-foreground) }
+.cases > p { margin-top: 28px; padding-inline: var(--edge) }
+@container (max-width: 40rem) { .cases li { width: 80cqi } }

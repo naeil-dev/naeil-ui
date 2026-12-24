@@ -10,21 +10,34 @@ export interface ShowcaseVideoProps {
   src: string;
   poster: string;
   captions: string;
+  /** While captions are on, show them in a strip under the film instead of over it. Fullscreen keeps the browser's own. */
+  captionsBelow?: boolean;
   locale: string;
   length: number;
   lines: [number, string][];
   labels: {
     video: string; play: string; pause: string; soundOn: string; soundOff: string;
     captions: string; captionsLabel: string; transcript: string; playVideo: string; error: string;
+    /** A few words beside the play control, such as the length. */
+    guide?: string;
   };
 }
 
+/** Part numbers such as C-UB stay on one line. */
+function keepNames(line: string, locale: string) {
+  return line.split(locale === "ko" ? /(\S+[-”]\S+)/ : /([A-Z]-[A-Z]+|\.naeil storm)/).map((part, index) =>
+    index % 2 ? <span key={index} className={styles.identifier}>{part}</span> : part
+  );
+}
+
 // Muted looping autoplay. Under reduced motion the poster stays with a play button.
-export function ShowcaseVideo({ src, poster, captions, locale, length, lines, labels }: ShowcaseVideoProps) {
+export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, locale, length, lines, labels }: ShowcaseVideoProps) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [captionsOn, setCaptionsOn] = useState(false);
+  const [line, setLine] = useState("");
+  const [full, setFull] = useState(false);
   const [cover, setCover] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -41,6 +54,27 @@ export function ShowcaseVideo({ src, poster, captions, locale, length, lines, la
     else player.play().catch(() => { if (player.paused) setCover(true); });
     return () => { motion.removeEventListener("change", onMotion); tracks.removeEventListener("change", onTracks); };
   }, []);
+
+  // The track stays "showing", so the browser's own captions menu and this strip agree; CSS hides the drawn cue.
+  useEffect(() => {
+    if (!captionsBelow) return;
+    const player = video.current!;
+    const track = player.textTracks[0];
+    const onCue = () => setLine((track.activeCues?.[0] as VTTCue | undefined)?.text ?? "");
+    const onFull = () => setFull(document.fullscreenElement === player);
+    // iPhone has its own fullscreen player and events.
+    const onPhone = (event: Event) => setFull(event.type === "webkitbeginfullscreen");
+    track.addEventListener("cuechange", onCue);
+    document.addEventListener("fullscreenchange", onFull);
+    player.addEventListener("webkitbeginfullscreen", onPhone);
+    player.addEventListener("webkitendfullscreen", onPhone);
+    return () => {
+      track.removeEventListener("cuechange", onCue);
+      document.removeEventListener("fullscreenchange", onFull);
+      player.removeEventListener("webkitbeginfullscreen", onPhone);
+      player.removeEventListener("webkitendfullscreen", onPhone);
+    };
+  }, [captionsBelow]);
 
   function toggle() {
     const player = video.current!;
@@ -62,9 +96,10 @@ export function ShowcaseVideo({ src, poster, captions, locale, length, lines, la
     setCaptionsOn(!captionsOn);
   }
 
+  const strip = captionsBelow && captionsOn;
   return (
-    <div className={styles.film}>
-      <div className={styles.screen}>
+    <div className={styles.film} data-captions-below={strip || undefined}>
+      <div className={styles.screen} data-cue-hidden={captionsBelow && !full || undefined}>
         <video
           ref={video}
           aria-label={labels.video}
@@ -91,6 +126,7 @@ export function ShowcaseVideo({ src, poster, captions, locale, length, lines, la
         )}
         {failed && <p role="alert" className={styles.error}>{labels.error}</p>}
       </div>
+      {strip && <p className={styles.strip} data-showcase-captions=""><span>{keepNames(line, locale)}</span></p>}
       <div className={styles.tools} data-showcase-controls="">
         {!failed && (
           <div className={styles.mediaButtons}>
@@ -105,11 +141,17 @@ export function ShowcaseVideo({ src, poster, captions, locale, length, lines, la
             <Button size="sm" variant="ghost" aria-pressed={captionsOn} onClick={toggleCaptions}>
               <Captions aria-hidden />{labels.captions}
             </Button>
+            {labels.guide && <span className={styles.guide}>{labels.guide}</span>}
           </div>
         )}
         <details className={styles.transcript}>
           <summary className="ui-focus"><TextAlignStart size={18} aria-hidden />{labels.transcript}<ChevronDown size={16} aria-hidden /></summary>
-          {lines.map(([at, line]) => <p key={at}><time>{stamp(at)}</time>{line}</p>)}
+          {lines.map(([at, line]) => (
+            <p key={at}>
+              <time>{stamp(at)}</time>
+              <span>{keepNames(line, locale)}</span>
+            </p>
+          ))}
         </details>
       </div>
     </div>

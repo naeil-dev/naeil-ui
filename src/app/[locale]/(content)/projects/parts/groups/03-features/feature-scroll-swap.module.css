@@ -1,0 +1,75 @@
+/* 31 The phone stays, the story moves */
+.swap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: clamp(32px, 7cqi, 112px) }
+.swap > div:first-child { grid-column: 1 / -1 }
+.pinned { position: sticky; top: 84px; align-self: start; display: grid; justify-items: center; padding-block: 40px }
+.pinned > div { max-width: 372px !important }
+.pinned > div > div > div { position: absolute; inset: 0; opacity: 0; transition: opacity 180ms }
+.pinned > div > div > div[data-now="true"] { opacity: 1 }
+.swap ol { padding-block: 8svh }
+.swap li { position: relative; display: grid; align-content: center; min-height: 50svh; padding-inline-start: 44px }
+/* A line through all four steps, so the space beside the waiting phone reads as distance. */
+.swap li::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--border-strong); opacity: .5 }
+.swap li:first-child::before { top: 50% }
+.swap li:last-child::before { bottom: 50% }
+.swap li::after { content: ""; position: absolute; left: 0; top: 50%; width: 16px; height: 16px; translate: 0 -50%; border-radius: 50%; background: var(--surface-subtle); box-shadow: 0 0 0 2px var(--border-strong); transition: background-color 180ms }
+.swap li[data-now="true"]::after { background: #2f5bd8; box-shadow: 0 0 0 5px rgb(47 91 216 / .25) }
+.swap li h3 { font-size: clamp(28px, 3.3cqi, 46px); line-height: 1.25; letter-spacing: -.025em; font-weight: 650; color: var(--muted-foreground); transition: color 180ms }
+.swap li[data-now="true"] h3 { color: var(--foreground) }
+.swap li h3 + p { margin-top: 14px; max-width: 26em; font-size: clamp(17px, 1.5cqi, 21px); line-height: 1.7; color: var(--muted-foreground) }
+.swap > p { grid-column: 1 / -1 }
+.inline { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@container (max-width: 56rem) {
+  .swap { grid-template-columns: minmax(0, 1fr) }
+  .pinned { display: none }
+  .swap ol { display: grid; gap: 64px; padding-block: 40px }
+  .swap li { min-height: 0; padding-inline-start: 0 }
+  .swap li::before, .swap li::after { display: none }
+  .swap li h3 { color: var(--foreground) }
+  .inline { position: static; width: 100%; height: auto; max-height: 460px; clip-path: none; margin-top: 24px; border-radius: 28px 28px 0 0; border: 8px solid #17191e; border-bottom: 0; mask-image: linear-gradient(#000 82%, transparent) }
+}
+/* The words that turn the story, marked on the real screen like a highlighter. */
+.picture { position: relative }
+.mark { position: absolute; border-radius: 4px; background: #ffd9a6; mix-blend-mode: multiply }
+:global(.dark) .mark { background: rgb(255 150 30 / .34); mix-blend-mode: normal }
+
+/* view="top": the upper part of a phone, larger, with the steps close together */
+.top { row-gap: clamp(16px, 3cqi, 48px) }
+.top .pinned { padding-block: 0; top: max(96px, calc((100svh - 380px) / 2 + 16px)) }
+.top .pinned > div { max-width: 540px !important; padding-bottom: 0; border-radius: 48px 48px 0 0; mask-image: linear-gradient(#000 88%, transparent) }
+.top .pinned > div > div { border-radius: 38px 38px 0 0 !important }
+.top ol { padding-block: 0 }
+.top li { min-height: clamp(240px, 38svh, 340px) }
+.top > p { grid-column: 2; padding-inline-start: 44px }
+@container (max-width: 56rem) {
+  .top h2 { font-size: clamp(32px, 6.4cqi, 56px) !important }
+  .top h2 > span { text-wrap: wrap }
+  .top > p { grid-column: 1; padding: 0 }
+  .top ol { gap: 56px; padding-block: 24px }
+  .top li { min-height: 0 }
+  .top .inline { position: relative; max-height: none; mask-image: linear-gradient(#000 90%, transparent) }
+}
+
+/* With examples: the steps lead on the left, and one smaller card holds everything that is only the example. */
+.tag { justify-self: start; padding: 2px 10px; border-radius: 99px; background: var(--foreground); color: var(--background); font-size: 14px; line-height: 1.6; font-weight: 600 }
+.told { display: grid; gap: 8px; text-align: start }
+.told p { font-size: 16px; line-height: 1.6; color: var(--muted-foreground) }
+@container (min-width: 56.01rem) {
+  .withExample { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) }
+  .withExample ol { grid-area: 2 / 1 }
+  /* Read aloud only; wide enough that its words stay whole. */
+  .withExample .inline { width: 300px }
+  .withExample li { min-height: clamp(260px, 42svh, 380px) }
+  .withExample .pinned { grid-area: 2 / 2; justify-self: end; width: 100%; max-width: 440px; top: max(88px, calc((100svh - 470px) / 2 + 32px)); gap: 18px; justify-items: stretch; padding: 22px 28px 0; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--border); overflow: hidden }
+  /* The card stays in view to the end of the section, so it stops above the note. */
+  .withExample .pinned { margin-bottom: 38px }
+  .withExample .pinned > div:last-child { justify-self: center; max-width: 384px !important; box-shadow: none; mask-image: none }
+  .withExample .pinned > .told { max-width: none !important; border-radius: 0; mask-image: none }
+  .withExample .told p { grid-area: 2 / 1; opacity: 0; transition: opacity 180ms }
+  .withExample .told p[data-on="true"] { opacity: 1 }
+  .withExample > p { grid-column: 2; justify-self: end; width: 100%; max-width: 440px; padding: 0 }
+}
+@container (max-width: 56rem) {
+  .withExample .inline { mask-image: none; overflow: hidden; margin-top: 20px; padding: 18px 18px 0; border: 0; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--border) }
+  .withExample .picture { margin-top: 14px; border: 6px solid #17191e; border-bottom: 0; border-radius: 28px 28px 0 0; overflow: hidden }
+}
+@media (prefers-reduced-motion: reduce) { .told p { transition: none !important } .pinned > div > div > div, .swap li h3 { transition: none } }

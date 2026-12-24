@@ -1,0 +1,13 @@
+/* 106 Five windows with one face, stacked like cards */
+.family { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 24px clamp(32px, 5cqi, 88px); align-items: center }
+.family > p { grid-column: 2; font-size: 14px }
+.family ul { position: relative; padding-top: 256px }
+.family li { position: absolute; inset: calc(var(--i) * 62px) calc((4 - var(--i)) * 3.2%) auto; height: 300px; border-radius: 14px 14px 0 0; background: var(--background); box-shadow: 0 0 0 1px var(--border-strong), 0 -14px 32px -18px rgb(0 0 0 / .4); overflow: hidden }
+.family li:last-child { position: relative; inset: auto; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--border-strong), 0 40px 72px -32px rgb(0 0 0 / .5) }
+.family li p { display: flex; align-items: center; height: 62px; padding-inline: 20px; gap: 8px }
+.family li b { font-size: 19px; line-height: 1; font-weight: 500; padding-top: 3px }
+.family li img { border-top: 1px solid var(--border) }
+@container (max-width: 56rem) {
+  .family { grid-template-columns: minmax(0, 1fr) }
+  .family > p { grid-column: 1 }
+}

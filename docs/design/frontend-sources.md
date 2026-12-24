@@ -1,5 +1,19 @@
 # 프론트엔드 참고 출처
 
+## 2026-12-24 — Co-STORM-Lab 한국어 페이지를 부품으로 구성
+
+부품 모음에서 고른 것 가운데 7개로 한 이야기를 만들었다(먼저 만든 13구역 구성은 겹침이 많아 줄였다). 새 외부 디자인 출처는 없다. 부품의 배치 아이디어와 자료 출처는 `docs/showcase/parts.md`를 따른다. 아래 두 시안의 화면 파일(`co-storm-story.tsx`, `product-story.tsx`와 그 스타일)은 이 페이지로 대체되어 지웠다. Playwright와 axe로 Chrome과 WebKit에서 검사했다.
+
+## 2026-12-24 — Co-STORM-Lab 자동차 부품 사례
+
+저장소 밖에 준비된 12월 23일 자동차 사례 자료의 한국어 영상, 자막, 장면 사진을 사용했다. 앞 시안의 여섯 자리를 유지했다. `co-storm-story.tsx`와 `co-storm.module.css`에서 부품과 화자, 두 품번 그림을 사진에서 잘라 보이고 한국어 번역 발언을 붙였다. 좁은 화면에서는 보고서 번역문을 원래 순서로 조판했다. 영상과 사진 파일 자체는 변경하지 않았다. FFprobe로 길이를 확인하고 Playwright와 axe로 두 화면 폭과 두 테마를 검사했다.
+
+## 2026-12-22 — Co-STORM-Lab 한국어 프로젝트 소개 시안
+
+12월 22일 조사 문서 두 편과 비교 화면(저장소 밖)을 읽었다. [Work & Co](https://work.co/clients/mta/)의 제목과 영상 순서, [Stripe Tax](https://stripe.com/tax)의 영수증, [SynthBoard](https://www.synthboard.ai/ai-boardroom)의 역할별 문답, [Elicit](https://elicit.com/solutions/reports)의 읽을 수 있는 결과물 배치를 참고했다. 원 사이트 코드나 이미지를 가져오지 않았다.
+
+`[slug]/product-story.tsx`는 기존 사이트 틀과 영상 조작을 유지한다. `story.module.css`의 영상 너비는 1440×900에서 제목과 16대9 영상 전체가 들어가도록 정했다. `co-storm-story.tsx`의 그림은 영상과 자막을 바탕으로 만들었다. FFmpeg로 영상을 잘라 쓰고 Playwright와 axe로 두 테마를 검사했다. 공통 글꼴, 배경, 글자색과 포커스는 DESIGN.md를 따르고 그림 안에서만 영상의 민트색과 푸른색을 썼다.
+
 ## 2026-11-09 — Dialog 닫기 다국어 및 오류 색상 안내
 
 기존 DESIGN.md와 실제 Dialog/Button/Badge 구현을 기준으로 수정했다. Impeccable `context`를 실행하고 harden/craft-floor 지침을 읽었다. 외부 디자인 검색·코드 채택 없이 기존 컴포넌트와 토큰을 사용했다.
@@ -381,3 +395,9 @@ Authority: DESIGN.md, the approved stage-2 audit findings, existing focus/motion
 ## 2026-12-16 — project showcase template (Co-STORM-Lab)
 
 Gap → source → decision: no unresolved gap. The owner approved the v8 mock (Co-STORM-Lab-Phase1 `prototype/story-co-storm.html`, `story.css`, `source/approved-v8.txt`; not in the repository). Its layout, spacing and CSS were ported into the site-only `src/app/[locale]/(content)/projects/[slug]/showcase.module.css` on existing tokens, `Card`, `Badge`, `Button` and the main shell. Japanese headings add `word-break: auto-phrase` (the mock was Korean only). No Refero, awesome-design-md, 21st, Component Gallery, Kinetics or Impeccable retrieval or execution. Read: installed `~/.agents/skills/frontend-reference-workflow/SKILL.md` revision 2026-10-05.1, SHA-256 `0fff5fb30befa108e21e04ecad045fa8524f34692454a96445bfe32690ddc1b5`. Checks: `make ci-showcase` (axe, overflow, video, Korean wrap/text, naeil-ui card baseline) in Chromium, Firefox and WebKit; see [the showcase guide](../showcase/README.md).
+
+## 2026-12-24 — product-page parts gallery (stage 1)
+
+Gap → source → decision: no agreed set of section types for project pages → a separate survey of product pages (not in the repository) → 117 kept types, numbered in `src/app/[locale]/(content)/projects/parts/inventory.json`. Only layout ideas were taken; no text, image, logo or code from the surveyed sites. Content comes from the Co-STORM-Lab car page kit and its feature kit (real app screens), this package's own components and existing site art. Portraits are the kit's CC0 Notionists faces and hand-drawn SVG. No Refero, awesome-design-md, 21st, Component Gallery, Kinetics or Impeccable retrieval or execution. Site-only code; no package API, token or dependency change. Checks: `scripts/parts-check.mjs` in installed Chrome; see [the parts guide](../showcase/parts.md).
+
+Stage 2 (2026-12-24): part 63 needed something live that is not repository activity → [Natural Earth](https://www.naturalearthdata.com/) 1:110m land outlines (public domain, downloaded once) → reduced to a 120×44 dot mask in `groups/05-showing/land.json`; day, night and sunset are computed in the browser (`sun.ts`), with no request at run time. The other changes reuse existing captures and `@naeil/ui`. No other external source or design tool was used.

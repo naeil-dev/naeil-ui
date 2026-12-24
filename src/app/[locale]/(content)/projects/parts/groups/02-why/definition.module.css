@@ -1,0 +1,14 @@
+/* 13 A dictionary entry: the question stays small, the answer is the picture */
+.definition { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: clamp(20px, 4cqi, 56px) }
+.definition h2 { font-size: 20px; line-height: 1.5; font-weight: 600; padding-top: .7cqi }
+.lead { font-size: clamp(30px, 4.1cqi, 58px); line-height: 1.32; letter-spacing: -.025em; font-weight: 650; text-wrap: balance !important }
+.definitionBody { margin-top: 28px; max-width: 32em; font-size: clamp(17px, 1.5cqi, 21px); line-height: 1.75; color: var(--muted-foreground) }
+.definition dl { display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 5cqi, 80px); margin-top: clamp(36px, 4.4cqi, 64px); padding-top: 24px; border-top: 1px solid var(--border-strong) }
+.definition dt { font-size: var(--text-sm); color: var(--muted-foreground) }
+.definition dd { margin-top: 2px; font-size: 18px; font-weight: 600 }
+@container (max-width: 52rem) {
+  .definition { grid-template-columns: 1fr }
+  .definition dl { display: grid; gap: 0; border-top: 0; padding-top: 0 }
+  .definition dl > div { display: grid; grid-template-columns: 6em 1fr; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--border-strong) }
+  .definition dd { margin: 0 }
+}

@@ -2,12 +2,14 @@
 // Usage: SHOWCASE_BASE=http://127.0.0.1:3311 node scripts/showcase-acceptance.mjs
 //   SHOWCASE_BROWSERS=chromium,firefox,webkit (default all three)
 //   SHOWCASE_CHANNEL=chrome  optional Chromium channel (H.264 playback, screenshots)
+//   SHOWCASE_ONLY='axe .* ko'  check names to run, to split a run into parallel parts
 //   SHOWCASE_EVIDENCE=test-results/showcase (report and screenshots)
 // Without SHOWCASE_BASE it serves the existing `.next` build with `next start`.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { showcases } from '../src/app/[locale]/(content)/projects/showcases.ts';
@@ -36,17 +38,22 @@ if (!base) {
   }
 }
 
-// Approved Korean draft → sentences, as rendered (usage marks removed, "title: body" split).
-const sentences = text => text.replace(/\s+/g, ' ').trim().split(/(?<=[.?!])\s+(?=\S)/).map(x => x.trim()).filter(Boolean);
-const approved = readFileSync('docs/showcase/co-storm-lab-approved-ko.txt', 'utf8').split('\n').filter(Boolean).flatMap(line => {
-  line = line.replace(/^\(작게\) /, '').replace(/^· /, '').replace(/^\d\. /, '').replace(/^← /, '');
-  const m = line.match(/^([^:"]+): (.+)$/);
-  return m && !line.startsWith('질문:') ? [m[1], ...sentences(m[2])] : sentences(line);
-});
-const permittedExtras = ['영상 속 장면은 다른 예시입니다.', '보고서 화면 시안 · 다른 주제의 예시'];
+// Check every line, including the visual fragments, in order. No numeric exemptions.
+const stories = Object.fromEntries(locales.map(l => [l, JSON.parse(readFileSync(`src/app/[locale]/(content)/projects/co-storm-lab/${l}.json`, 'utf8'))]));
+const foreign = { ko: /[ぁ-ヿ]/, ja: /[ㄱ-ㆎ가-힣]/, en: /[ㄱ-ㆎ가-힣ぁ-ヿ一-鿿]/ };
+// Sections in reading order. Keep in step with [slug]/co-storm-page.tsx.
+const sections = ['hero-video', 'problem', 'flow-diagram', 'feature-scroll-swap', 'hero-result', 'feature-carousel', 'audience'];
+// The gallery's own tests of the parts people operate, run again on the finished page.
+const groups = 'src/app/[locale]/(content)/projects/parts/groups';
+const operate = Object.assign({}, ...await Promise.all(['01-hero', '02-why', '03-features', '04-how'].map(async group =>
+  (await import(pathToFileURL(resolve(groups, group, 'behaviour.mjs')))).default)));
+const flat = text => text.replace(/[\s\u200b]+/g, '');
+const leaves = value => typeof value === 'string' ? [value] : Object.values(value).flatMap(leaves);
 
 const report = { base, startedAt: new Date().toISOString(), browsers: {}, failures: [] };
+const only = new RegExp(process.env.SHOWCASE_ONLY || '');
 const check = async (name, fn) => {
+  if (!only.test(name)) return;
   try { return await fn(); } catch (error) { report.failures.push({ name, error: String(error.message || error).slice(0, 2000) }); console.error('FAIL', name, error.message); }
 };
 
@@ -57,13 +64,25 @@ async function open(browser, { locale, width, theme, path, reducedMotion = 'no-p
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(base + prefix(locale) + path);
-  await page.waitForLoadState('networkidle');
+  // Chrome can keep the MP4 request open for the entire looping film.
+  // On that route wait for decoded media (or the error state) and loaded fonts.
+  if (reducedMotion === 'no-preference' && path === `/projects/${slug}`) {
+    await page.waitForFunction(() => {
+      const video = document.querySelector('video[data-showcase-video]');
+      return video && (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA || video.error);
+    }, null, { timeout: 20000 });
+    await page.evaluate(() => document.fonts.ready);
+  } else {
+    await page.waitForLoadState('networkidle');
+  }
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark') ? 'dark' : 'light'), theme);
   return { context, page, errors };
 }
 
 async function loadLazy(page) {
   await page.evaluate(async () => {
+    // Pictures off to the side of a strip, or meant for the other width, would never load by scrolling down.
+    for (const img of document.images) img.loading = 'eager';
     for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
     scrollTo(0, 0);
     await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
@@ -99,7 +118,7 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   const copy = messages[locale].projects[slug];
   assert.equal(await link.locator('.ui-navigation-title').innerText(), copy.name);
   const description = link.locator('.ui-navigation-description');
-  assert.equal(await description.innerText(), copy.how.steps.debate.title);
+  assert.equal(await description.innerText(), copy.menu);
   assert.ok(await description.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))), 'showcase description wrapped');
   await link.locator('img').evaluate(img => img.decode());
   if (browser === 'chromium') {
@@ -168,7 +187,7 @@ for (const name of browsers) {
           result.card[locale] = 'unchanged';
           const showcase = page.locator(`main a[href="${prefix(locale)}/projects/${slug}"]`);
           await showcase.waitFor();
-          assert.match(await showcase.innerText(), new RegExp(messages[locale].projects[slug].promise.replace(/[.?]/g, '\\$&')));
+          assert.match((await showcase.innerText()).replaceAll('\u200b', ''), new RegExp(messages[locale].projects[slug].promise.replace(/[.?]/g, '\\$&')));
           await checkProjectCatalog(page, locale, width, theme, name);
         }
         assert.deepEqual(errors, []);
@@ -181,6 +200,7 @@ for (const name of browsers) {
     const ui = messages[locale].ui;
     await check(`${name} video ${locale}`, async () => {
       const { context, page, errors } = await open(browser, { locale, width: 1440, theme: 'light', path: `/projects/${slug}` });
+      const cueCount = 15;
       const video = page.locator('video[data-showcase-video]');
       const state = await video.evaluate(v => ({ src: v.currentSrc || v.getAttribute('src'), track: v.querySelector('track').getAttribute('src'), lang: v.querySelector('track').srclang, muted: v.muted, loop: v.loop, h264: v.canPlayType('video/mp4; codecs="avc1.42E01E"') }));
       assert.ok(state.src.endsWith(`/${locale}.mp4`), state.src);
@@ -206,20 +226,33 @@ for (const name of browsers) {
         await page.getByRole('button', { name: ui.soundOff }).click();
         assert.equal(await video.evaluate(v => v.muted), true);
         const captions = page.getByRole('button', { name: ui.captions });
+        assert.equal(await page.locator('[data-showcase-captions]').count(), 0, 'no empty strip while captions are off');
         await captions.click();
         assert.equal(await captions.getAttribute('aria-pressed'), 'true');
         assert.equal(await video.evaluate(v => v.textTracks[0].mode), 'showing');
-        await page.waitForFunction(() => document.querySelector('video[data-showcase-video]').textTracks[0].cues?.length === 14, null, { timeout: 10000 });
+        await page.waitForFunction(count => document.querySelector('video[data-showcase-video]').textTracks[0].cues?.length === count, cueCount, { timeout: 10000 });
+        const cues = await video.evaluate(v => Array.from(v.textTracks[0].cues, cue => cue.text));
+        const lines = await page.locator('[data-showcase-controls] details p').evaluateAll(ps => ps.map(p => p.lastChild.textContent));
+        assert.deepEqual(lines, cues);
+        assert.ok(Math.abs(await video.evaluate(v => v.duration) - 59.9) < 0.05);
+        // While captions are on, the page shows them in a strip below the film.
+        const strip = page.locator('[data-showcase-captions]');
+        assert.equal(await strip.count(), 1);
+        await page.waitForFunction(() => {
+          const [cue] = document.querySelector('video[data-showcase-video]').textTracks[0].activeCues;
+          const line = document.querySelector('[data-showcase-captions]');
+          return cue && line.textContent === cue.text && line.scrollHeight <= line.clientHeight && line.getBoundingClientRect().top >= document.querySelector('video[data-showcase-video]').getBoundingClientRect().bottom - 1;
+        }, null, { timeout: 5000 });
       }
       await page.getByText(ui.transcript).click();
-      assert.equal(await page.locator('[data-showcase-controls] details p').count(), 14);
+      assert.equal(await page.locator('[data-showcase-controls] details p').count(), cueCount);
       assert.deepEqual(errors, []);
       await context.close();
 
       const reduced = await open(browser, { locale, width: 390, theme: 'dark', path: `/projects/${slug}`, reducedMotion: 'reduce' });
       const still = reduced.page.locator('video[data-showcase-video]');
       if (state.h264) {
-        const start = reduced.page.getByRole('button', { name: `${ui.playVideo} 0:47` });
+        const start = reduced.page.getByRole('button', { name: `${ui.playVideo} 1:00` });
         await start.waitFor();
         const paused = await still.evaluate(v => ({ paused: v.paused, time: v.currentTime, controls: v.controls, poster: v.getAttribute('poster') }));
         assert.ok(paused.paused && paused.time === 0 && !paused.controls && paused.poster.endsWith(`/${locale}.jpg`), JSON.stringify(paused));
@@ -233,47 +266,124 @@ for (const name of browsers) {
     });
   }
 
-  for (const width of widths) {
-    await check(`${name} ko wrap ${width}`, async () => {
-      const { context, page } = await open(browser, { locale: 'ko', width, theme: 'light', path: `/projects/${slug}`, reducedMotion: 'reduce' });
+  for (const locale of locales) for (const width of widths) {
+    await check(`${name} ${locale} wrap ${width}`, async () => {
+      const { context, page } = await open(browser, { locale, width, theme: 'light', path: `/projects/${slug}`, reducedMotion: 'reduce' });
       await loadLazy(page);
+      await page.locator('[data-showcase] summary').click();
       const found = await page.evaluate(() => {
-        const bad = []; let checked = 0;
-        for (const el of document.querySelectorAll('[data-showcase] :is(h1,h2,h3,p,figcaption)')) {
-          if (el.closest('[data-showcase-controls]')) continue;
+        const bad = [], alone = []; let checked = 0;
+        for (const el of document.querySelectorAll('[data-showcase] :is(h1,h2,h3,p,figcaption,figure span,figure strong,a)')) {
+          if (!el.getClientRects().length) continue;
           checked++;
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-          for (let node; (node = walker.nextNode());) for (const m of node.data.matchAll(/\S+/g)) {
-            const range = document.createRange(); range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
-            if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) bad.push(m[0]);
+          // Japanese carries its break points as zero width spaces, and may also break after punctuation. The film transcript is raw text, broken by the browser.
+          const raw = document.documentElement.lang === 'ja' && el.closest('details');
+          const english = document.documentElement.lang === 'en'; // "role-based" may break at its hyphen, "C-UB" may not
+          const lines = new Map();
+          for (let node; (node = walker.nextNode());) {
+            const range = document.createRange();
+            for (const m of raw ? [] : node.data.matchAll(english ? /[^\s-]+(?:-(?![a-z])[^\s-]+)*-?/g : /[^\s\u200b、。・：]+/g)) {
+              range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+              if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) bad.push(m[0]);
+            }
+            for (const m of node.data.matchAll(/[\p{L}\p{N}]/gu)) {
+              range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+              const { bottom } = range.getBoundingClientRect(); // text of one line shares its bottom edge, give or take
+              const line = Math.round(bottom / 8);
+              lines.set(line, (lines.get(line) ?? '') + m[0]);
+            }
           }
+          if (lines.size > 1 && el.matches('h1,h2,h3,p,figcaption')) for (const text of lines.values()) if (text.length === 1) alone.push(`${text} in ${el.textContent}`);
         }
-        return { checked, split: bad };
+        return { checked, split: bad, alone };
       });
-      result.wrap[width] = found;
+      result.wrap[`${locale} ${width}`] = found;
       assert.ok(found.checked > 25);
       assert.deepEqual(found.split, []);
+      assert.deepEqual(found.alone, [], 'one character alone on a line');
       await context.close();
     });
   }
 
-  await check(`${name} ko text`, async () => {
-    const { context, page } = await open(browser, { locale: 'ko', width: 1440, theme: 'light', path: `/projects/${slug}`, reducedMotion: 'reduce' });
-    const text = await page.evaluate(() => {
-      const copy = document.querySelector('[data-showcase]').cloneNode(true);
-      copy.querySelectorAll('[data-showcase-controls], .sr-only').forEach(e => e.remove());
-      // Phrase spans are inline-block; Firefox/WebKit innerText drops the space at their line break.
-      copy.querySelectorAll('h1 span').forEach(e => e.replaceWith(e.textContent));
-      copy.style.position = 'absolute'; document.body.append(copy);
-      const value = copy.innerText; copy.remove(); return value;
+  result.text = {};
+  for (const locale of locales) for (const width of widths) await check(`${name} ${locale} text ${width}`, async () => {
+    const { page: pageText, labels: pageLabels } = stories[locale];
+    const { context, page } = await open(browser, { locale, width, theme: 'light', path: `/projects/${slug}`, reducedMotion: 'reduce' });
+    assert.doesNotMatch(await page.content(), /이중 청구|통관|재시도 버튼|출시 사흘|3번 중 1번|6번 모두|release-report/);
+    // Every sentence of the page file is on the page, in its own section, in the agreed order.
+    const parts = page.locator('[data-showcase] > section');
+    assert.equal(await parts.count(), sections.length);
+    const seen = (await parts.evaluateAll(all => all.map(section => section.textContent))).map(flat);
+    result.text[`${locale} ${width}`] = Object.fromEntries(sections.map((id, i) => [id, seen[i].length]));
+    for (const [i, id] of sections.entries()) {
+      const { paper, source } = pageLabels[id] ?? {};
+      const extra = paper ? [paper.question, paper.open, source.name, source.text, ...Object.values(paper.rows).flatMap(row => [row.name, row.verdict, row.reason])] : [];
+      const missing = [...leaves(pageText[id]), ...extra].filter(text => !seen[i].includes(flat(text)));
+      assert.deepEqual(missing, [], id);
+      assert.ok(await parts.nth(i).getByRole('heading', { level: i ? 2 : 1 }).first().isVisible(), id + ' heading');
+    }
+    assert.deepEqual((await parts.nth(sections.indexOf('hero-result')).getByRole('button', { expanded: false }).allInnerTexts()).map(flat), [pageText['hero-result'].sourceOpen, pageText['hero-result'].more].map(flat));
+    // Text, picture descriptions, control names and metadata are all in this language.
+    const words = await page.evaluate(() => [document.title, document.querySelector('main').textContent,
+      ...[...document.querySelectorAll('meta[content]')].map(m => m.content),
+      ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a => e.getAttribute(a) ?? ''))]);
+    assert.deepEqual(words.filter(word => foreign[locale].test(word)), [], 'another language');
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'])
+      assert.equal(await page.locator(selector).getAttribute('content'), pageText['hero-video'].body, selector);
+    await page.locator('[data-showcase] summary').click(); // measure the transcript as people read it, open
+    assert.ok(await page.locator('[data-showcase] :is(p, h1, h2, figcaption)').evaluateAll(elements =>
+      elements.every(el => {
+        // Firefox counts the font's own box, which is taller than a heading's line in Japanese. That excess is empty space, not text.
+        const range = document.createRange(); range.selectNodeContents(el);
+        const box = Math.max(0, ...[...range.getClientRects()].map(rect => rect.height).filter(height => height < 2 * parseFloat(getComputedStyle(el).lineHeight)));
+        const excess = Math.max(0, (box - parseFloat(getComputedStyle(el).lineHeight)) / 2);
+        return el.scrollHeight <= el.clientHeight + 1 + excess && el.scrollWidth <= el.clientWidth + 1;
+      })));
+    const facts = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
+      return {
+        h1: document.querySelectorAll('h1').length, sameIds: ids.filter((id, i) => ids.indexOf(id) !== i),
+        eager: [...document.querySelectorAll('[data-showcase] > section:not(:first-child) img')].filter(i => i.loading !== 'lazy').map(i => i.src),
+        moving: document.getAnimations().filter(a => a.playState === 'running').length,
+      };
     });
-    const seen = text.split('\n').map(x => x.trim()).filter(Boolean).flatMap(sentences);
-    const isFigure = x => /^\d+(\/\d+)?$/.test(x);
-    const diff = { missing: approved.filter(x => !seen.includes(x)), extra: seen.filter(x => !approved.includes(x) && !isFigure(x)) };
-    result.text = diff;
-    assert.deepEqual(diff.missing, []);
-    assert.deepEqual(diff.extra.sort(), [...permittedExtras].sort());
+    assert.deepEqual(facts, { h1: 1, sameIds: [], eager: [], moving: 0 });
+    const shots = await page.locator('[data-showcase] :not([aria-hidden] *):is(img):visible').evaluateAll(all => all.map(i => i.getAttribute('src')));
+    assert.deepEqual(shots.filter((src, i) => shots.indexOf(src) !== i), [], 'the same picture twice');
+    await loadLazy(page);
+    assert.deepEqual(await page.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src)), [], 'missing images');
+    assert.equal(await page.locator('[data-showcase] a').count(), 1);
+    assert.equal(await page.locator('[data-showcase] a').getAttribute('href'), prefix(locale) + '/projects');
+    // The worries lie on each other, but never on each other's words.
+    const covered = await parts.nth(sections.indexOf('problem')).locator('li').evaluateAll(items => items.filter(item => {
+      item.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const range = document.createRange(); range.selectNodeContents(item);
+      // The box of a tilted line has empty corners, so only another worry on top counts, not the page behind it.
+      return [...range.getClientRects()].some(box => [.02, .25, .5, .75, .98].some(x => [.2, .8].some(y => {
+        const top = document.elementFromPoint(box.x + box.width * x, box.y + box.height * y)?.closest('li');
+        return top && top !== item;
+      })));
+    }).map(item => item.textContent));
+    assert.deepEqual(covered, [], 'covered words');
+    await page.evaluate(() => scrollTo(0, 0));
+    const title = await page.locator('[data-showcase] h1').boundingBox();
+    const film = await page.locator('[data-showcase-video]').boundingBox();
+    assert.ok(title.y >= 0 && title.y + title.height <= film.y && film.y + film.height * 0.9 <= 900);
     await context.close();
+  });
+
+  for (const locale of locales) for (const width of widths) await check(`${name} ${locale} controls ${width}`, async () => {
+    const jobs = sections.filter(id => operate[id] && !(id === 'feature-scroll-swap' && width === 390)); // a phone shows every picture in place
+    const failed = await Promise.all(jobs.map(async id => {
+      const { context, page, errors } = await open(browser, { locale, width, theme: 'light', path: `/projects/${slug}` });
+      try {
+        await operate[id](page, page.locator('[data-showcase] > section').nth(sections.indexOf(id)), id === 'hero-video' ? messages[locale].ui : undefined);
+        assert.deepEqual(errors, []);
+      } catch (error) { return `${id}: ${error.message.slice(0, 400)}`; } finally { await context.close(); }
+    }));
+    assert.deepEqual(failed.filter(Boolean), []);
+    result.controls = { ...result.controls, [`${locale} ${width}`]: jobs };
   });
 
   if (name === 'chromium') {
