@@ -1,0 +1,86 @@
+/* Group 06. Sizes use cqi: the shared Section is the size container. */
+
+/* 66 Glare against quiet */
+.result { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) }
+.result > div { display: flex; flex-direction: column; padding: clamp(56px, 6cqi, 88px) clamp(20px, 4cqi, 56px) clamp(40px, 4cqi, 56px) }
+.glare { background: #fff; color: #17191e; padding-inline-start: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) !important }
+.glare > div:first-child > p { color: #50535e }
+.quiet { background: #090c11; color: #f2f3f7; justify-content: flex-end }
+.count { display: flex; align-items: baseline; gap: 12px; margin-top: clamp(24px, 4cqi, 64px); font-size: clamp(24px, 3cqi, 44px); font-weight: 600 }
+.count b { font-size: clamp(170px, 29cqi, 420px); line-height: .84; letter-spacing: -.07em; font-weight: 750; margin-inline-start: -.04em; padding-inline-end: .06em }
+.quiet .count b { color: #ffd27a }
+.strip { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: clamp(3px, .5cqi, 7px); margin-block: clamp(28px, 3.4cqi, 48px) 20px }
+.strip i { aspect-ratio: 16 / 10; border-radius: 3px; background: #e4502e }
+.quiet .strip i { background: none; box-shadow: inset 0 0 0 1px #3a4152 }
+.result strong { margin-inline-end: 12px; font-size: 18px }
+.result > div > p:not(.count) { font-size: 17px; line-height: 1.6 }
+.quiet > p:last-child { margin-top: 20px; color: #a9afbd; font-size: 14px !important }
+@container (max-width: 60rem) { .result { grid-template-columns: minmax(0, 1fr) } }
+
+/* 67 A slab against slivers */
+.benchmark { background: #cfe9dc; color: #0d2b20; padding-inline: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) !important }
+.benchmark > div > p, .benchmark > p { color: #234c3c }
+.benchmark dl { display: grid; gap: 20px }
+.benchmark > div + dl { margin-top: clamp(36px, 4.4cqi, 64px) }
+.benchmark h3 { margin-block: 36px 18px; padding-top: 20px; border-top: 1px solid #7fb39d; font-size: 17px; font-weight: 600 }
+.benchmark dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 16px }
+.benchmark dt { font-size: 18px; font-weight: 600 }
+.benchmark dd { display: flex; align-items: center; gap: 16px }
+.benchmark dd i { flex: none; width: calc(var(--part) * 100%); min-width: 4px; height: 44px; border-radius: 0 4px 4px 0; background: #e4502e }
+.benchmark dd b { font-size: clamp(26px, 3cqi, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.benchmark [data-bar="whole"] dd { position: relative }
+.benchmark [data-bar="whole"] i { height: clamp(120px, 14cqi, 200px); background: #0d2b20 }
+.benchmark [data-bar="whole"] b { position: absolute; left: clamp(16px, 2.4cqi, 36px); color: #e3f6ec; font-size: clamp(44px, 8cqi, 116px); letter-spacing: -.05em }
+.benchmark > p { max-width: 60em; margin-top: 36px }
+@container (max-width: 44rem) { .benchmark dl > div { grid-template-columns: minmax(0, 1fr); gap: 8px } .benchmark dd i { height: 32px } }
+
+/* 68 Four figures on one line, each in its own ink */
+.numbers { padding-inline: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) !important }
+.numbers ul { display: grid; grid-template-columns: 1fr 1.75fr 1.75fr 1fr; gap: 0 clamp(16px, 2cqi, 32px); margin-top: clamp(20px, 3cqi, 48px) }
+.numbers li > b { display: block; font-size: clamp(150px, 23cqi, 340px); line-height: 1; letter-spacing: -.08em; font-weight: 750; margin-inline-start: -.05em }
+.numbers li > div { margin-top: 20px; padding-top: 18px; border-top: 3px solid currentColor }
+.numbers h3 { font-size: 20px; font-weight: 700 }
+.numbers p { margin-top: 6px; max-width: 17em; font-size: 16px; line-height: 1.6; color: var(--foreground) }
+.numbers [data-number="methods"] { color: #c23f22 }
+.numbers [data-number="sources"] { color: #2f55c4 }
+.numbers [data-number="people"] { color: #1c7350 }
+.numbers [data-number="languages"] { color: #8a3f8f }
+:global(.dark) .numbers [data-number="methods"] { color: #ff8a66 }
+:global(.dark) .numbers [data-number="sources"] { color: #8fa9ff }
+:global(.dark) .numbers [data-number="people"] { color: #6fd3a5 }
+:global(.dark) .numbers [data-number="languages"] { color: #dc9be0 }
+@container (max-width: 60rem) {
+  .numbers ul { grid-template-columns: 1fr 1fr; gap: 40px 20px }
+  .numbers li > b { font-size: clamp(130px, 38cqi, 300px) }
+  .numbers li > div { margin-top: 8px }
+}
+
+/* 69 Dots piling up toward today */
+.releases { padding-inline: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) !important }
+.dots { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); margin-top: clamp(24px, 3cqi, 40px); row-gap: 14px }
+.dots span { grid-row: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 0 8% 10px; border-bottom: 1px solid #3a4152 }
+.dots i, .legend i { flex: none; aspect-ratio: 1; border-radius: 50%; background: #7fd6c2 }
+.dots small { grid-row: 2; width: max-content; font-size: 14px; color: var(--muted-foreground) }
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 15px; color: var(--muted-foreground) }
+.legend i { width: 14px }
+.releases h3 { margin-top: clamp(40px, 4.4cqi, 64px); font-size: 20px; font-weight: 600 }
+.releases ul { margin-block: 12px 24px; border-top: 1px solid #3a4152 }
+.releases li a { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto 24px; align-items: center; gap: 8px 24px; min-height: 76px; padding-block: 14px; border-bottom: 1px solid #262b37; font-size: 18px; line-height: 1.5 }
+.releases li b { white-space: nowrap; font-size: clamp(26px, 2.6cqi, 36px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #7fd6c2 }
+.releases li time { font-size: 16px; color: var(--muted-foreground) }
+.releases li svg { width: 20px; height: 20px; color: var(--muted-foreground); transition: transform 120ms }
+.releases li a:hover svg { transform: translate(3px, -3px); color: var(--foreground) }
+@container (max-width: 44rem) {
+  .dots small:nth-of-type(even) { display: none }
+  .releases li a { grid-template-columns: 1fr auto 20px; font-size: 17px }
+  .releases li span { grid-area: 2 / 1 / 3 / 4 }
+}
+
+/* 70 One sentence on wine red */
+.quote { background: #4c0f22; color: #ffd9c7 }
+.quote figure { display: grid; align-content: space-between; gap: clamp(64px, 8cqi, 120px); min-height: clamp(520px, 50cqi, 760px); padding: clamp(64px, 7cqi, 104px) max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) clamp(40px, 4cqi, 56px) }
+.quote blockquote { font-size: clamp(44px, 8.2cqi, 124px); line-height: 1.18; letter-spacing: -.045em; font-weight: 700 }
+.quote blockquote span { text-wrap: wrap }
+@container (max-width: 44rem) { .quote blockquote { font-size: 40px } .quote blockquote span { text-wrap: balance } }
+.quote figcaption { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 20px; border-top: 1px solid #a3566a; font-size: 17px }
+.quote figcaption b { font-weight: 650 }

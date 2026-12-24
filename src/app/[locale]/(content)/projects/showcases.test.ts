@@ -3,50 +3,61 @@ import { describe, expect, it } from "vitest";
 import en from "../../../../../messages/en.json";
 import ja from "../../../../../messages/ja.json";
 import ko from "../../../../../messages/ko.json";
-import { showcases, toVtt, type ShowcaseCopy } from "./showcases";
+import { stories, withPhrases } from "./co-storm-lab";
+import { showcases, toVtt } from "./showcases";
 
 const dictionaries = { en, ko, ja };
 
 describe("Co-STORM-Lab showcase copy", () => {
-  const copy = ko.site.showcase.projects["co-storm-lab"] as ShowcaseCopy;
-  const ui = ko.site.showcase.ui;
+  // The texts are replaced as a file, so check what a new file could break.
+  describe.each(Object.entries(stories))("page text in %s", (locale, { page, labels, transcript }) => {
+    const text = JSON.stringify([page, labels, transcript]);
 
-  // Rebuild the approved draft line by line from the ko messages. Any added,
-  // removed or reworded visible sentence makes this differ from the file.
-  it("renders the approved Korean draft word for word", () => {
-    const { problem, how, output, proof } = copy;
-    const lines = [
-      copy.promise, copy.subline, `(${copy.status} · ${copy.access})`,
-      problem!.title, problem!.body,
-      how!.title, ...Object.values(how!.steps).map((step, i) => `${i + 1}. ${step.title}: ${step.body}`),
-      output!.title, output!.body, ...Object.values(output!.callouts).map(c => `· ${c.title}: ${c.body}`),
-      proof!.title, `${ui.question} ${proof!.question}`,
-      ...Object.values(proof!.sides).map(side => `· ${side.label}: ${side.lead ?? ""}${side.mark} ${side.count}`),
-      `(작게) ${proof!.limit}`, `← ${ui.back}`,
-    ];
-    expect(lines.join("\n") + "\n").toBe(readFileSync("docs/showcase/co-storm-lab-approved-ko.txt", "utf8"));
+    it("has a label for every picture", () => {
+      const keys = (value: object) => Object.keys(value).sort();
+      expect(keys(labels["feature-scroll-swap"].steps)).toEqual(keys(page["feature-scroll-swap"].steps));
+      expect(keys(labels["feature-carousel"].cards)).toEqual(keys(page["feature-carousel"].cards));
+      expect(Object.keys(page["feature-carousel"].cards)).toEqual(["role", "method"]);
+    });
+
+    it("keeps the rules of docs/showcase/parts.md", () => {
+      const { made, legal, notUsers, never, remark, car } = {
+        ko: { made: /가상 사례/, legal: /법률 자문이 아니에요/, notUsers: /실제 이용자의 말이 아니에요/, never: /서로 다른 AI|여러 AI|가입하세요|써 보세요/, remark: /일본어|번역/, car: /부품|시험 차|시제|견적서|자동차|규제|미국|교체|C-UB?/ },
+        ja: { made: /架空の事例/, legal: /法的助言ではありません/, notUsers: /実際の利用者の声ではありません/, never: /複数のAI|異なるAI|登録してください/, remark: /韓国語|日本語/, car: /部品|試作車|見積り|規制|米国|交換|C-UB?/ },
+        en: { made: /[Ff]ictional/, legal: /Not legal advice/, notUsers: /not real user quotes/, never: /different AIs|multiple AIs|sign up|try it/i, remark: /Japanese|Korean|translat/, car: /\bparts?\b|prototype|\bcars?\b|regulation|\bUS\b|replace|C-UB?/ },
+      }[locale]!;
+      expect(text).not.toMatch(/abstorm|GPT|Claude|Gemini|[$₩¥]\d|\d[원円]/i);
+      expect(text).not.toMatch(never);
+      expect(text).not.toMatch(remark); // the pages do not mention the translation
+      for (const line of [page["hero-video"].caption, page["hero-result"].caption, page["feature-scroll-swap"].note, page["feature-carousel"].note]) expect(line).toMatch(made);
+      expect(page["hero-result"].caption).toMatch(legal);
+      expect(page.problem.note).toMatch(notUsers);
+      // Words of the car case stay inside the example slots.
+      const general = JSON.stringify(page, (key, value) => /^(example|more$|note$|caption$)/.test(key) ? undefined : value);
+      expect(general).toContain(page["hero-result"].points.split);
+      expect(general).not.toMatch(car);
+    });
+
+    it("is written in its own language", () => {
+      if (locale !== "ko") expect(text).not.toMatch(/[ㄱ-ㆎ가-힣]/);
+      if (locale !== "ja") expect(text).not.toMatch(/[ぁ-ヿ]/);
+      if (locale === "en") expect(text).not.toMatch(/[一-鿿]/);
+    });
   });
 
-  it("adds only the two permitted Korean extras", () => {
-    expect(copy.videoNote).toBe("영상 속 장면은 다른 예시입니다.");
-    expect(copy.output!.caption).toBe("보고서 화면 시안 · 다른 주제의 예시");
-    const visible = ["name", "promise", "subline", "status", "access", "videoNote", "transcript", "problem", "how", "output", "proof"];
-    expect(Object.keys(copy).sort()).toEqual(visible.sort());
+  it("marks where a Japanese line may break without changing its text", () => {
+    expect(withPhrases("専門家役が、前の回答を踏まえて問い直します。進め方")).toBe("専門家役が、\u200b前の回答を\u200b踏まえて\u200b問い直します。\u200b進め方");
   });
 
-  it.each(Object.entries(dictionaries))("keeps the %s copy in the same shape with the same figures", (_, messages) => {
-    const local = messages.site.showcase.projects["co-storm-lab"] as ShowcaseCopy;
-    const shape = (value: unknown): unknown => value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)])) : typeof value;
-    expect(shape(local)).toEqual(shape(copy));
-    expect(local.proof!.sides.miss.figure).toBe("1/3");
-    expect(local.proof!.sides.catch.figure).toBe("6/6");
-    expect(Object.keys(messages.site.showcase.ui).sort()).toEqual(Object.keys(ui).sort());
+  it.each(Object.entries(dictionaries))("keeps the %s catalog copy in the same shape", (_, messages) => {
+    const { ui, projects } = messages.site.showcase;
+    expect(Object.keys(projects["co-storm-lab"])).toEqual(["name", "promise", "subline", "status", "access", "menu"]);
+    expect(Object.keys(ui).sort()).toEqual(Object.keys(ko.site.showcase.ui).sort());
   });
 
-  it.each(Object.keys(dictionaries))("serves %s captions that match the transcript", locale => {
-    const showcase = showcases["co-storm-lab"];
-    const local = dictionaries[locale as keyof typeof dictionaries].site.showcase.projects["co-storm-lab"] as ShowcaseCopy;
-    expect(Object.keys(local.transcript!)).toHaveLength(14);
-    expect(readFileSync(`public${showcase.media}/${locale}.vtt`, "utf8")).toBe(toVtt(local.transcript!, showcase.video!.length));
+  it.each(Object.entries(stories))("serves %s captions that match the transcript", (locale, { transcript }) => {
+    const { media, video } = showcases["co-storm-lab"];
+    expect(Object.keys(transcript)).toHaveLength(15);
+    expect(readFileSync(`public${media}/${locale}.vtt`, "utf8")).toBe(toVtt(transcript, video!.length));
   });
 });

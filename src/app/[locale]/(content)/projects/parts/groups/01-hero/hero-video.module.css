@@ -1,0 +1,29 @@
+/* 3 Cinema: one line of title, the film as wide as it goes */
+.film { max-width: calc(1376px + 2 * clamp(20px, 4cqi, 56px)) !important; padding-top: clamp(56px, 6cqi, 88px) !important; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 0 clamp(24px, 5cqi, 80px) }
+.filmBody { font-size: clamp(17px, 1.4cqi, 20px); line-height: 1.65; color: var(--muted-foreground); padding-bottom: 8px }
+.filmBody .guide { display: block; color: var(--foreground); font-weight: 500 }
+.player { grid-column: 1 / -1; margin-top: clamp(28px, 3.4cqi, 48px); min-width: 0 }
+.player + p { grid-column: 1 / -1; margin-top: 8px }
+@container (max-width: 48rem) {
+  .film { grid-template-columns: 1fr; gap: 16px }
+  .player { margin-inline: -20px; margin-top: 16px }
+  .player > div > div:first-child { border-radius: 0 }
+  .player > div > div:last-child { padding-inline: 20px }
+}
+
+/* fit="screen": title, body, the whole film and its controls stay in the first window, and the words line up with the film. */
+.film.fit { --words: 236px; --film: min(100%, max(640px, (100svh - var(--ui-navigation-height) - var(--words)) * 16 / 9)); grid-template-columns: var(--film); justify-content: center; padding-top: clamp(24px, 2.4cqi, 36px) !important }
+/* In a low window the film is narrower, so the words above it take more lines. */
+@media (max-height: 840px) { .film.fit { --words: 300px } }
+.film.fit .player { margin-top: 18px }
+.film.fit .filmBody { padding: 8px 0 0; font-size: clamp(17px, 1.4cqi, 19px); font-weight: 500; color: var(--foreground); text-wrap: balance }
+/* Japanese and English need two lines of body; a smaller title stays on one line. */
+.film.fit:is(:lang(ja), :lang(en)) { --words: 262px }
+.film.fit:lang(ja) h1 { font-size: clamp(30px, 2.95cqi, 44px) }
+.film.fit:lang(en) h1 { font-size: clamp(32px, 3.4cqi, 50px) }
+@media (max-height: 840px) { .film.fit:is(:lang(ja), :lang(en)) { --words: 320px } }
+@container (max-width: 48rem) {
+  .film.fit { --film: minmax(0, 1fr); gap: 0 }
+  .film.fit .filmBody { padding-top: 12px }
+  .film.fit .player + p { margin-top: 16px }
+}

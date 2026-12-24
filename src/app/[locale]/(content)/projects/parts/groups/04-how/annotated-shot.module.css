@@ -1,0 +1,28 @@
+/* 42 One form, four notes. On a phone the note follows the field you touch. */
+.forPhone { display: none }
+.board { position: relative; max-width: 1240px; margin: clamp(32px, 4cqi, 56px) auto 0 }
+.sheetShot { position: relative; width: 50%; margin-inline: auto; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--border-strong), 0 40px 80px -40px rgb(0 0 0 / .45) }
+.sheetShot button { position: absolute; left: 2.2%; right: 2.2%; border-radius: 12px; cursor: pointer; transition: box-shadow .18s, background-color .18s }
+.sheetShot button:hover { box-shadow: inset 0 0 0 2px var(--border-strong) }
+.sheetShot button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #d9602c; background: rgb(217 96 44 / .08) }
+.board dl > div { position: absolute; top: var(--at); width: 21.5%; translate: 0 -18px }
+.board dl > div::after { content: ""; position: absolute; top: 17px; width: 13%; border-top: 2px solid var(--border-strong) }
+.board [data-side="left"] { left: 0; text-align: end }
+.board [data-side="left"]::after { left: calc(100% + 10px) }
+.board [data-side="right"] { right: 0 }
+.board [data-side="right"]::after { right: calc(100% + 10px) }
+.board dl > [data-on="true"]::after { border-color: #d9602c }
+.board dt { font-size: 22px; line-height: 36px; font-weight: 650 }
+.board dd { font-size: 17px; line-height: 1.6; color: var(--muted-foreground) }
+.annotated > p { margin-top: 36px; text-align: center }
+@container (max-width: 60rem) {
+  .sheetShot { width: 100%; max-width: 460px }
+  .sheetShot .forPhone { display: block }
+  .sheetShot .forWide { display: none }
+  .board { max-width: 460px }
+  .board dl > div:nth-child(n) { top: calc(var(--end) + 12px); left: 12px; right: 12px; width: auto; padding: 14px 18px; border-radius: 14px; translate: none; background: #ffb985; color: #2f1606; text-align: start; visibility: hidden; box-shadow: 0 20px 40px -16px rgb(0 0 0 / .5) }
+  .board dl > div:nth-child(n)::after { top: -8px; left: 28px; right: auto; width: 18px; height: 18px; border: 0; rotate: 45deg; background: #ffb985 }
+  .board dl > [data-on="true"]:nth-child(n) { visibility: visible }
+  .board dt { font-size: 19px; line-height: 1.5 }
+  .board dd { color: inherit }
+}

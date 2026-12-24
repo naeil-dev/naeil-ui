@@ -1,0 +1,137 @@
+/* 8 A finished report on a warm desk, with one source open */
+.result { position: relative; text-align: center }
+.result::before { content: ""; position: absolute; inset: auto 50% 0; width: 100cqi; height: 62%; translate: -50cqi 0; background: linear-gradient(#f6d9b8, #eeb796) }
+:global(.dark) .result::before { background: linear-gradient(#3b2430, #1c1a2b) }
+.result > * { position: relative }
+.desk { position: relative; width: fit-content; max-width: 100%; margin: clamp(36px, 4.4cqi, 64px) auto 0; text-align: start }
+.paper { width: 720px; max-width: 100%; padding: clamp(28px, 4.4cqi, 60px); background: #fffefb; color: #23242a; border-radius: 4px; box-shadow: 0 1px 2px rgb(60 30 10 / .16), 0 40px 72px -28px rgb(60 30 10 / .5) }
+.paperKind { font-size: 14px; font-weight: 600; color: #6b6660 }
+.paper h3 { margin-top: 8px; font-size: clamp(22px, 2.2cqi, 30px); line-height: 1.4; font-weight: 650 }
+.paper dl { margin-top: 28px; border-top: 2px solid #23242a }
+.paper dl > div { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 4px 20px; padding-block: 18px; border-bottom: 1px solid #e2ddd4 }
+.paper dt { font-size: 14px; line-height: 1.5; color: #6b6660 }
+.paper dt b { display: block; font-size: 20px; line-height: 1.4; color: #23242a }
+.paper dd strong { font-size: 18px; font-weight: 650 }
+.paper [data-verdict="go"] strong { color: #1d6b47 }
+.paper [data-verdict="stop"] strong { color: #a33d10 }
+.paper [data-verdict="wait"] strong { color: #7a5600 }
+.paper dd p { margin-top: 2px; font-size: 15px; line-height: 1.65 }
+.paper i { margin-inline-start: 4px; font-style: normal; font-size: 13px; color: #6b6660 }
+.paper i[data-open] { padding: 1px 4px; border-radius: 4px; background: #23242a; color: #fff }
+.paperOpen { margin-top: 28px; padding: 18px 20px; border: 1.5px dashed #a19a8e; border-radius: 8px }
+.paperOpen h4 { font-size: 14px; font-weight: 600; color: #6b6660 }
+.paperOpen p { margin-top: 4px; line-height: 1.65 }
+.source { position: absolute; left: calc(100% - 44px); top: 46%; width: 320px; padding: 22px 24px; border-radius: 14px; background: #1b1d24; color: #f2f3f6; box-shadow: 0 32px 56px -20px rgb(30 14 6 / .6) }
+.source h3 { font-weight: 600 }
+.source p { margin-top: 2px; font-size: 14px; color: #b3b6c2 }
+.source blockquote { margin-top: 12px; font-size: 15px; line-height: 1.6 }
+.result .desk + p { padding-block: 32px 40px; color: #4b3324 }
+:global(.dark) .result .desk + p { color: #d4c4c4 }
+/* When some rows are quiet, the others carry the story. */
+.paper [data-quiet="true"] { padding-block: 12px }
+.paper [data-quiet="true"] dt b { font-size: 16px; color: #6b6660 }
+.paper [data-quiet="true"] dd strong { font-size: 15px; font-weight: 600; color: #6b6660 }
+.paper [data-quiet="true"] dd p { font-size: 14px; color: #6b6660 }
+.paper [data-quiet="false"] { margin-inline: -24px; padding: 22px 24px 22px 18px; border-inline-start: 6px solid #1d6b47; background: #e9f4ec }
+.paper [data-quiet="false"][data-verdict="stop"] { border-inline-start-color: #c2512b; background: #fdebe0 }
+.paper [data-quiet="false"] dt { font-size: 15px; color: #45423d }
+.paper [data-quiet="false"] dt b { font-size: 24px }
+.paper [data-quiet="false"] dd strong { font-size: clamp(24px, 2.2cqi, 30px); line-height: 1.3; letter-spacing: -.02em }
+.paper [data-quiet="false"] :is(dd p, dd i) { color: #45423d }
+.paper [data-quiet="false"] i[data-open] { color: #fff }
+@container (min-width: 70rem) { .desk { translate: -138px 0 } }
+@container (max-width: 69.99rem) { .source { position: relative; left: auto; top: auto; width: auto; margin: -20px 0 0 clamp(16px, 8cqi, 160px) } }
+@container (max-width: 40rem) {
+  .paper { margin-inline: -4px; max-width: none; width: auto }
+  .paper dl > div { grid-template-columns: 1fr }
+  .paper dt { display: flex; align-items: baseline; gap: 8px }
+  .paper [data-quiet="false"] { margin-inline: -14px; padding-inline: 10px 14px }
+}
+
+/* Folded: the two rows of the story and what is still open come first, the rest waits behind a button. */
+.short .paper dt { font-size: clamp(17px, 1.5cqi, 20px); font-weight: 600; color: #23242a }
+.short .paper dt small { margin-inline-start: 2px; font-size: 14px; font-weight: 500; white-space: nowrap; color: #5d5952 }
+.short .paper dl > div { grid-template-columns: 200px minmax(0, 1fr); gap: 4px 16px; align-items: baseline; position: relative }
+.quoted { white-space: nowrap }
+.short .paper [data-quiet="true"] dt { font-size: 16px }
+.short .paperOpen { padding: 22px 24px; border: 0; border-radius: 0; background: #f3e9c9 }
+.short .paperOpen h4 { font-size: clamp(20px, 1.8cqi, 24px); font-weight: 650; color: #4d3a00 }
+.short .paperOpen p { font-size: 17px }
+.open { margin-top: 14px; min-height: 44px; border-color: #7d776c; background: #fffefb; color: #23242a }
+.open:hover { background: #ece7dc; color: #23242a }
+.open svg { transition: rotate 180ms }
+.open[aria-expanded="true"] svg { rotate: 180deg }
+.paperOpen + .open { margin-top: 24px }
+.open + div > dl { margin-top: 20px }
+.short .source { position: static; width: auto; margin: 14px 0 0 }
+.short .paper .source h3 { margin: 0; font-size: 17px; font-weight: 600 }
+.short .paper .source p { font-size: 14px; color: #b3b6c2 }
+.short .source blockquote { font-size: 15px }
+@container (min-width: 70rem) { .desk.short { translate: none } }
+@container (min-width: 82rem) { .short .source { position: absolute; z-index: 1; left: calc(100% - 12px); top: 24px; width: 312px; margin: 0 } }
+@container (max-width: 40rem) {
+  .short .paper { padding: 28px 22px }
+  .short .paper dl > div { grid-template-columns: 1fr }
+}
+
+/* With points: what every report gives is large on the left, the paper is one smaller example on the right. */
+.withPoints::before { display: none }
+.sides { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); gap: clamp(32px, 5cqi, 80px); margin-top: clamp(36px, 4.4cqi, 64px); text-align: start }
+.sides::before { content: ""; position: absolute; inset: 96px auto 0 50%; width: 100cqi; translate: -50% 0; background: linear-gradient(#f6d9b8, #eeb796) }
+:global(.dark) .sides::before { background: linear-gradient(#3b2430, #1c1a2b) }
+.sides > * { position: relative }
+.sides ol { display: grid; align-content: start; gap: clamp(36px, 4.6cqi, 64px); padding: 232px 0 72px }
+.sides li { display: flex; align-items: flex-start; gap: 20px }
+.sides li h3 { font-size: clamp(26px, 3cqi, 42px); line-height: 1.3; letter-spacing: -.025em; font-weight: 650; text-wrap: balance }
+.sides .spot { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin: 0; border-radius: 50%; background: #23242a; color: #fff; font-size: 15px; line-height: 1; font-weight: 700; font-style: normal }
+.sides .spot[data-at="split"] { background: linear-gradient(#1d6b47 50%, #b5461f 50%) }
+.sides .spot[data-at="next"] { background: #7a5600 }
+.sides li .spot { width: 44px; height: 44px; margin-top: 4px; font-size: 21px }
+:global(.dark) .sides li .spot { box-shadow: 0 0 0 2px rgb(255 255 255 / .55) }
+.sides .paper { width: auto; padding: 0 32px 28px }
+.place, .short .paperOpen { position: relative }
+.place > .spot, .paperOpen > .spot { position: absolute; z-index: 1; left: -46px; top: 18px; box-shadow: 0 0 0 3px #fffefb }
+.example { display: grid; gap: 2px; margin: 0 -32px 22px; padding: 18px 32px; border-radius: 4px 4px 0 0; background: #ece7dc }
+.example b { justify-self: start; margin-bottom: 8px; padding: 2px 10px; border-radius: 99px; background: #23242a; color: #fffefb; font-size: 14px; line-height: 1.6; font-weight: 600 }
+.example p { font-size: 15px; line-height: 1.6; color: #55514a }
+.example p:last-child { font-weight: 600; color: #23242a }
+.sides .paper h3 { margin-top: 4px; font-size: 18px }
+.sides .paper .place:has(dl) { margin-top: 16px }
+.sides .place > dl { margin-top: 0 }
+.sides .open + div > dl { margin-top: 16px }
+.sides .source { position: static; width: auto; margin: 14px 0 0 }
+.sides .paper dl > div { grid-template-columns: 158px minmax(0, 1fr); gap: 2px 14px }
+.sides .paper [data-quiet="false"] { margin-inline: -14px; padding: 14px 14px 14px 8px }
+.sides .paper dt { font-size: 15px }
+.sides .paper dt small { font-size: 13px }
+.sides .paper [data-quiet="false"] dd strong { font-size: 19px; letter-spacing: -.01em }
+.sides .paper dd p { font-size: 14px }
+.sides .paperOpen { margin: 14px -14px 0; padding: 14px }
+.sides .paperOpen > .spot { left: -32px; top: 14px }
+.sides .paperOpen h4 { font-size: 16px }
+.sides .paperOpen p { font-size: 14px }
+.sides .place > .open { margin-top: 14px }
+.sides .place:has(> .open) > .spot { top: 22px }
+.sides .place + .open { margin-top: 10px }
+.side > p { padding-block: 24px 40px; text-align: center; color: #4b3324 }
+:global(.dark) .side > p { color: #d4c4c4 }
+@container (max-width: 60rem) {
+  .sides { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 40px }
+  .sides::before { display: none }
+  .sides ol { gap: 24px; padding: 0; justify-content: start }
+  .sides li { gap: 14px; align-items: center }
+  .sides li h3 { font-size: clamp(24px, 6.4cqi, 36px) }
+  .sides li .spot { width: 36px; height: 36px; margin-top: 0; font-size: 18px }
+  .side::before { content: ""; position: absolute; inset: 72px auto 0 50%; width: 100cqi; translate: -50% 0; background: linear-gradient(#f6d9b8, #eeb796) }
+  :global(.dark) .side::before { background: linear-gradient(#3b2430, #1c1a2b) }
+  .side > * { position: relative }
+  .sides .paper { max-width: 540px; margin-inline: auto }
+}
+@container (max-width: 40rem) {
+  .sides .paper { padding: 0 24px 24px }
+  .example { margin-inline: -24px; padding-inline: 24px }
+  .sides .paper dl > div { grid-template-columns: 1fr }
+  .place > .spot { left: -34px }
+  .sides .paperOpen > .spot { left: -20px }
+}
+@media (prefers-reduced-motion: reduce) { .open svg { transition: none } }

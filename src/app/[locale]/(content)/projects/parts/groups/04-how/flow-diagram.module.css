@@ -1,0 +1,50 @@
+/* 37 One drawing from paper to paper, on night */
+.flow > svg { width: 100%; height: auto; margin-top: clamp(24px, 3cqi, 48px) }
+.flow .tall { display: none }
+.sheet { fill: #f4f1ea }
+.sheetBack { fill: #c9c4b8; stroke: #090c11; stroke-width: 2 }
+.sheetMark { font-size: 72px; font-weight: 700; fill: #1d2430 }
+.sheetLine { fill: #cfc9bc }
+.sheetName { font-size: 19px; font-weight: 600; fill: #f2f4f8 }
+.rowName { font-size: 19px; font-weight: 650; fill: #1d2430 }
+.rowDot { fill: #e0713c }
+.rowDot[data-row="1"] { fill: #4c6fe0 }
+.rowDot[data-row="2"] { fill: #c69218 }
+.rowDot[data-row="3"] { fill: #2f9a6c }
+.tableTop { fill: #141a26; stroke: #3a4664; stroke-width: 1.5 }
+.tableRing { fill: none; stroke: #3a4664; stroke-width: 1.5; stroke-dasharray: 3 7 }
+.seat line { stroke: #7f95ee; stroke-width: 3; stroke-linecap: round }
+.pipe { fill: none; stroke: #46547a; stroke-width: 2 }
+.drop { fill: #ffb46b; offset-rotate: 0deg; offset-distance: 50% }
+/* The exchange: thin coloured answers, one strong orange arrow back. */
+.arrow { stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+.arrow.again { stroke-width: 6 }
+.ask { fill: #9fb0f5 }
+.ask + text { font-size: 24px; font-weight: 700; fill: #141a26 }
+.who { font-size: 21px; font-weight: 650; fill: #f2f4f8 }
+.againName { fill: #ff9a55 }
+.againText { font-size: 23px; font-weight: 700; fill: #26130a }
+@media (prefers-reduced-motion: no-preference) {
+  .drop { animation: drop 3.6s linear infinite }
+  .seat line { animation: talk 5s calc(var(--i) * 1s) linear infinite }
+}
+@keyframes drop { from { offset-distance: 0% } to { offset-distance: 100% } }
+@keyframes talk { 0%, 24%, 100% { opacity: .25 } 6%, 18% { opacity: 1 } }
+.flowCaptions { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 32px; margin-top: 28px; padding-inline: 2.5% }
+.flowCaptions > div:nth-child(2) { text-align: center }
+.flowCaptions > div:nth-child(3) { padding-inline-start: 14% }
+.flowCaptions h3 { font-size: 21px; font-weight: 650 }
+.flowCaptions p { margin-top: 4px; font-size: 17px; line-height: 1.6; color: var(--muted-foreground) }
+.flow > p { margin-top: 40px; text-align: center }
+@container (max-width: 56rem) {
+  .flow .wide { display: none }
+  .flow .tall { display: block; max-width: 420px; margin-inline: auto }
+  .sheetName { font-size: 23px }
+  .rowName { font-size: 18px }
+  .who { font-size: 16px }
+  .ask + text { font-size: 20px }
+  .againText { font-size: 17px }
+  .flowCaptions { grid-template-columns: 1fr; gap: 20px; padding: 0 }
+  .flowCaptions > div:nth-child(n) { padding: 0; text-align: start }
+  .flow > p { text-align: start }
+}

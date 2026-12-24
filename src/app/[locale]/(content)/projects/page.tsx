@@ -47,7 +47,7 @@ function ProjectsContent() {
 
       <div className="grid gap-4">
         {Object.entries(showcases).map(([slug, showcase]) => (
-          <ShowcaseCard key={slug} slug={slug} poster={`${showcase.media}/${locale}.jpg`} length={showcase.video?.length} copy={t.raw(`showcase.projects.${slug}`) as ShowcaseCopy} />
+          <ShowcaseCard key={slug} slug={slug} poster={`${showcase.media}/${locale}.jpg`} length={showcase.video && Math.round(showcase.video.length)} copy={t.raw(`showcase.projects.${slug}`) as ShowcaseCopy} />
         ))}
         {PROJECTS.map((project) => (
           <Link key={project.name} href={project.href}>

@@ -1,0 +1,2 @@
+/* The sections bring their own space, so the first and last ones touch the header and footer. */
+.page { margin-top: calc(-1 * var(--ui-page-top)); margin-bottom: calc(-1 * var(--ui-page-bottom)) }

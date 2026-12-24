@@ -1,43 +1,46 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.000
-[Music] Have you looked at that decision from another side?
+00:00:00.000 --> 00:00:02.900
+[Music] Have you looked at that decision from another angle?
 
-00:00:03.000 --> 00:00:06.000
-An AI moderator invites reviewers to debate the issue.
+00:00:02.900 --> 00:00:05.700
+An AI moderator runs a debate with AIs in expert roles.
 
-00:00:06.000 --> 00:00:09.000
-Three days before release, three of about 2,000 test payments triggered double charges.
+00:00:05.700 --> 00:00:08.800
+Enter a topic to see the issues and what the decision depends on.
 
-00:00:09.000 --> 00:00:12.000
-A fix and retest take five business days. Would hiding the retry button be enough?
+00:00:08.800 --> 00:00:12.800
+A fictional case. Can three communication parts with ties to China be used as is in cars for the US?
 
-00:00:12.000 --> 00:00:16.000
-[Chimes] Payments, QA, sales, planning and contracts join the discussion.
+00:00:12.800 --> 00:00:16.800
+The parts: A, an in-car 5G unit; B, connection software; C, a digital key radio part.
 
-00:00:16.000 --> 00:00:20.000
-The payments reviewer cannot approve a launch based on hiding the button alone.
+00:00:16.800 --> 00:00:22.000
+Five AIs in expert roles join: in-car comms development, parts procurement, compliance and audit, US sales, and US regulation.
 
-00:00:20.000 --> 00:00:24.000
-QA calls for another review once the conditions are met.
+00:00:22.000 --> 00:00:23.800
+The moderator asks, the expert AIs answer.
 
-00:00:24.000 --> 00:00:28.000
-A follow-up prompts the reviewer to specify exclusions and change controls.
+00:00:23.800 --> 00:00:28.000
+In-car comms development rates C-U, as specified, “use as is”.
 
-00:00:28.000 --> 00:00:32.000
-The user adds that the known path is blocked, but the in-app browser is unverified.
+00:00:28.000 --> 00:00:32.200
+[Music lifts] The fictional company’s answer to the moderator: “The prototype car uses C-UB.” C-UB combines UWB and Bluetooth.
 
-00:00:32.000 --> 00:00:34.000
-The reviewers revisit the workaround and the untested path.
+00:00:32.200 --> 00:00:36.200
+The moderator says not to apply the C-U conclusion to C-UB, and asks the US regulation AI again.
 
-00:00:34.000 --> 00:00:37.000
-[Chime] A report compares full launch, limited launch and delay.
+00:00:36.200 --> 00:00:42.200
+US regulation answers: C-U “use as is”; for C-UB, “replacement is the basic policy”.
 
-00:00:37.000 --> 00:00:40.000
-Hold approval and prepare for a limited release or a delay.
+00:00:42.200 --> 00:00:45.600
+Why: unlock-only UWB is outside this rule; with Bluetooth, the rule applies.
 
-00:00:40.000 --> 00:00:44.000
-Other topics include supplier prices, delivery dates and AI at work.
+00:00:45.600 --> 00:00:51.300
+The report: A, use with conditions. B, replace. C: if C-U, use as is; if C-UB, replace by default.
 
-00:00:44.000 --> 00:00:47.000
+00:00:51.300 --> 00:00:56.300
+Still open: the part number for mass production is undecided, so approval of C for production is on hold.
+
+00:00:56.300 --> 00:00:59.900
 [Music fades] .naeil storm

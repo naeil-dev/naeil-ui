@@ -1,0 +1,64 @@
+/* Group 02. Sizes use cqi: the shared Section is the size container. */
+
+/* 15 One sentence lights up word by word while it is scrolled through */
+.statement { view-timeline: --statement block; display: grid; min-height: 150svh }
+.statement h2 { position: sticky; top: 22svh; align-self: start; max-width: 15em; margin: 24svh auto; padding-inline: 20px; font-size: clamp(38px, 6.4cqi, 96px); line-height: 1.28; letter-spacing: -.03em; font-weight: 700; text-align: center; text-wrap: balance }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .statement h2 > span > span {
+      animation: light linear both; animation-timeline: --statement;
+      animation-range: contain calc(8% + var(--i) / var(--count) * 70%) contain calc(20% + var(--i) / var(--count) * 70%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .statement { min-height: 0 } .statement h2 { position: static; margin-block: clamp(96px, 14cqi, 200px) } }
+/* The dim state keeps 3:1, enough for text this large. */
+@keyframes light { from { color: var(--border-strong) } to { color: var(--foreground) } }
+
+/* 16 Three marks big enough to be the pictures. No boxes. */
+.pillars ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5cqi, 80px); margin-top: clamp(32px, 4cqi, 56px) }
+.pillars li > span { display: flex; align-items: center; height: clamp(140px, 17cqi, 240px); font-size: clamp(110px, 14cqi, 200px); line-height: 1; letter-spacing: -.06em; font-weight: 300; font-variant-numeric: tabular-nums }
+.pillars li[data-key="source"] > span { font-size: clamp(90px, 11cqi, 160px) }
+.pillars li[data-key="unknown"] > span::first-letter { font-weight: 300 }
+.pillars h3 { font-size: clamp(20px, 1.9cqi, 26px); line-height: 1.4; font-weight: 650 }
+.pillars li > h3 + p { margin-top: 8px; font-size: 17px; line-height: 1.7; color: var(--muted-foreground) }
+.pillars li > p + p { margin-top: 8px }
+@container (max-width: 48rem) {
+  .pillars ul { grid-template-columns: 1fr; gap: 36px }
+  .pillars li { display: grid; grid-template-columns: 108px 1fr; column-gap: 20px }
+  .pillars li > span { grid-row: 1 / span 3; align-items: flex-start; height: auto; font-size: 88px !important; line-height: .9 }
+  .pillars li[data-key="source"] > span { font-size: 58px !important; line-height: 1.2 }
+}
+
+/* 19 Three portraits over one aligned table */
+.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4cqi, 64px); margin-top: clamp(36px, 4.4cqi, 64px) }
+.people article { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start }
+.people svg { width: clamp(120px, 13cqi, 184px) }
+.people h3 { margin-top: 24px; font-size: clamp(20px, 1.9cqi, 26px); line-height: 1.4; font-weight: 650 }
+.people article > p { margin-top: 8px; font-size: 17px; line-height: 1.7; color: var(--muted-foreground) }
+.people dl { margin-top: 28px }
+.people dl > div { padding-block: 16px; border-top: 1px solid var(--border-strong) }
+.people dt { font-size: var(--text-sm); color: var(--muted-foreground) }
+.people dd { font-size: 18px; line-height: 1.5; font-weight: 600 }
+.personas > p { margin-top: 28px }
+.people svg[data-who="buyer"] { --back: #cfe0f7; --cloth: #2f5fae; --hair: #22252e }
+.people svg[data-who="lead"] { --back: #f6d6b4; --cloth: #3a3d49; --hair: #5a3420 }
+.people svg[data-who="solo"] { --back: #cfe8d9; --cloth: #d3603a; --hair: #2c2320 }
+.back { fill: var(--back) }
+.cloth { fill: var(--cloth) }
+.hair { fill: var(--hair) }
+.skin { fill: #f3c7a6 }
+.skinDark { fill: #dfa983 }
+.shirt { fill: #fff }
+.ink { fill: #23242a }
+.mouth, .glasses { fill: none; stroke: #23242a; stroke-width: 2.4; stroke-linecap: round }
+@container (max-width: 48rem) {
+  .people { grid-template-columns: 1fr; gap: 48px }
+  .people article { grid-template-columns: 96px 1fr; grid-template-rows: auto; grid-row: auto; column-gap: 20px; align-items: center }
+  .people svg { width: 96px; grid-row: 1 / span 2 }
+  .people h3 { margin: 0; align-self: end }
+  .people article > p { margin-top: 4px; font-size: 16px; line-height: 1.6; align-self: start }
+  .people dl { grid-column: 1 / -1; margin-top: 20px }
+  .people dl > div { display: grid; grid-template-columns: 6em 1fr; align-items: baseline; padding-block: 12px }
+  .people dd { font-size: 17px }
+}

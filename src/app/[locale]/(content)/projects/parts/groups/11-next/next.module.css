@@ -1,0 +1,166 @@
+/* Group 11. Sizes use cqi: the shared Section is the size container. */
+
+/* 102 A loud last word, with jellyfish drifting off the page */
+.band { position: relative; overflow: hidden; background: #b6efd9; color: #15302a }
+.band > div { position: relative; z-index: 1; max-width: calc(1280px + 2 * clamp(20px, 4cqi, 56px)); margin-inline: auto; padding-inline: clamp(20px, 4cqi, 56px) }
+.band > div > div { max-width: 60% }
+.band > div > div > p { max-width: 27em; color: #2b4f46 }
+.band a { background: #15302a; color: #fff }
+.band a:hover { background: #24493f }
+.band img { position: absolute; width: var(--w); height: auto; left: var(--x); top: var(--y); rotate: var(--r); animation: drift 7s ease-in-out infinite alternate }
+.band img[data-i="0"] { --w: 42cqi; --x: 57cqi; --y: 8%; --r: 14deg }
+.band img[data-i="1"] { --w: 12cqi; --x: 52cqi; --y: 66%; --r: -12deg; animation-delay: -3s }
+.band img[data-i="2"] { --w: 9cqi; --x: 91cqi; --y: 4%; --r: 24deg; animation-delay: -5s }
+.band img[data-i="3"] { --w: 6cqi; --x: 53cqi; --y: 10%; --r: -20deg; animation-delay: -1s }
+@keyframes drift { to { translate: 0 -18px } }
+@media (prefers-reduced-motion: reduce) { .band img { animation: none } }
+@container (max-width: 48rem) {
+  .band { padding-bottom: 84cqi !important }
+  .band > div > div { max-width: none }
+  .band img[data-i="0"] { --w: 78cqi; --x: 18cqi; --y: calc(100% - 82cqi) }
+  .band img[data-i="1"] { --w: 24cqi; --x: 2cqi; --y: calc(100% - 34cqi) }
+  .band img[data-i="2"] { --w: 16cqi; --x: 80cqi; --y: calc(100% - 92cqi) }
+  .band img[data-i="3"] { display: none }
+}
+
+/* 103 The question is a sentence with one blank */
+.ask h2 { font-size: 20px; font-weight: 600 }
+.askLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .28em; margin-top: 20px; font-size: clamp(40px, 7.6cqi, 112px); line-height: 1.36; letter-spacing: -.035em; font-weight: 650 }
+.blank { position: relative; display: inline-grid; min-width: 1.6em; max-width: 100%; margin-inline-end: -.2em; border-bottom: .06em solid #2f6bff; color: #2456d6 }
+:global(.dark) .blank { color: #8eb0ff }
+.blank > * { grid-area: 1 / 1; min-width: 0; white-space: pre }
+.blank > span { visibility: hidden; padding-inline-end: .06em }
+.blank input { width: 0; min-width: 100%; background: none; font: inherit; letter-spacing: inherit; outline: none; caret-color: currentColor }
+.blank:focus-within { background: color-mix(in srgb, #2f6bff 14%, transparent) }
+.found { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; min-height: 168px; margin-top: clamp(32px, 4cqi, 64px); padding: clamp(24px, 3cqi, 44px); border-radius: 20px; background: var(--surface-subtle); font-size: 17px }
+.found > div { display: flex; align-items: center; gap: 12px; min-height: 76px; min-width: min(100%, 280px) }
+.found > div > input { background: var(--card); min-height: 48px }
+.found a { min-height: 44px; padding-inline: 0 }
+.ask ul { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px }
+.ask li button { min-height: 44px; font-size: 17px; font-weight: 500; color: var(--muted-foreground); cursor: pointer }
+.ask li button:hover { color: var(--foreground) }
+.ask li button[aria-pressed="true"] { color: var(--foreground); box-shadow: inset 0 -2px currentColor }
+
+/* 104 Two doors; the one you point at opens wider */
+.doors > div:nth-child(2) { display: flex; gap: clamp(12px, 1.6cqi, 24px); margin-top: clamp(28px, 3.4cqi, 48px) }
+.doors a { position: relative; flex: 1.35 1 0; display: flex; flex-direction: column; min-width: 0; height: clamp(500px, 45cqi, 660px); padding: clamp(24px, 2.8cqi, 40px); border-radius: 24px; overflow: hidden; transition: flex-grow .5s cubic-bezier(.3, .7, .2, 1) }
+.doors a[data-door="debate"] { background: #ffb59b; color: #35130a }
+.doors a[data-door="parts"] { flex-grow: 1; background: #15171c; color: #eff0f3 }
+.doors > div:nth-child(2):hover a { flex-grow: 1 }
+.doors > div:nth-child(2) a:is(:hover, :focus-visible) { flex-grow: 1.5 }
+.doors h3 { display: flex; align-items: center; gap: 12px; font-size: clamp(25px, 2.7cqi, 38px); line-height: 1.3; letter-spacing: -.025em; font-weight: 650; white-space: nowrap }
+.doors h3 svg { width: .85em; height: .85em; flex: none; transition: translate var(--ui-motion-standard) }
+.doors a:hover h3 svg { translate: 6px 0 }
+.doors a > p { margin-top: 8px; font-size: 18px; line-height: 1.6 }
+.doors small { position: absolute; left: clamp(24px, 2.8cqi, 40px); bottom: 24px; padding: 8px 14px; border-radius: 99px; background: #35130a; color: #fff; font-size: 15px; font-weight: 600 }
+.doors [data-door="parts"] small { background: #eff0f3; color: #15171c }
+.doors a > div { margin-top: clamp(24px, 3cqi, 44px) }
+.doors [data-door="debate"] > div { width: 1000px; padding: 12px; border-radius: 16px 0 0 0; background: #f7f8fa; box-shadow: 0 24px 48px -16px rgb(80 20 0 / .5) }
+.doors [data-door="parts"] > div { display: grid; gap: 26px; width: 460px; scale: 1.15; transform-origin: 0 0 }
+.doors [data-door="parts"] > div > span { display: flex; align-items: center; gap: 12px }
+.field { height: 48px; padding-inline: 16px; border: 1px solid #646773; border-radius: 8px; color: #a4a6b0; font-size: 16px; width: 360px; max-width: 100% }
+.field svg { width: 18px; height: 18px }
+.doors > p { margin-top: 16px }
+.doors [data-door="parts"] .field { max-width: min(360px, 100cqi - 100px) }
+@container (max-width: 52rem) {
+  .doors > div:nth-child(2) { flex-direction: column }
+  .doors a { flex: none; height: 400px }
+  .doors [data-door="debate"] > div { width: 820px }
+  .doors [data-door="parts"] > div { width: 100%; scale: 1 }
+}
+@media (prefers-reduced-motion: reduce) { .doors a, .doors h3 svg { transition: none } }
+
+/* 105 The next piece, as large as the screen allows */
+.nextWork > a { position: relative; display: block; overflow: hidden; color: #fff }
+.nextWork > a > img { width: 100%; height: clamp(560px, 54cqi, 860px); object-fit: cover; object-position: 50% 30%; transition: scale .8s cubic-bezier(.3, .7, .2, 1) }
+.nextWork > a:hover > img { scale: 1.03 }
+.nextWork > a::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgb(9 12 17 / .94) 62%) }
+.nextText { position: absolute; z-index: 1; inset: auto 0 0; display: grid; gap: 4px; max-width: calc(1280px + 2 * clamp(20px, 4cqi, 56px)); margin-inline: auto; padding: 0 clamp(20px, 4cqi, 56px) 24px; font-size: 18px; line-height: 1.6 }
+.nextText h2 { display: flex; align-items: center; gap: .24em; font-size: clamp(42px, 9.4cqi, 140px); line-height: 1.12; letter-spacing: -.045em; font-weight: 700 }
+.nextText h2 svg { width: .7em; height: .7em; stroke-width: 2.4; transition: translate var(--ui-motion-standard) }
+.nextWork > a:hover h2 svg { translate: 12px 0 }
+.nextWork > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: calc(1280px + 2 * clamp(20px, 4cqi, 56px)); margin-inline: auto; padding: 8px clamp(20px, 4cqi, 56px) 28px }
+.nextWork > div a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; white-space: nowrap }
+.nextWork > div a svg { width: 18px }
+@container (max-width: 40rem) { .nextWork > a > img { height: 620px; object-position: 50% 0; transform: scale(1.35); transform-origin: 48% 38% } }
+@media (prefers-reduced-motion: reduce) { .nextWork > a > img { transition: none } }
+
+/* 107 A signpost where every plate is a link */
+.signpost { position: relative; background: #ffe9b8; color: #33260a; overflow: hidden }
+.signpost > div { position: relative; padding-inline: 20px }
+.signpost > div p { color: #5c4a22 }
+.signpost > svg { position: absolute; inset: auto 0 0; width: 100%; height: clamp(120px, 14cqi, 220px); fill: #7fae5c }
+.signpost > svg path + path { fill: #5d9148 }
+.signpost ul { position: relative; z-index: 1; display: grid; gap: 14px; width: min(100% - 40px, 700px); margin: clamp(40px, 4cqi, 64px) auto 0; padding-bottom: clamp(120px, 11cqi, 170px) }
+.signpost ul::before { content: ""; position: absolute; left: 50%; top: -28px; bottom: 40px; width: 26px; translate: -50% 0; border-radius: 8px 8px 0 0; background: linear-gradient(90deg, #8a5a2e, #6d4420) }
+.signpost li { position: relative; width: 82%; rotate: var(--r); filter: drop-shadow(0 6px 0 rgb(60 35 0 / .28)) }
+.signpost li:nth-child(odd) { justify-self: end; --r: -1.5deg }
+.signpost li:nth-child(even) { --r: 1.2deg }
+.signpost a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 92px; padding: 14px 76px 14px 32px; background: var(--plate); color: #fff; clip-path: polygon(0 0, calc(100% - 46px) 0, 100% 50%, calc(100% - 46px) 100%, 0 100%); transition: translate var(--ui-motion-standard) }
+.signpost li:nth-child(even) a { padding: 14px 32px 14px 76px; clip-path: polygon(46px 0, 100% 0, 100% 100%, 46px 100%, 0 50%) }
+.signpost li:nth-child(odd) a:hover { translate: 10px 0 }
+.signpost li:nth-child(even) a:hover { translate: -10px 0 }
+.signpost a:focus-visible { outline: 3px solid #fff; outline-offset: -10px }
+.signpost [data-key="docs"] { --plate: #1f5fae }
+.signpost [data-key="code"] { --plate: #2a2d35 }
+.signpost [data-key="issue"] { --plate: #b4442a }
+.signpost [data-key="npm"] { --plate: #1c6e58 }
+.signpost b { display: flex; align-items: center; gap: 8px; font-size: clamp(24px, 2.4cqi, 34px); line-height: 1.2; letter-spacing: -.02em; font-weight: 700; white-space: nowrap }
+.signpost b svg { width: .7em; height: .7em }
+.signpost a span { font-size: 17px; line-height: 1.45; text-align: end }
+@container (max-width: 40rem) {
+  .signpost li { width: 94% }
+  .signpost a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px }
+  .signpost a span { text-align: start; font-size: 16px }
+}
+
+/* 108 Post from the sea */
+.sea { position: relative; overflow: hidden; background: linear-gradient(#0f5f86, #0a2f52 62%, #071c33); color: #f1f8fc; padding-bottom: clamp(110px, 12cqi, 180px) !important }
+.sea::before { content: ""; position: absolute; inset: 0 0 auto; height: 28px; background: radial-gradient(60px 26px at 50% 0, var(--background) 98%, transparent) 0 0 / 104px 28px repeat-x }
+.sea::before { --background: #090c11 }
+.sea > div { position: relative; width: min(100% - 40px, 720px); margin-inline: auto }
+.sea h2 { font-size: clamp(32px, 4.6cqi, 64px); line-height: 1.24; letter-spacing: -.03em; font-weight: 700 }
+.sea h2 + p { margin-top: 18px; font-size: clamp(17px, 1.45cqi, 20px); line-height: 1.65; color: #c5dbe8 }
+.sea img { position: absolute; height: auto }
+.sea img:nth-of-type(1) { width: clamp(120px, 19cqi, 270px); right: 5cqi; top: 20%; rotate: -12deg }
+.sea img:nth-of-type(2) { width: clamp(70px, 9cqi, 130px); left: 7cqi; bottom: 34% }
+.sea img:nth-of-type(3) { width: clamp(110px, 15cqi, 220px); left: 12cqi; bottom: -12px }
+.mail { margin-top: 36px }
+.mail label { font-size: 16px; font-weight: 600 }
+.mail > div { display: flex; gap: 10px; margin-top: 10px }
+.mail input { flex: 1; min-width: 0; height: 56px; border-color: #7fa5bd; background: #06182b; color: #fff; font-size: 18px }
+.mail input::placeholder { color: #9db9ca }
+.mail button { height: 56px; background: #ffd36b; color: #2b2006 }
+.mail button:hover { background: #ffdf92 }
+.mail > p { min-height: 28px; margin-top: 10px; font-size: 16px; line-height: 1.6; color: #ffd36b }
+.sea > div > p:last-child { margin-top: 8px; color: #c5dbe8 }
+@container (max-width: 60rem) {
+  .sea { padding-bottom: 210px !important }
+  .sea img:nth-of-type(1) { top: auto; bottom: 34px; right: 16px }
+  .sea img:nth-of-type(2) { left: 44cqi; bottom: 24px }
+  .sea img:nth-of-type(3) { left: 8px }
+}
+@container (max-width: 30rem) { .mail > div { flex-direction: column } .mail input { flex: none } }
+
+/* 109 How it looks when it arrives */
+.share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(36px, 6cqi, 104px); align-items: center }
+.talk { padding: clamp(24px, 3.2cqi, 48px); border-radius: 32px; background: #cddcf0 }
+.talk > div { display: grid; gap: 10px; justify-items: end; color: #14181f }
+.talk p { padding: 12px 18px; border-radius: 22px 22px 22px 6px; background: #fff; font-size: 17px; line-height: 1.5 }
+.talk p[data-me] { border-radius: 22px 22px 6px 22px; background: #ffe14d }
+.talk > div > p:last-child { justify-self: start; margin-top: 10px }
+.card { display: grid; width: min(100%, 390px); padding-bottom: 18px; border-radius: 20px 20px 6px 20px; background: #fff; overflow: hidden }
+.card img { width: 100%; height: auto; margin-bottom: 14px }
+.card > :not(img) { padding-inline: 18px }
+.card b { font-size: 18px; line-height: 1.5; font-weight: 650 }
+.card span { font-size: 16px; line-height: 1.5 }
+.card small { margin-top: 6px; font-size: 14px; color: #5f626e }
+.send h2 { font-size: clamp(34px, 4.4cqi, 60px); line-height: 1.22; letter-spacing: -.03em; font-weight: 650 }
+.send code { display: block; margin-top: 28px; padding-block: 18px; border-block: 1px solid var(--border-strong); font: inherit; font-size: clamp(16px, 1.5cqi, 20px); line-height: 1.5; overflow-wrap: anywhere; user-select: all }
+.send > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px }
+.send > div > * { min-height: 48px }
+.send p[role="status"] { min-height: 28px; margin-top: 8px; font-size: 16px; color: var(--error) }
+@container (max-width: 52rem) {
+  .share { grid-template-columns: minmax(0, 1fr) }
+  .talk { order: 1 }
+}

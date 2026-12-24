@@ -57,7 +57,6 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const messages = await getMessages();
-
   return (
     <NaeilLocaleProvider locale={locale as Locale} messages={messages}>
       <NaeilThemeProvider>

@@ -1,0 +1,36 @@
+/* 38 A ring that keeps going round, with one way out */
+.loopPart { background: #dfe4fb; padding-block: 0 }
+:global(.dark) .loopPart { background: #181e3c }
+.loopInner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6cqi, 96px); max-width: 1280px; margin-inline: auto; padding: clamp(64px, 7cqi, 104px) clamp(20px, 4cqi, 56px) }
+.loopInner > svg { width: 100%; max-width: 540px; margin-inline: auto }
+.track { fill: none; stroke: #a5b0e2; stroke-width: 7; stroke-linecap: round; transition: stroke .3s }
+.track[data-on="true"] { stroke: #3f55c4 }
+:global(.dark) .track { stroke: #414c85 }
+:global(.dark) .track[data-on="true"] { stroke: #93a6ff }
+.arrow { fill: none; stroke: context-stroke; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.node circle { fill: #fff; transition: fill .3s }
+.node text { font-size: 21px; font-weight: 650; fill: #232b55; transition: fill .3s }
+.node[data-on="true"] circle { fill: #3346b0 }
+.node[data-on="true"] text { fill: #fff }
+:global(.dark) .node circle { fill: #2b3464 }
+:global(.dark) .node text { fill: #e6eaff }
+:global(.dark) .node[data-on="true"] circle { fill: #b9c5ff }
+:global(.dark) .node[data-on="true"] text { fill: #181e3c }
+.exit { fill: #ffb985 }
+.exitName { font-size: 20px; font-weight: 700; fill: #43210a }
+.loopInner ol { margin-top: 28px }
+.loopInner li button { display: grid; grid-template-columns: 6em 1fr; align-items: baseline; gap: 4px 12px; width: 100%; padding: 14px 16px; margin-inline-start: -16px; border-radius: 14px; font-size: 18px; line-height: 1.55; text-align: start; cursor: pointer; transition: background-color .18s }
+.loopInner li button:hover { background: rgb(255 255 255 / .35) }
+.loopInner li button[aria-pressed="true"] { background: #fff }
+:global(.dark) .loopInner li button:hover { background: rgb(255 255 255 / .06) }
+:global(.dark) .loopInner li button[aria-pressed="true"] { background: #2b3464 }
+.exitText { margin-top: 20px; padding-top: 20px; border-top: 1px solid #a5b0e2; max-width: 32em; font-size: 17px; line-height: 1.65 }
+@container (max-width: 56rem) {
+  .loopInner { grid-template-columns: minmax(0, 1fr) }
+  .loopInner > div { display: contents }
+  .loopInner > div > div { order: -1 }
+  .loopInner > svg { max-width: 340px }
+  .loopInner ol, .exitText { margin-top: 0 }
+  .node text, .exitName { font-size: 26px }
+  .loopInner li button { grid-template-columns: 1fr; margin-inline-start: 0 }
+}
