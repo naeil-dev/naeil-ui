@@ -93,6 +93,7 @@
 .thumb span { position: absolute; left: 6%; bottom: 8%; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--radius-sm-value); background: var(--card); color: var(--card-foreground); font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 500 }
 :global(.dark) .thumb span { background: var(--foreground); color: var(--background) }
 .info p { color: var(--muted-foreground); max-width: var(--ui-width-reading) }
+.info p:lang(ja) { word-break: keep-all } /* breaks at the points withPhrases adds */
 .cardName { font-size: var(--text-sm); font-weight: 600; color: var(--muted-foreground) }
 .info .promise { font-size: clamp(20px, 2.4cqi, 24px); line-height: 1.4; font-weight: 600; color: var(--foreground); margin-top: 4px; text-wrap: balance }
 .info .promise + p { margin-top: 8px }

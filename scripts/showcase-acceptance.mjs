@@ -187,7 +187,7 @@ for (const name of browsers) {
           result.card[locale] = 'unchanged';
           const showcase = page.locator(`main a[href="${prefix(locale)}/projects/${slug}"]`);
           await showcase.waitFor();
-          assert.match(await showcase.innerText(), new RegExp(messages[locale].projects[slug].promise.replace(/[.?]/g, '\\$&')));
+          assert.match((await showcase.innerText()).replaceAll('\u200b', ''), new RegExp(messages[locale].projects[slug].promise.replace(/[.?]/g, '\\$&')));
           await checkProjectCatalog(page, locale, width, theme, name);
         }
         assert.deepEqual(errors, []);
