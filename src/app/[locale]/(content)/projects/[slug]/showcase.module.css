@@ -31,8 +31,9 @@
 .start:is(:focus-visible, :hover) span { outline: 2px solid currentColor; outline-offset: 3px }
 :global(.dark) .start span { background: var(--foreground); color: var(--background) }
 :global(.dark) .start b { color: var(--background); border-color: var(--muted-foreground) }
-:global(.dark) .start:is(:focus-visible, :hover) span { outline-color: var(--foreground) }
 :global(.light) .start:is(:focus-visible, :hover) span { outline-color: var(--card) }
+/* After .light: the film stands on a dark ground in the light theme too, so its ring is light there as well. */
+:global(.dark) .start:is(:focus-visible, :hover) span { outline-color: var(--foreground) }
 .error { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--foreground); background: var(--card) }
 .tools { display: flex; justify-content: space-between; align-items: start; gap: 8px; flex-wrap: wrap; margin-top: 8px }
 .mediaButtons { display: flex; align-items: center; flex-wrap: wrap; gap: 4px }
@@ -74,8 +75,9 @@
   .mediaButtons:lang(en) .guide { padding-inline: 8px 4px }
 }
 @container (max-width: 38rem) {
-  .start { padding: 0 0 4% 7% }
-  .start span { font-size: var(--text-sm); min-height: 44px; gap: 8px; padding: 4px 12px }
+  /* The whole poster is the button, so the pill may be lower than a touch target; it stays clear of the poster's third line. */
+  .start { padding: 0 0 3% 7% }
+  .start span { font-size: var(--text-sm); min-height: 32px; gap: 8px; padding: 2px 12px }
   .start b { padding-left: 8px }
 }
 
