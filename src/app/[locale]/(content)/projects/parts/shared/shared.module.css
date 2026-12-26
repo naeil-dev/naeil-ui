@@ -11,7 +11,7 @@
   overflow-wrap: anywhere;
 }
 .section[data-tone="soft"] { background: var(--surface-subtle) }
-.section[data-tone="night"] { background: #090c11 }
+.section[data-tone="night"] { background: var(--background) }
 .section :is(h2, h3, h4) { text-wrap: balance }
 .section p { text-wrap: pretty }
 .inner { margin-inline: auto; padding: clamp(72px, 9cqi, 136px) clamp(20px, 4cqi, 56px); max-width: calc(1280px + 2 * clamp(20px, 4cqi, 56px)) }
@@ -36,7 +36,7 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px }
 .actions > * { min-height: 48px }
 .note { font-size: var(--text-sm); line-height: 1.6; color: var(--muted-foreground) }
-.note b { display: inline-block; margin-inline-end: 8px; padding: 0 8px; border-radius: var(--radius-sm-value); background: var(--warning-bg); color: var(--warning); font-weight: 600 }
+.note b { display: inline-block; margin-inline-end: 8px; padding: 0 8px; border-radius: var(--radius-sm-value); background: color-mix(in srgb, var(--foreground) 16%, var(--background)); color: var(--foreground); font-weight: 600 }
 
 /* Media */
 .shot { display: block; width: 100%; height: auto }
@@ -52,20 +52,23 @@
 .bar { display: flex; align-items: center; gap: 7px; height: 40px; padding-inline: 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground) }
 .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); opacity: .5 }
 .bar span { margin-inline-start: 8px }
-.frame[data-kind="phone"] { width: 100%; max-width: 380px; padding: 10px; border-radius: 48px; background: #17191e; box-shadow: 0 0 0 1px #3a3e48, 0 48px 80px -32px rgb(0 0 0 / .5) }
+.frame[data-kind="phone"] { width: 100%; max-width: 380px; padding: 10px; border-radius: 48px; background: var(--foreground); box-shadow: 0 0 0 1px var(--border-strong), 0 48px 80px -32px rgb(0 0 0 / .5) }
+.frame[data-kind="phone"]:is(:global(.dark) *) { background: var(--border) }
 .frame[data-kind="phone"] .screen { border-radius: 38px; background: var(--background) }
 
-/* Speaker */
-.face { display: grid; place-items: center; flex: none; width: var(--face, 48px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #e9eaee; box-shadow: 0 0 0 2px var(--ring-color, #8c8f9b) }
+/* Speaker. The drawings are dark lines, so the disc is light in both themes. */
+.face { --disc: var(--secondary); --ink: var(--foreground); display: grid; place-items: center; flex: none; width: var(--face, 48px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--disc); box-shadow: 0 0 0 2px var(--ring-color, var(--border-strong)) }
+.face:is(:global(.dark) *) { --disc: var(--foreground); --ink: var(--background) }
 .face img { width: 100%; height: auto; margin-top: 6%; mix-blend-mode: multiply }
-.face svg { width: 50%; height: 50%; color: #59243a }
+.face svg { width: 50%; height: 50%; color: var(--ink) }
+/* The app's own colours for its roles. */
 .face[data-who="moderator"] { --ring-color: #7f95ee }
 .face[data-who="engineering"] { --ring-color: #3fb3c4 }
 .face[data-who="purchasing"] { --ring-color: #a678d0 }
 .face[data-who="audit"] { --ring-color: #4fae80 }
 .face[data-who="sales"] { --ring-color: #c478c9 }
 .face[data-who="regulation"] { --ring-color: #d3a13c }
-.face[data-who="company"] { --ring-color: #dd7fa6; background: #f9d3e1 }
+.face[data-who="company"] { --ring-color: #dd7fa6; background: color-mix(in srgb, var(--ring-color) 35%, var(--disc)) }
 .speaker { display: flex; align-items: flex-start; gap: 16px; text-align: start }
 .speaker > div { min-width: 0 }
 .role { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
@@ -75,5 +78,5 @@
 /* Loop */
 .loop { position: relative; height: 100% }
 .loop video { display: block; width: 100%; height: 100%; object-fit: cover }
-.loop button { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(9 12 17 / .78); color: #fff; cursor: pointer }
+.loop button { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--foreground) 78%, transparent); color: var(--background); cursor: pointer }
 .loop button svg { width: 18px; height: 18px }

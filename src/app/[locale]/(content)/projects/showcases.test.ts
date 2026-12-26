@@ -8,7 +8,7 @@ import { showcases, toVtt } from "./showcases";
 
 const dictionaries = { en, ko, ja };
 
-describe("Co-STORM-Lab showcase copy", () => {
+describe(".naeil storm showcase copy", () => {
   // The texts are replaced as a file, so check what a new file could break.
   describe.each(Object.entries(stories))("page text in %s", (locale, { page, labels, transcript }) => {
     const text = JSON.stringify([page, labels, transcript]);

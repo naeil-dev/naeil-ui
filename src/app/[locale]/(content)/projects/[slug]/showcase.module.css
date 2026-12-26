@@ -21,7 +21,7 @@
 .film[data-captions-below] { container-type: inline-size }
 .film[data-captions-below] .screen { border-radius: var(--radius-lg-value) var(--radius-lg-value) 0 0 }
 .screen[data-cue-hidden] video::cue { visibility: hidden; opacity: 0 }
-.film .strip { display: grid; place-content: center; height: calc(2lh + 16px); padding: 8px 20px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius-lg-value) var(--radius-lg-value); background: #090c11; color: #f2f4f8; font-size: 17px; line-height: 1.45; text-align: center; text-wrap: balance }
+.film .strip { display: grid; place-content: center; height: calc(2lh + 16px); padding: 8px 20px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius-lg-value) var(--radius-lg-value); background: var(--background); color: var(--foreground); font-size: 17px; line-height: 1.45; text-align: center; text-wrap: balance }
 /* On a phone the longest captions need a third line at a readable size. */
 @container (max-width: 40rem) { .film[data-captions-below] .screen { border-radius: 0 } .film .strip { height: calc(3lh + 12px); padding: 6px 12px; border-inline: 0; border-radius: 0; font-size: 15px } }
 .start { position: absolute; inset: 0; cursor: pointer; text-align: left; display: flex; align-items: end; padding: 0 0 6% 8%; color: var(--foreground) }

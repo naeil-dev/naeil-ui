@@ -2,7 +2,7 @@
 
 The numbered gallery of product-page sections, for choosing the template of future project pages, is described in [parts.md](parts.md).
 
-## Co-STORM-Lab page
+## .naeil storm page
 
 `/projects/co-storm-lab`, `/ko/…` and `/ja/…` are one page in three languages. It gives one message with 7 parts of the gallery, inside the existing site shell: you learn the conditions that would be too late to learn after deciding. In order: the promise (film), the reader's worry, several viewpoints and the question again, noticing what is missing, the report split by condition, making it yours, and the close. The car case appears only as an example ([the rule](parts.md#the-effect-first-the-case-only-as-an-example)). Give a new section one job in that message before adding it; a part that only repeats another stays in the gallery. All files are in `src/app/[locale]/(content)/projects/`.
 
@@ -23,7 +23,7 @@ Japanese has no spaces, and only some browsers find its phrases. `withPhrases` i
 
 - Catalog copy: `messages/{en,ko,ja}.json` → `site.showcase.projects.<slug>`: `name`, `promise`, `subline`, `status`, `access`. This and an optional film are enough for a page.
 - Media: `src/app/[locale]/(content)/projects/showcases.ts`. Put films in `public/images/projects/<slug>/`: `<locale>.mp4`, `<locale>.jpg` (poster) and `<locale>.vtt`, and the `transcript` in the messages, keyed by `m:ss` start time (`toVtt` makes the captions from it).
-- For a full page, choose parts from the gallery and make a folder and a page component like Co-STORM-Lab's, and select it in `[slug]/page.tsx`.
+- For a full page, choose parts from the gallery and make a folder and a page component like the .naeil storm page's, and select it in `[slug]/page.tsx`.
 - The home Projects section, desktop and mobile menus, `/projects` and the sitemap list every showcase in registry order before naeil-ui. The footer links to `/projects`.
 - Home and the menus use the project's `name`, `promise` and a fish icon by default. To keep the description on one line, set `menu.descriptionKey` to a shorter existing message key relative to the project. Set `menu.iconSrc` to use a site image. Home tags use the same `status` and `access` as the list card.
 

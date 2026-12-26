@@ -11,7 +11,7 @@ import { ScrollSwap } from "../parts/groups/03-features/feature-scroll-swap";
 import { FlowDiagram } from "../parts/groups/04-how/flow-diagram";
 import styles from "./co-storm-page.module.css";
 
-/** The Co-STORM-Lab page in every language. One line is one section: add, remove or move lines here. */
+/** The .naeil storm page in every language. One line is one section: add, remove or move lines here. */
 export async function CoStormPage({ locale, story, film }: { locale: Locale; story: Story; film: ReactNode }) {
   const { steps, cards } = await pictures(locale);
   const { page: copy, labels } = locale === "ja" ? withPhrases(story) : story;

@@ -2,7 +2,7 @@
   "status": "draft",
   "parts": {
     "project-facts": {
-      "title": "Co-STORM-Lab 한눈에",
+      "title": ".naeil storm 한눈에",
       "facts": {
         "만든 곳": "naeil.dev",
         "만든 때": "2026년 10월부터",
@@ -11,7 +11,7 @@
       }
     },
     "project-facts:b": {
-      "title": "Co-STORM-Lab 소개 한 문장",
+      "title": ".naeil storm 소개 한 문장",
       "words": {
         "a": {
           "label": "만든 곳",
@@ -221,7 +221,7 @@
       "title": "고른 부품이 다음 소개 페이지가 돼요",
       "body": "번호를 고르면 그 부품이 naeil.dev 모든 프로젝트 소개 페이지의 공통 틀이 돼요. 프로젝트마다 처음부터 그리지 않고, 같은 부품에 내용만 바꿔 넣어요.",
       "pages": {
-        "a": "Co-STORM-Lab",
+        "a": ".naeil storm",
         "b": "@naeil/ui",
         "c": "다음 프로젝트"
       },
