@@ -96,10 +96,10 @@
           ]
         }
       },
-      "note": "가격표가 필요한 프로젝트를 위한 자리예요. 값과 항목은 모두 지어낸 것이고, Co-STORM-Lab에는 정해 둔 요금이 없어요."
+      "note": "가격표가 필요한 프로젝트를 위한 자리예요. 값과 항목은 모두 지어낸 것이고, storm에는 정해 둔 요금이 없어요."
     },
     "specs": {
-      "title": "숫자로 보는\nCo-STORM-Lab",
+      "title": "숫자로 보는\n.naeil storm",
       "items": {
         "roles": {
           "name": "함께 볼 역할",
@@ -407,7 +407,7 @@
         "code": {
           "kind": "공개 소프트웨어",
           "title": "STORM",
-          "body": "Co-STORM-Lab의 출발점이 된 소프트웨어예요. MIT 허가로 공개돼 있어요.",
+          "body": "storm의 출발점이 된 소프트웨어예요. MIT 허가로 공개돼 있어요.",
           "link": "GitHub에서 보기",
           "href": "https://github.com/stanford-oval/storm"
         },

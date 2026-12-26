@@ -65,7 +65,7 @@
       "debate": {
         "title": "AI 토론이 궁금해요",
         "body": "질문이 보고서가 되는 과정을 봐요.",
-        "name": "Co-STORM-Lab"
+        "name": ".naeil storm"
       },
       "parts": {
         "title": "화면 부품이 궁금해요",
@@ -85,7 +85,7 @@
     },
     "related-work": {
       "label": "다음 작품",
-      "name": "Co-STORM-Lab",
+      "name": ".naeil storm",
       "body": "AI가 역할을 나눠 한 질문을 토론하고, 보고서로 정리해요.",
       "all": "모든 프로젝트",
       "alt": "소개 영상에서 다섯 역할이 둥글게 모인 장면",
@@ -103,7 +103,7 @@
         "storm": "storm"
       },
       "alt": "진행자와 다섯 역할이 화살표로 이어진 토론 무대 화면",
-      "caption": "storm은 Co-STORM-Lab의 짧은 이름이에요. 맨 앞은 실제 앱 화면이에요. 가상 사례 · 일본어 토론 번역"
+      "caption": "storm은 .naeil storm의 짧은 이름이에요. 맨 앞은 실제 앱 화면이에요. 가상 사례 · 일본어 토론 번역"
     },
     "community-links": {
       "title": "어디로 가 볼까요?",
@@ -149,12 +149,12 @@
       "failed": "복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.",
       "mail": "메일로 보내기",
       "share": "다른 앱으로 보내기",
-      "subject": "Co-STORM-Lab 소개",
+      "subject": ".naeil storm 소개",
       "message": "이거 한번 볼래요?",
       "reply": "오, 역할을 나눠서 토론하네요",
-      "card": "Co-STORM-Lab",
+      "card": ".naeil storm",
       "cardBody": "AI가 역할을 나눠 토론하고 보고서로 정리해요",
-      "alt": "Co-STORM-Lab 소개 영상의 첫 장면",
+      "alt": ".naeil storm 소개 영상의 첫 장면",
       "note": "대화와 미리보기 모양은 지어낸 그림이에요."
     }
   }

@@ -30,7 +30,7 @@
     },
     "side-index": {
       "title": "쓰기 전에 알아 둘 것",
-      "body": "Co-STORM-Lab이 할 수 있는 일과 할 수 없는 일을 적었어요.",
+      "body": "storm이 할 수 있는 일과 할 수 없는 일을 적었어요.",
       "nav": "이 글의 차례",
       "items": {
         "read": { "name": "읽는 문서", "text": ["공개된 웹페이지, 공개 Google 문서, 공개된 PDF, TXT와 마크다운 파일을 읽어요. 파일을 올리지 않고 주소를 넣어요.", "시작하기 전에 자료마다 잘 읽었는지, 읽은 글의 앞부분이 맞는지 미리 볼 수 있어요."] },
@@ -53,12 +53,12 @@
       "nav": "지금 위치",
       "home": "naeil.dev",
       "projects": "프로젝트",
-      "here": "Co-STORM-Lab",
+      "here": ".naeil storm",
       "mark": "지금 여기"
     },
     "breadcrumb:b": {
       "back": "모든 프로젝트",
-      "title": "Co-STORM-Lab",
+      "title": ".naeil storm",
       "body": "AI가 역할을 나눠 한 질문을 토론하고, 보고서로 정리해요.",
       "alt": "소개 영상에서 토론이 시작되는 장면",
       "note": "가상 사례 · 일본어 토론 번역",
@@ -66,7 +66,7 @@
     },
     "finder": {
       "title": "어떤 방식으로 살펴볼까요?",
-      "body": "두 번 고르면 Co-STORM-Lab의 여섯 방식 가운데 하나가 남아요.",
+      "body": "두 번 고르면 storm의 여섯 방식 가운데 하나가 남아요.",
       "unit": "가지",
       "left": "남은 방식",
       "first": "누가 살필까요?",
@@ -88,10 +88,10 @@
     },
     "ask-box": {
       "title": "궁금한 걸 물어보세요",
-      "label": "Co-STORM-Lab에 대한 질문",
+      "label": "storm에 대한 질문",
       "placeholder": "예: PDF도 읽나요?",
       "button": "묻기",
-      "hello": "Co-STORM-Lab에 대해 자주 나오는 질문은 제가 알고 있어요.",
+      "hello": "storm에 대해 자주 나오는 질문은 제가 알고 있어요.",
       "none": "그 질문에는 준비해 둔 답이 없어요. 아래 질문은 바로 답할 수 있어요.",
       "note": "미리 써 둔 답 가운데서 찾아요. AI가 새로 답하지는 않아요.",
       "suggest": "이런 걸 물어볼 수 있어요",

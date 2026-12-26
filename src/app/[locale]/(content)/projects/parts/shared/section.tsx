@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./shared.module.css";
 
-/** Keeps identifiers such as Co-STORM-Lab or C-UB on one line. Heading does this for its strings. */
+/** Keeps names such as .naeil storm or C-UB on one line. Heading does this for its strings. */
 export function keep(text: string) {
-  return text.split(/([A-Za-z]+(?:-[A-Za-z]+)+)/).map((part, i) => i % 2 ? <span key={i} className={styles.keep}>{part}</span> : part);
+  return text.split(/(\.naeil storm|[A-Za-z]+(?:-[A-Za-z]+)+)/).map((part, i) => i % 2 ? <span key={i} className={styles.keep}>{part}</span> : part);
 }
 
 /** For large text: breaks after a comma before it breaks inside a phrase. "\n" forces a break. */

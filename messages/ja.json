@@ -231,7 +231,7 @@
       },
       "projects": {
         "co-storm-lab": {
-          "name": "Co-STORM-Lab",
+          "name": ".naeil storm",
           "promise": "決めたあとでは遅い条件を、先に確かめられます",
           "subline": "質問をひとつ入れると、法務・営業・品質などを担当するAIたちが会議を開き、結論と見落としていた条件をレポート1枚にまとめて返します。",
           "status": "実験中",
