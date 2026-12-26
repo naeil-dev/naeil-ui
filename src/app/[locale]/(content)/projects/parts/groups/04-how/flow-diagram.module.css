@@ -1,29 +1,26 @@
 /* 37 One drawing from paper to paper, on night */
 .flow > svg { width: 100%; height: auto; margin-top: clamp(24px, 3cqi, 48px) }
 .flow .tall { display: none }
-.sheet { fill: #f4f1ea }
-.sheetBack { fill: #c9c4b8; stroke: #090c11; stroke-width: 2 }
-.sheetMark { font-size: 72px; font-weight: 700; fill: #1d2430 }
-.sheetLine { fill: #cfc9bc }
-.sheetName { font-size: 19px; font-weight: 600; fill: #f2f4f8 }
-.rowName { font-size: 19px; font-weight: 650; fill: #1d2430 }
-.rowDot { fill: #e0713c }
-.rowDot[data-row="1"] { fill: #4c6fe0 }
-.rowDot[data-row="2"] { fill: #c69218 }
-.rowDot[data-row="3"] { fill: #2f9a6c }
-.tableTop { fill: #141a26; stroke: #3a4664; stroke-width: 1.5 }
-.tableRing { fill: none; stroke: #3a4664; stroke-width: 1.5; stroke-dasharray: 3 7 }
-.seat line { stroke: #7f95ee; stroke-width: 3; stroke-linecap: round }
-.pipe { fill: none; stroke: #46547a; stroke-width: 2 }
-.drop { fill: #ffb46b; offset-rotate: 0deg; offset-distance: 50% }
-/* The exchange: thin coloured answers, one strong orange arrow back. */
+.sheet { fill: var(--foreground) }
+.sheetBack { fill: var(--muted-foreground); stroke: var(--background); stroke-width: 2 }
+.sheetMark { font-size: 72px; font-weight: 700; fill: var(--background) }
+.sheetLine { fill: color-mix(in srgb, var(--foreground), var(--background) 18%) }
+.sheetName { font-size: 19px; font-weight: 600; fill: var(--foreground) }
+.rowName { font-size: 19px; font-weight: 650; fill: var(--background) }
+.rowDot { fill: var(--background) }
+.tableTop { fill: var(--card-elevated); stroke: var(--border-strong); stroke-width: 1.5 }
+.tableRing { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 7 }
+.seat line { stroke: var(--info); stroke-width: 3; stroke-linecap: round }
+.pipe { fill: none; stroke: var(--border-strong); stroke-width: 2 }
+.drop { fill: var(--info); offset-rotate: 0deg; offset-distance: 50% }
+/* The exchange: thin coloured answers, one strong arrow back. */
 .arrow { stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
 .arrow.again { stroke-width: 6 }
-.ask { fill: #9fb0f5 }
-.ask + text { font-size: 24px; font-weight: 700; fill: #141a26 }
-.who { font-size: 21px; font-weight: 650; fill: #f2f4f8 }
-.againName { fill: #ff9a55 }
-.againText { font-size: 23px; font-weight: 700; fill: #26130a }
+.ask { fill: var(--info) }
+.ask + text { font-size: 24px; font-weight: 700; fill: var(--background) }
+.who { font-size: 21px; font-weight: 650; fill: var(--foreground) }
+.againName { fill: var(--info) }
+.againText { font-size: 23px; font-weight: 700; fill: var(--background) }
 @media (prefers-reduced-motion: no-preference) {
   .drop { animation: drop 3.6s linear infinite }
   .seat line { animation: talk 5s calc(var(--i) * 1s) linear infinite }

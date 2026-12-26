@@ -8,7 +8,7 @@ import { showcases, toVtt } from "./showcases";
 
 const dictionaries = { en, ko, ja };
 
-describe("Co-STORM-Lab showcase copy", () => {
+describe(".naeil storm showcase copy", () => {
   // The texts are replaced as a file, so check what a new file could break.
   describe.each(Object.entries(stories))("page text in %s", (locale, { page, labels, transcript }) => {
     const text = JSON.stringify([page, labels, transcript]);
@@ -28,7 +28,8 @@ describe("Co-STORM-Lab showcase copy", () => {
       }[locale]!;
       expect(text).not.toMatch(/abstorm|GPT|Claude|Gemini|[$₩¥]\d|\d[원円]/i);
       expect(text).not.toMatch(never);
-      expect(text).not.toMatch(remark); // the pages do not mention the translation
+      // The pages do not mention that the case is translated. This one sentence is about what the app does with a report, so only its exact wording may pass.
+      expect(text.replace("보고서는 다른 언어로 번역해 파일로 받을 수 있어요.", "")).not.toMatch(remark);
       for (const line of [page["hero-video"].caption, page["hero-result"].caption, page["feature-scroll-swap"].note, page["feature-carousel"].note]) expect(line).toMatch(made);
       expect(page["hero-result"].caption).toMatch(legal);
       expect(page.problem.note).toMatch(notUsers);

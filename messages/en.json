@@ -231,12 +231,12 @@
       },
       "projects": {
         "co-storm-lab": {
-          "name": "Co-STORM-Lab",
+          "name": ".naeil storm",
           "promise": "Catch what's missing before you decide",
-          "subline": "Ask one question. AI reviewers for legal, sales, quality and more hold a meeting, then hand you a one-page report with the conclusion and the conditions you missed.",
+          "subline": "Ask a question and AI takes on roles such as legal, sales and quality to debate it. It asks for any missing details, then gives you its conclusion and reasoning in a one-page report.",
           "status": "Experimental",
           "access": "Personal use",
-          "menu": "The AI reviewers meet"
+          "menu": "AI debates in multiple roles"
         }
       }
     }

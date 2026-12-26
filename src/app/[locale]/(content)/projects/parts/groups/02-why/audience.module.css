@@ -1,16 +1,18 @@
 /* 17 Two halves of the page, one reader each */
-.audience { position: relative }
-.audience > h2 { position: absolute; z-index: 1; left: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)); top: clamp(28px, 4cqi, 56px); font-size: 20px; font-weight: 600; color: #26180f }
+.audience { --pale: var(--info-bg); position: relative }
+/* In dark the pale token is the navy of the other half, so this half is a quiet surface. */
+:global(.dark) .audience { --pale: var(--card) }
+.audience > h2 { position: absolute; z-index: 1; left: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)); top: clamp(28px, 4cqi, 56px); font-size: 20px; font-weight: 600 }
 .sides { display: grid; grid-template-columns: 1fr 1fr }
 .sides > div { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(560px, 46cqi, 760px); padding: 120px clamp(20px, 4cqi, 56px) clamp(40px, 4.4cqi, 64px) }
 .sides > div:first-child { padding-inline-start: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
 .sides svg { width: min(100%, 400px); margin-bottom: auto; overflow: visible }
 .sides h3 { margin-top: 40px; font-size: clamp(34px, 4.4cqi, 62px); line-height: 1.2; letter-spacing: -.03em; font-weight: 650 }
 .sides p { margin-top: 14px; min-height: 3.3em; max-width: 24em; font-size: clamp(17px, 1.45cqi, 20px); line-height: 1.65 }
-.sides [data-side="alone"] { background: #f3c9a4; color: #26180f }
-.sides [data-side="alone"] circle { fill: #c2512b }
-.sides [data-side="team"] { background: #1f2c4d; color: #f1f4fc }
-.sides [data-side="team"] circle { fill: #8fb0f2; mix-blend-mode: screen; opacity: .62 }
+.sides [data-side="alone"] { background: var(--pale) }
+.sides [data-side="alone"] circle { fill: var(--info) }
+.sides [data-side="team"] { background: var(--info-bg); color: var(--foreground) }
+.sides [data-side="team"] circle { fill: var(--info); mix-blend-mode: screen; opacity: .62 }
 /* Closing a page: real heading above, quiet link below */
 .head { padding: clamp(72px, 9cqi, 136px) max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) clamp(32px, 4.4cqi, 64px) }
 .sides[data-closing="true"] > div { min-height: clamp(400px, 34cqi, 540px); padding-top: clamp(40px, 4.4cqi, 64px) }

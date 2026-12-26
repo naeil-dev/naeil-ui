@@ -1,4 +1,4 @@
-// Built-site acceptance for project discovery and the Co-STORM-Lab showcase.
+// Built-site acceptance for project discovery and the .naeil storm showcase.
 // Usage: SHOWCASE_BASE=http://127.0.0.1:3311 node scripts/showcase-acceptance.mjs
 //   SHOWCASE_BROWSERS=chromium,firefox,webkit (default all three)
 //   SHOWCASE_CHANNEL=chrome  optional Chromium channel (H.264 playback, screenshots)
@@ -310,7 +310,7 @@ for (const name of browsers) {
   for (const locale of locales) for (const width of widths) await check(`${name} ${locale} text ${width}`, async () => {
     const { page: pageText, labels: pageLabels } = stories[locale];
     const { context, page } = await open(browser, { locale, width, theme: 'light', path: `/projects/${slug}`, reducedMotion: 'reduce' });
-    assert.doesNotMatch(await page.content(), /이중 청구|통관|재시도 버튼|출시 사흘|3번 중 1번|6번 모두|release-report/);
+    assert.doesNotMatch(await page.content(), /Co-STORM-Lab|이중 청구|통관|재시도 버튼|출시 사흘|3번 중 1번|6번 모두|release-report/);
     // Every sentence of the page file is on the page, in its own section, in the agreed order.
     const parts = page.locator('[data-showcase] > section');
     assert.equal(await parts.count(), sections.length);

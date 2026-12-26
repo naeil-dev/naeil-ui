@@ -77,7 +77,7 @@ function StormFilm() {
       src={`${media}/ko.mp4`} poster={`${media}/ko.jpg`} captions={`${media}/ko.vtt`} locale="ko"
       length={Math.round(showcases["co-storm-lab"].video!.length)}
       lines={transcriptLines(story.transcript)}
-      labels={{ ...ui, video: ui.video.replace("{name}", "Co-STORM-Lab") }}
+      labels={{ ...ui, video: ui.video.replace("{name}", ".naeil storm") }}
     />
   );
 }

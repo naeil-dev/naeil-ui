@@ -36,11 +36,11 @@ function Table({ center, seats }: TableProps) {
         const a = (-90 + i * 360 / seats.length) * Math.PI / 180, x = Math.round(106 * Math.cos(a)), y = Math.round(106 * Math.sin(a));
         return <g key={i} style={{ "--i": i } as CSSProperties} className={styles.seat}>
           <line x1={x * .36} y1={y * .36} x2={x * .68} y2={y * .68} />
-          <circle cx={x} cy={y} r="31" fill="#e9eaee" stroke={color} strokeWidth="3" />
+          <circle cx={x} cy={y} r="31" fill="var(--foreground)" stroke={color} strokeWidth="3" />
           <image href={face.src} x={x - 25} y={y - 24} width="50" height="53" clipPath={`circle(28px at 25px 24px)`} />
         </g>;
       })}
-      <circle r="37" fill="#e9eaee" stroke="#7f95ee" strokeWidth="4" />
+      <circle r="37" fill="var(--foreground)" stroke="#7f95ee" strokeWidth="4" />
       <image href={center.src} x="-29" y="-28" width="58" height="62" clipPath="circle(33px at 29px 28px)" />
     </g>
   );
@@ -48,7 +48,7 @@ function Table({ center, seats }: TableProps) {
 
 function Head({ src, x, y, r, color }: { src: StaticImageData; x: number; y: number; r: number; color: string }) {
   return <g transform={`translate(${x} ${y}) scale(${r / 31})`}>
-    <circle r="31" fill="#e9eaee" stroke={color} strokeWidth="3" />
+    <circle r="31" fill="var(--foreground)" stroke={color} strokeWidth="3" />
     <image href={src.src} x="-25" y="-24" width="50" height="53" clipPath="circle(28px at 25px 24px)" />
   </g>;
 }
@@ -80,8 +80,8 @@ function WideExchange({ center, seats, names, again }: ExchangeProps) {
           <Head src={face} x={x} y={y} r={30} color={color} />
         </Fragment>;
       })}
-      <Arrow d={`M376 146 C396 62 560 36 ${first.x - 32} ${first.y - 20}`} end={[first.x - 32, first.y - 20]} turn={20} color="#9fb0f5" />
-      <Arrow d={`M376 324 C400 424 590 440 ${last.x - 28} ${last.y + 24}`} end={[last.x - 28, last.y + 24]} turn={-31} color="#ff9a55" className={styles.again} />
+      <Arrow d={`M376 146 C396 62 560 36 ${first.x - 32} ${first.y - 20}`} end={[first.x - 32, first.y - 20]} turn={20} color="var(--info)" />
+      <Arrow d={`M376 324 C400 424 590 440 ${last.x - 28} ${last.y + 24}`} end={[last.x - 28, last.y + 24]} turn={-31} color="var(--info)" className={styles.again} />
       <g transform="translate(484 66)"><circle r="20" className={styles.ask} /><text y="8" textAnchor="middle">?</text></g>
       <g transform="translate(520 414)"><rect x="-68" y="-25" width="136" height="50" rx="25" className={styles.againName} /><text y="8" textAnchor="middle" className={styles.againText}>{again}</text></g>
       <Head src={center} x={370} y={218} r={62} color="#7f95ee" />
@@ -105,8 +105,8 @@ function TallExchange({ center, seats, names, again }: ExchangeProps) {
           <Head src={face} x={x} y={316} r={25} color={color} />
         </Fragment>;
       })}
-      <Arrow d="M136 176 C64 172 40 214 42 282" end={[42, 282]} turn={88} color="#9fb0f5" />
-      <Arrow d="M214 176 C290 172 312 214 308 282" end={[308, 282]} turn={94} color="#ff9a55" className={styles.again} />
+      <Arrow d="M136 176 C64 172 40 214 42 282" end={[42, 282]} turn={88} color="var(--info)" />
+      <Arrow d="M214 176 C290 172 312 214 308 282" end={[308, 282]} turn={94} color="var(--info)" className={styles.again} />
       <g transform="translate(74 192)"><circle r="16" className={styles.ask} /><text y="7" textAnchor="middle">?</text></g>
       <g transform="translate(283 192)"><rect x="-50" y="-19" width="100" height="38" rx="19" className={styles.againName} /><text y="6" textAnchor="middle" className={styles.againText}>{again}</text></g>
       <text x="175" y="133" textAnchor="middle" className={styles.who}>{names.moderator}</text>

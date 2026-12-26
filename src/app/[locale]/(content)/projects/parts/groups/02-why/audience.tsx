@@ -21,7 +21,7 @@ export function Audience({ text, href }: AudienceProps) {
           <svg viewBox="0 0 400 220" aria-hidden><circle cx="70" cy="150" r="70" /></svg>
           <h3>{text.alone.who}</h3><p>{text.alone.body}</p>
         </div>
-        <div data-side="team">
+        <div data-side="team" className="dark">
           <svg viewBox="0 0 400 220" aria-hidden><circle cx="70" cy="150" r="70" /><circle cx="170" cy="150" r="70" /><circle cx="270" cy="150" r="70" /><circle cx="120" cy="70" r="70" /><circle cx="220" cy="70" r="70" /></svg>
           <h3>{text.team.who}</h3><p>{text.team.body}</p>
         </div>

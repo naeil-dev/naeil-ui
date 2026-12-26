@@ -6,7 +6,7 @@
       "body": "보고 싶은 장면부터 눌러도 돼요.",
       "play": "소리와 함께 재생",
       "length": "1분 · 한국어 자막",
-      "video": "Co-STORM-Lab 소개 영상",
+      "video": ".naeil storm 소개 영상",
       "captions": "한국어 자막",
       "error": "영상을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.",
       "chapters": "장면 고르기",
@@ -246,7 +246,7 @@
           "alt": "해 질 녘 바다가 펼쳐진 naeil.dev 첫 화면"
         },
         "experts": {
-          "name": "Co-STORM-Lab",
+          "name": ".naeil storm",
           "alt": "AI가 맡을 역할이 얼굴과 함께 늘어선 전문가 목록 화면"
         },
         "design": {
@@ -255,14 +255,14 @@
         },
         "projects": {
           "name": "프로젝트",
-          "alt": "Co-STORM-Lab과 naeil-ui가 소개된 프로젝트 목록 화면"
+          "alt": ".naeil storm과 naeil-ui가 소개된 프로젝트 목록 화면"
         },
         "phone": {
           "name": "휴대폰",
           "alt": "휴대폰 너비로 본 전문가 목록 화면"
         }
       },
-      "caption": "2026년 12월 24일에 찍었어요. Co-STORM-Lab 화면은 가상 사례예요."
+      "caption": "2026년 12월 24일에 찍었어요. storm 화면은 가상 사례예요."
     },
     "shot-wall": {
       "title": "작은 조각이 모여 화면이 돼요",
@@ -549,7 +549,7 @@
       "logoBody": "로고 앞의 점은 하루의 끝이에요. 그 뒤에 내일이 와요."
     },
     "marquee-text": {
-      "title": "Co-STORM-Lab이 하는 일",
+      "title": "storm이 하는 일",
       "words": {
         "ask": "묻고",
         "weigh": "따지고",

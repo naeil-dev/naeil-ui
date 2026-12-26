@@ -59,7 +59,7 @@ export function HeroResult({ text, paper, source, size = "hero" }: HeroResultPro
     </dl>
   );
   const opened = (
-    <aside className={styles.source} aria-label={source.title}>
+    <aside className={cn("dark", styles.source)} aria-label={source.title}>
       <h3>{source.title}</h3>
       <p>{source.name}</p>
       <blockquote lang="en">{source.text}</blockquote>

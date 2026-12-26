@@ -31,7 +31,7 @@ Numbers, names and questions come from `inventory.json`, whose numbers never cha
 
 ## Shared pieces
 
-- `shared/section.tsx`: `Section` (`tone` plain/soft/night, `width` wide/text/full, `flush`), `Heading` (`size` hero/large/normal, `align`), `Note` (`example` adds the 예시 label), `phrases()` for large text outside `Heading`, `keep()` for names such as Co-STORM-Lab.
+- `shared/section.tsx`: `Section` (`tone` plain/soft/night, `width` wide/text/full, `flush`), `Heading` (`size` hero/large/normal, `align`), `Note` (`example` adds the 예시 label), `phrases()` for large text outside `Heading`, `keep()` for names such as .naeil storm.
 - `shared/media.tsx`: `Shot` (one image or a light/dark pair), `Frame` (plain/window/phone).
 - `shared/speaker.tsx`: `Speaker`, `Face`, `people`. The company is “가상 회사의 답”, never a person.
 - `shared/motion.tsx`: `useSteps` (step through while on screen), `Loop` (silent clip with a pause button).
@@ -76,7 +76,7 @@ Every project page follows this. A case shows how the product works; it is never
 8. **Sources.** Take layout ideas from the survey, never another site's text, images, logos or code.
 9. **Text.** Short, plain 해요체. Say what the reader gets.
 
-## Co-STORM-Lab material
+## .naeil storm material
 
 The film, app screens and facts come from a prepared kit that is not in the repository. Everything the gallery and the pages show is already in `parts/` and `co-storm-lab/`.
 
