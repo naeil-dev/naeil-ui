@@ -1,5 +1,6 @@
 /* 31 The phone stays, the story moves */
-.swap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: clamp(32px, 7cqi, 112px) }
+.swap { --bezel: var(--foreground); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: clamp(32px, 7cqi, 112px) }
+.swap:is(:global(.dark) *) { --bezel: var(--border) }
 .swap > div:first-child { grid-column: 1 / -1 }
 .pinned { position: sticky; top: 84px; align-self: start; display: grid; justify-items: center; padding-block: 40px }
 .pinned > div { max-width: 372px !important }
@@ -12,7 +13,7 @@
 .swap li:first-child::before { top: 50% }
 .swap li:last-child::before { bottom: 50% }
 .swap li::after { content: ""; position: absolute; left: 0; top: 50%; width: 16px; height: 16px; translate: 0 -50%; border-radius: 50%; background: var(--surface-subtle); box-shadow: 0 0 0 2px var(--border-strong); transition: background-color 180ms }
-.swap li[data-now="true"]::after { background: #2f5bd8; box-shadow: 0 0 0 5px rgb(47 91 216 / .25) }
+.swap li[data-now="true"]::after { background: var(--info); box-shadow: 0 0 0 5px color-mix(in srgb, var(--info) 25%, transparent) }
 .swap li h3 { font-size: clamp(28px, 3.3cqi, 46px); line-height: 1.25; letter-spacing: -.025em; font-weight: 650; color: var(--muted-foreground); transition: color 180ms }
 .swap li[data-now="true"] h3 { color: var(--foreground) }
 .swap li h3 + p { margin-top: 14px; max-width: 26em; font-size: clamp(17px, 1.5cqi, 21px); line-height: 1.7; color: var(--muted-foreground) }
@@ -25,12 +26,11 @@
   .swap li { min-height: 0; padding-inline-start: 0 }
   .swap li::before, .swap li::after { display: none }
   .swap li h3 { color: var(--foreground) }
-  .inline { position: static; width: 100%; height: auto; max-height: 460px; clip-path: none; margin-top: 24px; border-radius: 28px 28px 0 0; border: 8px solid #17191e; border-bottom: 0; mask-image: linear-gradient(#000 82%, transparent) }
+  .inline { position: static; width: 100%; height: auto; max-height: 460px; clip-path: none; margin-top: 24px; border-radius: 28px 28px 0 0; border: 8px solid var(--bezel); border-bottom: 0; mask-image: linear-gradient(#000 82%, transparent) }
 }
 /* The words that turn the story, marked on the real screen like a highlighter. */
 .picture { position: relative }
-.mark { position: absolute; border-radius: 4px; background: #ffd9a6; mix-blend-mode: multiply }
-:global(.dark) .mark { background: rgb(255 150 30 / .34); mix-blend-mode: normal }
+.mark { position: absolute; border-radius: 4px; background: color-mix(in srgb, var(--info) 24%, transparent) }
 
 /* view="top": the upper part of a phone, larger, with the steps close together */
 .top { row-gap: clamp(16px, 3cqi, 48px) }
@@ -70,6 +70,6 @@
 }
 @container (max-width: 56rem) {
   .withExample .inline { mask-image: none; overflow: hidden; margin-top: 20px; padding: 18px 18px 0; border: 0; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--border) }
-  .withExample .picture { margin-top: 14px; border: 6px solid #17191e; border-bottom: 0; border-radius: 28px 28px 0 0; overflow: hidden }
+  .withExample .picture { margin-top: 14px; border: 6px solid var(--bezel); border-bottom: 0; border-radius: 28px 28px 0 0; overflow: hidden }
 }
 @media (prefers-reduced-motion: reduce) { .told p { transition: none !important } .pinned > div > div > div, .swap li h3 { transition: none } }
