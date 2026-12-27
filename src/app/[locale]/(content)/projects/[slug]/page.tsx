@@ -70,7 +70,7 @@ export default async function ShowcasePage({ params }: { params: Params }) {
       captionsBelow={!!own}
       locale={locale}
       labels={{
-        filmBy: t("ui.filmBy"), filmMaker: t.raw("ui.filmMaker"),
+        filmMaker: t.raw("ui.filmMaker"),
         video: t("ui.video", { name: copy.name }), play: t("ui.play"), pause: t("ui.pause"),
         soundOn: t("ui.soundOn"), soundOff: t("ui.soundOff"), captions: t("ui.captions"),
         captionsLabel: t("ui.captionsLabel"), transcript: t("ui.transcript"),

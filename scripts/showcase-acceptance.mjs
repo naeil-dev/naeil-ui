@@ -169,7 +169,7 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
 
 async function checkChoice(page, ui, films, requests) {
   const video = page.locator('[data-showcase-video]');
-  const trigger = page.getByRole('button', { name: ui.filmBy });
+  const trigger = page.locator('[data-film-choice]');
   const items = page.getByRole('menuitemradio');
   const names = films.map(film => ui.filmMaker.replace('{model}', film.model));
   const summary = page.locator('[data-showcase] summary');
@@ -196,13 +196,23 @@ async function checkChoice(page, ui, films, requests) {
     assert.deepEqual(await items.allTextContents(), names);
     assert.deepEqual(await page.getByRole('menuitemradio', { checked: true }).allTextContents(), [names[index]]);
     assert.deepEqual(await positions(), before);
-    if (page.viewportSize().width === 390)
-      assert.ok(await items.evaluateAll(all => all.every(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth)));
+    const size = await trigger.evaluate(el => getComputedStyle(el).fontSize);
+    assert.ok(await items.evaluateAll((all, size) => all.every(el => {
+      const style = getComputedStyle(el);
+      const height = innerWidth === 390 ? 44 : parseFloat(style.getPropertyValue('--ui-control-height'));
+      return style.fontSize === size && el.offsetHeight === height && el.scrollWidth <= el.clientWidth;
+    }), size), 'menu rows match the trigger type size and the device target height');
   }
-  async function closed(index) {
+  async function closed(index, outline) {
     await items.first().waitFor({ state: 'hidden' });
     assert.equal(await trigger.textContent(), names[index]);
-    assert.equal(await trigger.getAttribute('aria-label'), ui.filmBy + ' ' + names[index]);
+    assert.ok(await page.getByRole('button', { name: names[index], exact: true }).isVisible());
+    if (outline === undefined) return;
+    await trigger.and(page.locator(':focus')).waitFor({ timeout: 5000 });
+    assert.equal(await trigger.evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
+    }), outline, 'only keyboard interaction leaves a focus ring');
   }
 
   await closed(0);
@@ -214,7 +224,7 @@ async function checkChoice(page, ui, films, requests) {
   await openList(0);
   films.slice(1).forEach(unrequested);
   await items.nth(1).click();
-  await closed(1);
+  await closed(1, false);
   const next = films[1];
   await page.waitForFunction(src => {
     const v = document.querySelector('[data-showcase-video]');
@@ -237,7 +247,7 @@ async function checkChoice(page, ui, films, requests) {
   await page.keyboard.press('Home');
   await items.first().and(page.locator(':focus')).waitFor({ timeout: 5000 });
   await page.keyboard.press('Enter');
-  await closed(0);
+  await closed(0, true);
   const start = page.getByRole('button', { name: ui.playVideo });
   await start.waitFor({ timeout: 5000 });
   assert.equal(await video.getAttribute('src'), films[0].base + '.mp4');
@@ -250,12 +260,21 @@ async function checkChoice(page, ui, films, requests) {
   const longest = names.reduce((best, label, i) => label.length > names[best].length ? i : best, 0);
   await openList(0);
   await items.nth(longest).click();
-  await closed(longest);
+  await closed(longest, false);
   assert.deepEqual(await positions(), poster);
   assert.equal(await video.getAttribute('poster'), films[longest].base + '.jpg');
   await openList(longest);
   await page.keyboard.press('Escape');
-  await closed(longest);
+  await closed(longest, false);
+  // Starting with a pointer and finishing by keyboard should restore the ring.
+  await openList(longest);
+  await page.keyboard.press('Home');
+  await items.first().and(page.locator(':focus')).waitFor({ timeout: 5000 });
+  await page.keyboard.press('Enter');
+  await closed(0, true);
+  await openList(0, true);
+  await items.nth(longest).click();
+  await closed(longest, false);
   await summary.click();
   assert.deepEqual(await positions(), poster);
   assert.ok(await summary.evaluate(el => el.parentElement.querySelector('p').getBoundingClientRect().top >= el.getBoundingClientRect().bottom - 1));
@@ -450,15 +469,14 @@ for (const name of browsers) {
     if (films.length > 1) {
       const maker = messages[locale].ui.filmMaker.replace('{model}', films[0].model);
       assert.equal(await choice.textContent(), maker);
-      assert.equal(await choice.getAttribute('aria-label'), messages[locale].ui.filmBy + ' ' + maker);
+      assert.ok(await page.getByRole('button', { name: maker, exact: true }).isVisible());
       const button = await choice.boundingBox(), transcript = await page.locator('[data-showcase] summary').boundingBox();
       assert.ok(button.height >= 44 && Math.abs(button.y - transcript.y) < 1 && button.height === transcript.height);
       assert.ok(width === 390 ? transcript.x + transcript.width <= button.x : button.x + button.width <= transcript.x);
     }
     const words = await page.evaluate(() => [document.title, document.querySelector('main').textContent,
       ...[...document.querySelectorAll('meta[content]')].map(m => m.content),
-      ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a =>
-        a === 'aria-label' && e.hasAttribute('data-film-choice') ? '' : e.getAttribute(a) ?? ''))]);
+      ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a => e.getAttribute(a) ?? ''))]);
     assert.deepEqual(words.filter(word => foreign[locale].test(word)), [], 'another language');
     // Only the maker menu may name a film maker, even in hidden text or accessible names.
     words[1] = await page.locator('main').evaluate(main => {

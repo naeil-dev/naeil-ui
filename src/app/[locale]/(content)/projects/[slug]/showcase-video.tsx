@@ -15,7 +15,7 @@ export interface ShowcaseVideoProps {
   captionsBelow?: boolean;
   locale: string;
   labels: {
-    filmBy: string; filmMaker: string;
+    filmMaker: string;
     video: string; play: string; pause: string; soundOn: string; soundOff: string;
     captions: string; captionsLabel: string; transcript: string; playVideo: string; error: string;
     /** A few words beside the play control, such as the length. */
@@ -33,6 +33,7 @@ function keepNames(line: string, locale: string) {
 // Muted looping autoplay. Under reduced motion the poster stays with a play button.
 export function ShowcaseVideo({ films, captionsBelow = false, locale, labels }: ShowcaseVideoProps) {
   const makers = films.map(film => labels.filmMaker.replace("{model}", film.model));
+  const [pointerMenu, setPointerMenu] = useState(false);
   const [index, setIndex] = useState(0);
   const { base, transcript, length } = films[index];
   const switching = useRef<{ play: boolean; captions: boolean } | null>(null);
@@ -167,14 +168,30 @@ export function ShowcaseVideo({ films, captionsBelow = false, locale, labels }: 
         {films.length > 1 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className={`${styles.maker} ui-focus`} aria-label={`${labels.filmBy} ${makers[index]}`} data-film-choice="">
+              <button
+                type="button"
+                className={`${styles.maker} ui-focus`}
+                data-film-choice=""
+                data-pointer={pointerMenu || undefined}
+                onPointerDown={() => setPointerMenu(true)}
+                onKeyDown={() => setPointerMenu(false)}
+                onBlur={event => {
+                  if (event.currentTarget.getAttribute("aria-expanded") !== "true") setPointerMenu(false);
+                }}
+              >
                 {makers[index]}<ChevronDown size={16} aria-hidden />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              onPointerDown={() => setPointerMenu(true)}
+              onKeyDownCapture={event => {
+                if (event.key !== "Escape") setPointerMenu(false);
+              }}
+            >
               <DropdownMenuRadioGroup value={String(index)} onValueChange={value => choose(Number(value))}>
                 {makers.map((maker, i) => (
-                  <DropdownMenuRadioItem key={maker} value={String(i)} className="min-h-11">{maker}</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem key={maker} value={String(i)} className="text-sm max-md:min-h-11">{maker}</DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>

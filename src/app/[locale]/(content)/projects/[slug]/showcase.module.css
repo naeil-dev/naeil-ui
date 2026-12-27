@@ -49,6 +49,8 @@
 .transcript[open] summary svg:last-child { transform: rotate(180deg) }
 /* Keep the summary in the toolbar and open the transcript on the next line. */
 .maker { margin-inline-start: auto; margin-inline-end: 16px; white-space: nowrap }
+/* Radix restores focus on close. Pointer users can keep that focus without the keyboard ring. */
+.maker[data-pointer]:focus-visible { outline: none }
 .maker + .transcript, .maker + .transcript[open]::details-content { display: contents }
 .maker + .transcript:not([open])::details-content { display: none }
 .maker + .transcript .lines { order: 2; flex-basis: 100% }

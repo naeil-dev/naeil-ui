@@ -223,7 +223,6 @@
         "captions": "Captions",
         "transcript": "Read the video",
         "filmMaker": "Made by {model}",
-        "filmBy": "Video made by",
         "playVideo": "Play the intro video",
         "video": "{name} intro video",
         "captionsLabel": "English captions",
