@@ -57,7 +57,6 @@ export default async function ShowcasePage({ params }: { params: Params }) {
         soundOn: t("ui.soundOn"), soundOff: t("ui.soundOff"), captions: t("ui.captions"),
         captionsLabel: t("ui.captionsLabel"), transcript: t("ui.transcript"),
         playVideo: t("ui.playVideo"), error: t("ui.error"),
-        guide: story?.page["hero-video"].guide,
       }}
     />
   );

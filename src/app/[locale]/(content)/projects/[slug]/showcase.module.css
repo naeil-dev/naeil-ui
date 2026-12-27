@@ -36,7 +36,7 @@
 :global(.dark) .start:is(:focus-visible, :hover) span { outline-color: var(--foreground) }
 .error { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--foreground); background: var(--card) }
 .tools { display: flex; justify-content: space-between; align-items: start; gap: 8px; flex-wrap: wrap; margin-top: 8px }
-.mediaButtons { display: flex; align-items: center; flex-wrap: wrap; gap: 4px }
+.mediaButtons { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-inline-start: -10px } /* the first icon starts where the film and the line below it start */
 .mediaButtons button { min-height: var(--ui-touch-target); font-size: var(--text-sm) }
 .guide { order: -1; padding-inline: 12px 4px; font-size: var(--text-sm); color: var(--muted-foreground) }
 .transcript { max-width: var(--ui-width-reading) }
@@ -70,7 +70,7 @@
   .mediaButtons { margin-inline: -8px }
   .mediaButtons button { padding-inline: 8px }
   /* The longer English names stay on one row with the others. */
-  .mediaButtons:lang(en) { gap: 0 }
+  .mediaButtons:lang(en) { gap: 0; margin-inline-start: -4px }
   .mediaButtons:lang(en) button { padding-inline: 4px; gap: 4px }
   .mediaButtons:lang(en) .guide { padding-inline: 8px 4px }
 }
