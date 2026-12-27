@@ -47,14 +47,8 @@ async function load(params: Params) {
 }
 
 export async function generateMetadata({ params }: { params: Params }) {
-  const { locale, slug, showcase: { copy, media, films }, own } = await load(params);
-  const metadata = await siteMetadata({ locale, path: `/projects/${slug}`, title: copy.name, description: own?.description ?? copy.subline });
-  if (films && metadata.openGraph?.url) {
-    const images = [new URL(`${media}/${locale}.jpg`, metadata.openGraph.url)];
-    metadata.openGraph.images = images;
-    metadata.twitter = { ...metadata.twitter, images };
-  }
-  return metadata;
+  const { locale, slug, showcase: { copy }, own } = await load(params);
+  return siteMetadata({ locale, path: `/projects/${slug}`, title: copy.name, description: own?.description ?? copy.subline });
 }
 
 /** Keep each comma-separated phrase of the promise on one line where it fits. */

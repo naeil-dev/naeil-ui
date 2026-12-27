@@ -75,7 +75,7 @@ Titles: one sentence with an effect that is true for anyone, 15 to 25 characters
 
 ## Add another film
 
-Put the best film first in `films` in `showcases.ts`. It has no `id`, uses the files and `transcript` above in every language, and supplies the card and search poster. Give each entry its maker’s plain `model` name and its `length` in seconds.
+Put the best film first in `films` in `showcases.ts`. It has no `id`, uses the files and `transcript` above in every language, and supplies the poster on the project card. Give each entry its maker’s plain `model` name and its `length` in seconds.
 For another film, copy the same three files into `public/images/projects/<slug>/<id>/`, add `transcripts.<id>` beside `transcript` in each available language, and append `{ id, model, length }`. Leave out that transcript where there is no film. The choice appears only in languages with two or more films.
 
 ## Checks
