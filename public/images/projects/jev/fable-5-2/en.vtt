@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.700
+Scattered text crosses a blue line and turns into short answers. Jev, by TypeSafe AI. No explanations. Just decisions.
+
+00:00:03.700 --> 00:00:07.850
+“Delivery was fast, but the packaging was crushed.” Pick the main complaint.
+
+00:00:07.850 --> 00:00:09.710
+From Delivery, Packaging, Price, and No complaint, it picks “Packaging.”
+
+00:00:09.710 --> 00:00:15.000
+Just three kinds of answers. Yes or no. Choose one. Give a score.
+
+00:00:15.000 --> 00:00:16.800
+Great for sorting feedback.
+
+00:00:16.800 --> 00:00:22.060
+Average time per question: 0.36 s. Cost per 100,000 questions: $2.64. Both from a research paper.
+
+00:00:22.060 --> 00:00:24.710
+But accuracy depends on the job.
+
+00:00:24.710 --> 00:00:32.300
+So we built a comparison app. Edit questions and options to fit your work.
+
+00:00:32.300 --> 00:00:35.550
+Compare answers, times, and estimated costs.
+
+00:00:35.550 --> 00:00:40.590
+Our test results: Jev took 0.22 s, Model A 1.38 s, and Model B 2.27 s. All three AIs picked “Packaging.” Model A is a light GPT-family model, Model B a high-end one.
+
+00:00:40.590 --> 00:00:46.767
+We tested where Jev fits.

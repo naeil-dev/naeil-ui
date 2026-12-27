@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.300
+Blue beads gather into a check mark. Jev, by TypeSafe AI. It just decides.
+
+00:00:05.300 --> 00:00:15.867
+This AI doesn’t write. It answers with yes or no, one from a list, or a score.
+
+00:00:15.867 --> 00:00:19.400
+Great for sorting reviews and support requests.
+
+00:00:19.400 --> 00:00:22.933
+But accuracy depends on the job.
+
+00:00:22.933 --> 00:00:29.567
+So we built a comparison app. Compare Jev with two other AIs using your text and criteria.
+
+00:00:29.567 --> 00:00:33.533
+Take this review. “Delivery was fast, but the packaging was crushed.”
+
+00:00:33.533 --> 00:00:37.933
+Pick the main complaint: Delivery, Packaging, Price, or No complaint.
+
+00:00:37.933 --> 00:00:42.033
+Our test results: all three AIs picked “Packaging.”
+
+00:00:42.033 --> 00:00:46.767
+Jev took 0.22 s, Model A 1.38 s, and Model B 2.27 s.
+
+00:00:46.767 --> 00:00:50.300
+Answers, response times, and estimated costs, side by side.
+
+00:00:50.300 --> 00:00:56.467
+Is Jev right for you?

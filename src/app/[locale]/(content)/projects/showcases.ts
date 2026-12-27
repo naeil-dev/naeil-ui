@@ -37,7 +37,11 @@ export const showcases: Record<string, Showcase> = {
   jev: {
     media: "/images/projects/jev",
     menu: { descriptionKey: "menu" },
-    films: [{ length: 47.67 }],
+    films: [
+      { model: "Opus 5.6", length: 47.67 },
+      { id: "gpt-6-3-astra", model: "GPT 6.3 Astra", length: 56.467 },
+      { id: "fable-5-2", model: "Fable 5.2", length: 46.767 },
+    ],
   },
 };
 

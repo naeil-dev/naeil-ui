@@ -214,5 +214,33 @@
     "0:29.670": "“It’s great for anything that can be expressed as a classification task…” Simon Willison, developer.",
     "0:33.600": "“The pilot didn’t work out. LLM spend didn’t drop much.” Reddit user.",
     "0:38.360": "The texts split into two piles, “For Jev” and “For me.” Try your own text. See where it fits."
+  },
+  "transcripts": {
+    "gpt-6-3-astra": {
+      "0:00.000": "Blue beads gather into a check mark. Jev, by TypeSafe AI. It just decides.",
+      "0:05.300": "This AI doesn’t write. It answers with yes or no, one from a list, or a score.",
+      "0:15.867": "Great for sorting reviews and support requests.",
+      "0:19.400": "But accuracy depends on the job.",
+      "0:22.933": "So we built a comparison app. Compare Jev with two other AIs using your text and criteria.",
+      "0:29.567": "Take this review. “Delivery was fast, but the packaging was crushed.”",
+      "0:33.533": "Pick the main complaint: Delivery, Packaging, Price, or No complaint.",
+      "0:37.933": "Our test results: all three AIs picked “Packaging.”",
+      "0:42.033": "Jev took 0.22 s, Model A 1.38 s, and Model B 2.27 s.",
+      "0:46.767": "Answers, response times, and estimated costs, side by side.",
+      "0:50.300": "Is Jev right for you?"
+    },
+    "fable-5-2": {
+      "0:00.000": "Scattered text crosses a blue line and turns into short answers. Jev, by TypeSafe AI. No explanations. Just decisions.",
+      "0:03.700": "“Delivery was fast, but the packaging was crushed.” Pick the main complaint.",
+      "0:07.850": "From Delivery, Packaging, Price, and No complaint, it picks “Packaging.”",
+      "0:09.710": "Just three kinds of answers. Yes or no. Choose one. Give a score.",
+      "0:15.000": "Great for sorting feedback.",
+      "0:16.800": "Average time per question: 0.36 s. Cost per 100,000 questions: $2.64. Both from a research paper.",
+      "0:22.060": "But accuracy depends on the job.",
+      "0:24.710": "So we built a comparison app. Edit questions and options to fit your work.",
+      "0:32.300": "Compare answers, times, and estimated costs.",
+      "0:35.550": "Our test results: Jev took 0.22 s, Model A 1.38 s, and Model B 2.27 s. All three AIs picked “Packaging.” Model A is a light GPT-family model, Model B a high-end one.",
+      "0:40.590": "We tested where Jev fits."
+    }
   }
 }
