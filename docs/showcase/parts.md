@@ -75,7 +75,7 @@ Every project page follows this. A case shows how the product works; it is never
 7. **Truth.** Facts and quotes come from the material below or from this package. Never invent customers, reviews, numbers, prices or features. If a type needs something that does not exist, build it with content clearly marked 예시 and list it in your report. The worries on the .naeil storm page are the one exception ([recorded here](README.md#naeil-storm-page)).
 8. **Sources.** Take layout ideas from the survey, never another site's text, images, logos or code.
 9. **Text.** Short, plain 해요체. Say what the reader gets.
-10. **Names.** On every project page: no names of other companies or of their models. Write “모델 A”, “모델 B” with a short hint of the kind (“GPT 계열 경량 모델”). No story about how another product did. The company that makes what the page introduces is named. Where a quote or a number comes from stays named and linked (a person's company, the site or the study), because the reader must be able to check it. `showcases.test.ts` checks the texts. It names no model: every name in the Jev texts must be in its list, so add a new source there.
+10. **Names.** On every project page: no names of other companies or of their models. Write “모델 A”, “모델 B” with a short hint of the kind (“GPT 계열 경량 모델”). The only model names allowed are the makers of the available films, only in the [maker menu](README.md#add-another-film) beside the transcript. No story about how another product did. The company that makes what the page introduces is named. Where a quote or a number comes from stays named and linked (a person's company, the site or the study), because the reader must be able to check it. `showcases.test.ts` checks the texts. Every name in the Jev texts must be in its list, so add a new source there. The showcase browser check matches the choices to the project’s list and rejects those names elsewhere.
 11. **No side notes.** On every project page and in its film: no measuring date, number of runs, version, method, “actual screen”, “names changed” or “shortened translation”, and no sentence that repeats its title or the picture beside it. Our own values carry only “우리 측정 결과”. A made-up case keeps its two words “가상 사례”. Conditions and originals are kept in this file and in the [showcase guide](README.md).
 
 ## .naeil storm material
@@ -84,7 +84,7 @@ The film, app screens and facts come from a prepared kit that is not in the repo
 
 - Show the real app where a part calls for a product screen. Match the theme, use the 390 screens on phones, and crop until the words are readable. Leave out the app header, account names and addresses.
 - Label sample text “예시 화면”.
-- No AI model names and no money amounts.
+- No AI model names outside the maker menu and no money amounts.
 - No “가입하세요” or “써 보세요”: only allowed accounts can enter.
 - One AI model plays every role: write “AI가 역할을 나눠 토론해요”, never “서로 다른 AI” or “여러 AI가 더 낫다”.
 - Give a number only with its condition. A single-run value is never “보통” or “평균”.

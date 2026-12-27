@@ -1,11 +1,12 @@
 import type { Locale } from "@/i18n/config";
+import type { FilmText } from "../showcases";
 import { pairs } from "../parts/shared/media";
 import ko from "./ko.json";
 import ja from "./ja.json";
 import en from "./en.json";
 
 /** One language: the visible text and the labels by part id, and the film transcript, whose times are its own. */
-export type Story = Omit<typeof ko, "transcript"> & { transcript: Record<string, string> };
+export type Story = Pick<typeof ko, "page" | "labels"> & FilmText;
 
 export const stories: Record<Locale, Story> = { en, ko, ja };
 

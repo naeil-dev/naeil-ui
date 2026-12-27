@@ -222,6 +222,7 @@
         "soundOff": "Sound off",
         "captions": "Captions",
         "transcript": "Read the video",
+        "filmMaker": "Made by {model}",
         "playVideo": "Play the intro video",
         "video": "{name} intro video",
         "captionsLabel": "English captions",

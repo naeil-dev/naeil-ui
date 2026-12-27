@@ -25,8 +25,11 @@
 .film[data-captions-below] .screen { border-radius: var(--radius-lg-value) var(--radius-lg-value) 0 0 }
 .screen[data-cue-hidden] video::cue { visibility: hidden; opacity: 0 }
 .film .strip { display: grid; place-content: center; height: calc(2lh + 16px); padding: 8px 20px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius-lg-value) var(--radius-lg-value); background: var(--background); color: var(--foreground); font-size: 17px; line-height: 1.45; text-align: center; text-wrap: balance }
-/* On a phone the longest captions need a third line at a readable size. */
+/* Keep enough space for every version of a film while switching with captions on. */
+@container (40rem < width <= 52rem) { .film:has(.maker) .strip { height: calc(3lh + 16px) } }
 @container (max-width: 40rem) { .film[data-captions-below] .screen { border-radius: 0 } .film .strip { height: calc(3lh + 12px); padding: 6px 12px; border-inline: 0; border-radius: 0; font-size: 15px } }
+@container (max-width: 30rem) { .film:has(.maker) .strip { height: calc(4lh + 12px) } }
+@container (max-width: 22rem) { .film:has(.maker) .strip { height: calc(5lh + 12px) } }
 .start { position: absolute; inset: 0; cursor: pointer; text-align: left; display: flex; align-items: end; padding: 0 0 6% 8%; color: var(--foreground) }
 .start span { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; border-radius: var(--radius-md-value); background: var(--card); color: var(--card-foreground); font-weight: 600 }
 .start b { font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 500; border-left: 1px solid var(--border); padding-left: 12px; color: var(--muted-foreground) }
@@ -43,10 +46,18 @@
 .mediaButtons button { min-height: var(--ui-touch-target); font-size: var(--text-sm) }
 .guide { order: -1; padding-inline: 12px 4px; font-size: var(--text-sm); color: var(--muted-foreground) }
 .transcript { max-width: var(--ui-width-reading) }
-.transcript summary { display: flex; align-items: center; width: fit-content; gap: 8px; min-height: var(--ui-touch-target); cursor: pointer; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
+.maker, .transcript summary { display: flex; align-items: center; width: fit-content; gap: 8px; min-height: var(--ui-touch-target); cursor: pointer; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
 .transcript summary::-webkit-details-marker { display: none }
-.transcript summary:hover { color: var(--foreground) }
+.maker:hover, .transcript summary:hover { color: var(--foreground) }
 .transcript[open] summary svg:last-child { transform: rotate(180deg) }
+/* Keep the summary in the toolbar and open the transcript on the next line. */
+.maker { margin-inline-start: auto; margin-inline-end: 16px; white-space: nowrap }
+/* Radix restores focus on close. Pointer users can keep that focus without the keyboard ring. */
+.maker[data-pointer]:focus-visible { outline: none }
+.maker + .transcript, .maker + .transcript[open]::details-content { display: contents }
+.maker + .transcript:not([open])::details-content { display: none }
+.maker + .transcript .lines { order: 2; flex-basis: 100% }
+.maker + .transcript .lines p { max-width: var(--ui-width-reading) }
 .transcript p { display: grid; grid-template-columns: 3em 1fr; gap: 8px; padding-block: 8px }
 .identifier { white-space: nowrap }
 :is(.transcript, .strip):lang(ja) { word-break: normal; word-break: auto-phrase }
@@ -70,6 +81,8 @@
   .hero { padding-top: 0 }
   .heroCopy { text-align: left; justify-items: start; margin-top: 32px }
   .tools { gap: 0 }
+  .tools:has(.maker) .mediaButtons { flex-basis: 100% }
+  .maker { order: 1; margin-inline-end: 0 }
   .mediaButtons { margin-inline: -8px }
   .mediaButtons button { padding-inline: 8px }
   /* The longer English names stay on one row with the others. */
@@ -82,6 +95,10 @@
   .start { padding: 0 0 3% 7% }
   .start span { font-size: var(--text-sm); min-height: 32px; gap: 8px; padding: 2px 12px }
   .start b { padding-left: 8px }
+}
+
+@container (max-width: 23rem) {
+  .maker, .maker + .transcript summary { gap: 4px }
 }
 
 /* Projects list card */

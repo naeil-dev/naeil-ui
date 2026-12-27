@@ -28,14 +28,22 @@ Japanese has no spaces, and only some browsers find its phrases. `withPhrases` i
 | File | Content |
 | --- | --- |
 | `[slug]/jev-page.tsx` | The order: one line is one section. |
-| `jev/{ko,ja,en}.json` | One language: `page` (visible text), `labels` (picture descriptions, words in the drawings) and `transcript`. All three have the same slots. `\n` in a title forces a break, `\u00a0` forbids one, `\u200b` in a Japanese text allows one, and `\u2060` keeps a range such as 5〜18 on one line. |
+| `jev/{ko,ja,en}.json` | One language: `page` (visible text), `labels` (picture descriptions, words in the drawings), `transcript` (first film) and `transcripts` (other films). All three languages have the same slots. `\n` in a title forces a break, `\u00a0` forbids one, `\u200b` in a Japanese text allows one, and `\u2060` keeps a range such as 5〜18 on one line. |
 | `jev/media/{ko,ja,en}/` | Crops of the app, `<name>-<light\|dark>.webp`, and `fields.json`: where the three spots are on the `criteria` pictures (left, top, width, height in percent). [parts.md](parts.md#jev-material) says how they were made. |
 | `jev/index.ts` | The languages and the list of picture names. |
 | `messages/{ko,ja,en}.json` | The card for home, the list and the menus: `site.showcase.projects.jev`. |
 
 Every picture is a crop at a block or line boundary; nothing inside it is covered. Two exceptions: `hero-cost` leaves out the rows for tokens, output format and tries, and the rows that stay are joined; the Japanese `card-review` has a little more plain ground above its label, so that the rows of the three cards stand level. The app drew the pictures with neutral names, such as 모델 A and 모델 B, for the two models it compares with Jev. Every language has its own run, so its values differ: never copy one from another language. The third card shows the judgement on which the AIs disagree: the score in Korean, the urgency in Japanese and English. The English `card-review` leaves out the options below the answers, because they take two rows. `hero-*` and `criteria-*` come from one example. `card-*-ask` is the text that `card-*` judges; each of the two sorts has one size.
 
-The film is 47.67 seconds and its poster is its first frame. With another cut, replace the three files of the language in `public/images/projects/jev/` and change `video.length` in `showcases.ts` (the same in every language) and `transcript` in the file of the language. Each language has its own start times, because its film shows the same scene at another moment.
+All three languages offer the same films in this order. Each path is relative to `public/images/projects/jev/` and has three extensions, `.mp4` (film), `.jpg` (poster) and `.vtt` (captions).
+
+| Maker | Seconds | Path | Words in `jev/<locale>.json` |
+| --- | ---: | --- | --- |
+| Opus 5.6 | 47.67 | `<locale>` | `transcript` |
+| GPT 6.3 Astra | 56.467 | `gpt-6-3-astra/<locale>` | `transcripts.gpt-6-3-astra` |
+| Fable 5.2 | 46.767 | `fable-5-2/<locale>` | `transcripts.fable-5-2` |
+
+The first film opens by default and its first frame is the card poster. To replace a cut, update the film and poster, the words and start times in that language, and the matching `length` in `showcases.ts` (shared across languages). Regenerate the captions with `toVtt` for every affected language.
 
 ## Choose the sections of the next page
 
@@ -73,7 +81,12 @@ Titles: one sentence with an effect that is true for anyone, 15 to 25 characters
 - The home Projects section, desktop and mobile menus, `/projects` and the sitemap list every showcase in registry order before naeil-ui. The footer links to `/projects`.
 - Home and the menus use the project's `name`, `promise` and a fish icon by default. To keep the description on one line, set `menu.descriptionKey` to a shorter existing message key relative to the project. Set `menu.iconSrc` to use a site image. Home tags use the same `status` and `access` as the list card.
 
+## Add another film
+
+Put the best film first in `films` in `showcases.ts`. It has no `id`, uses the files and `transcript` above in every language, and supplies the poster on the project card. Give each entry its maker’s plain `model` name and its `length` in seconds.
+For another film, copy the same three files into `public/images/projects/<slug>/<id>/`, add `transcripts.<id>` beside `transcript` in each available language, and append `{ id, model, length }`. Leave out that transcript where there is no film. In languages with two or more films, a small menu beside the transcript shows the current maker. Open it to choose another film.
+
 ## Checks
 
 - `pnpm exec vitest run showcases`: in each language the page text has all its labels, keeps the wording rules and uses only that language; captions match transcripts; the catalog copy has one shape.
-- `make ci-showcase` after `pnpm build`: axe on the project pages and `/projects` (ko/en/ja, 1440/390, light/dark), video behaviour, and for each language every text and section in order, its metadata, words from another language, line breaks and controls by mouse and keyboard. Also the naeil-ui card DOM baseline (`scripts/showcase/naeil-ui-card.baseline.json`), registry order across home, menus, list and sitemap, localized navigation and showcase Open Graph titles and URLs, screenshots in `test-results/showcase/`. Set `SHOWCASE_BROWSERS` to limit browsers and `SHOWCASE_ONLY` to run some checks.
+- `make ci-showcase` after `pnpm build`: axe on the project pages and `/projects` (ko/en/ja, 1440/390, light/dark), video behaviour (including mouse and keyboard selection and media requests where there is a choice), and for each language every text and section in order, its metadata, words from another language, line breaks and controls by mouse and keyboard. Also the naeil-ui card DOM baseline (`scripts/showcase/naeil-ui-card.baseline.json`), registry order across home, menus, list and sitemap, localized navigation and showcase Open Graph titles and URLs, screenshots in `test-results/showcase/`. Set `SHOWCASE_BROWSERS` to limit browsers and `SHOWCASE_ONLY` to run some checks.

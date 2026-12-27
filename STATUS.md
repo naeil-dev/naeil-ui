@@ -2,6 +2,8 @@
 
 ## Current state
 
+As of 2026-12-28, visitors to `/projects/jev` can choose among three films in Korean, Japanese and English from the maker menu beside the transcript. The original film opens first. Projects with one film keep the same player without a menu. No package API, token, dependency or version change. The live site shows it from the first deployment that includes this change. See the [Jev page guide](docs/showcase/README.md#jev-page).
+
 As of 2026-12-27, `/projects/jev` is one page in Korean, Japanese and English, with a film, captions and app pictures for each language. Its card stands after `.naeil storm` on home, `/projects`, both Projects menus and the sitemap in every language. No package API, token, dependency or version change. The live site shows it from the first deployment that includes this change; its [manifest](https://naeil.dev/.well-known/naeil-ui.json) names the source revision it serves. See the [showcase guide](docs/showcase/README.md) and the [parts guide](docs/showcase/parts.md).
 
 As of 2026-12-27, `/projects/co-storm-lab` has no side notes in Korean, Japanese and English: the lines beside the film, under the worries, under the drawing of the debate and under the expert roles are gone, and the company's answer is only the sentence itself. “가상 사례” stays under the film, the app screen and the report, and “법률 자문이 아니에요” under the report. The conditions are recorded in the [showcase guide](docs/showcase/README.md#naeil-storm-page). No package API, token, dependency or version change.

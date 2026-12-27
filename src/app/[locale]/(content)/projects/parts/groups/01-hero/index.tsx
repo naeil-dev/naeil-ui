@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import story from "../../../co-storm-lab/ko.json";
 import { ShowcaseVideo } from "../../../[slug]/showcase-video";
-import { showcases, transcriptLines } from "../../../showcases";
+import { filmsFor, showcases } from "../../../showcases";
 import messages from "../../../../../../../../messages/ko.json";
 import { Heading, keep, Note, Section } from "../../shared/section";
 import { Shot } from "../../shared/media";
@@ -53,9 +53,7 @@ function StormFilm() {
   const ui = messages.site.showcase.ui;
   return (
     <ShowcaseVideo
-      src={`${media}/ko.mp4`} poster={`${media}/ko.jpg`} captions={`${media}/ko.vtt`} locale="ko"
-      length={Math.round(showcases["co-storm-lab"].video!.length)}
-      lines={transcriptLines(story.transcript)}
+      films={filmsFor(showcases["co-storm-lab"], "ko", story).slice(0, 1)} locale="ko"
       labels={{ ...ui, video: ui.video.replace("{name}", ".naeil storm") }}
     />
   );

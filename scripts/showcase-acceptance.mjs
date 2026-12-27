@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { showcases, stamp } from '../src/app/[locale]/(content)/projects/showcases.ts';
+import { filmsFor, showcases, stamp } from '../src/app/[locale]/(content)/projects/showcases.ts';
 
 const slug = 'co-storm-lab';
 const locales = ['en', 'ko', 'ja'];
@@ -62,12 +62,13 @@ const check = async (name, fn) => {
   try { return await fn(); } catch (error) { report.failures.push({ name, error: String(error.message || error).slice(0, 2000) }); console.error('FAIL', name, error.message); }
 };
 
-async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference' }) {
+async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference', requests }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion });
   await context.addCookies([{ name: 'naeil_theme_v1', value: theme, url: base }]);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  if (requests) page.on('request', request => requests.push(new URL(request.url()).pathname));
   await page.goto(base + prefix(locale) + path);
   // Chrome can keep the MP4 request open for the entire looping film.
   // On that route wait for decoded media (or the error state) and loaded fonts.
@@ -166,6 +167,139 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   }
 }
 
+async function checkChoice(page, ui, films, requests) {
+  const video = page.locator('[data-showcase-video]');
+  const trigger = page.locator('[data-film-choice]');
+  const items = page.getByRole('menuitemradio');
+  const names = films.map(film => ui.filmMaker.replace('{model}', film.model));
+  const summary = page.locator('[data-showcase] summary');
+  const pause = page.getByRole('button', { name: ui.pause });
+  const unrequested = film => assert.deepEqual(requests.filter(path => path.startsWith(film.base + '.')), []);
+  // Switch and pause mid-film, once playback and the visible cue agree after seeking.
+  // A streaming player need not report a buffered range covering the entire file.
+  async function playFromMiddle() {
+    await pause.waitFor();
+    await video.evaluate(v => { v.currentTime = v.duration / 2; });
+    await page.waitForFunction(() => {
+      const v = document.querySelector('[data-showcase-video]');
+      const cue = v.textTracks[0].activeCues?.[0];
+      return !v.seeking && !v.paused && v.currentTime >= v.duration / 2 && cue &&
+        document.querySelector('[data-showcase-captions]')?.textContent === cue.text;
+    }, null, { timeout: 20000 });
+  }
+  // Compare document coordinates even if Playwright scrolls a control into view.
+  const positions = () => page.evaluate(() => {
+    const rect = el => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      return [left + scrollX, top + scrollY, right + scrollX, bottom + scrollY].map(Math.round);
+    };
+    const box = selector => rect(document.querySelector(selector));
+    return {
+      title: box('[data-showcase] h1'), video: box('[data-showcase-video]'), summary: box('[data-showcase] summary'),
+      // The maker grows to the left. Its chevron stays at the right edge.
+      chevron: box('[data-film-choice] svg'),
+      media: [...document.querySelectorAll('[data-showcase-controls] button:not([data-film-choice])')].map(rect),
+    };
+  });
+  async function openList(index, keyboard = false) {
+    const before = await positions();
+    if (keyboard) await trigger.press('Enter');
+    else await trigger.click();
+    await items.first().waitFor();
+    assert.deepEqual(await items.allTextContents(), names);
+    assert.deepEqual(await page.getByRole('menuitemradio', { checked: true }).allTextContents(), [names[index]]);
+    assert.deepEqual(await positions(), before);
+    const size = await trigger.evaluate(el => getComputedStyle(el).fontSize);
+    assert.ok(await items.evaluateAll((all, size) => all.every(el => {
+      const style = getComputedStyle(el);
+      const height = innerWidth === 390 ? 44 : parseFloat(style.getPropertyValue('--ui-control-height'));
+      return style.fontSize === size && el.offsetHeight === height && el.scrollWidth <= el.clientWidth;
+    }), size), 'menu rows match the trigger type size and the device target height');
+  }
+  async function closed(index, outline) {
+    await items.first().waitFor({ state: 'hidden' });
+    assert.equal(await trigger.textContent(), names[index]);
+    assert.ok(await page.getByRole('button', { name: names[index], exact: true }).isVisible());
+    if (outline === undefined) return;
+    await trigger.and(page.locator(':focus')).waitFor({ timeout: 5000 });
+    assert.equal(await trigger.evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
+    }), outline, 'only keyboard interaction leaves a focus ring');
+  }
+
+  await closed(0);
+  films.slice(1).forEach(unrequested);
+  await page.getByRole('button', { name: ui.soundOn }).click();
+  await page.getByRole('button', { name: ui.captions }).click();
+  await playFromMiddle();
+  const playing = await positions();
+  await openList(0);
+  films.slice(1).forEach(unrequested);
+  await items.nth(1).click();
+  await closed(1, false);
+  const next = films[1];
+  await page.waitForFunction(src => {
+    const v = document.querySelector('[data-showcase-video]');
+    return v.currentSrc.endsWith(src) && !v.paused && v.currentTime > 0 && v.textTracks[0].cues?.length;
+  }, next.base + '.mp4', { timeout: 10000 });
+  assert.ok(await video.evaluate(v => v.currentTime < v.textTracks[0].cues[0].endTime), 'the next film starts on its first cue');
+  assert.equal(await video.getAttribute('poster'), next.base + '.jpg');
+  assert.equal(await video.locator('track').getAttribute('src'), next.base + '.vtt');
+  assert.ok(await video.evaluate((v, length) => !v.muted && v.textTracks[0].mode === 'showing' && Math.abs(v.duration - length) < 0.05, next.length));
+  assert.deepEqual(await video.evaluate(v => Array.from(v.textTracks[0].cues, cue => cue.text)), Object.values(next.transcript));
+  const lines = () => page.locator('[data-showcase-controls] details p').evaluateAll(ps => ps.map(p => p.lastChild.textContent));
+  assert.deepEqual(await lines(), Object.values(next.transcript));
+  await playFromMiddle();
+  assert.deepEqual(await positions(), playing);
+  await pause.click();
+  await page.getByRole('button', { name: ui.play, exact: true }).waitFor();
+  const paused = await positions();
+  // Main changes the play button's width on pause and removes it on the poster.
+  const fixed = ({ title, video, summary, chevron }) => ({ title, video, summary, chevron });
+  assert.deepEqual(fixed(paused), fixed(playing));
+  await openList(1, true);
+  await page.keyboard.press('Home');
+  await items.first().and(page.locator(':focus')).waitFor({ timeout: 5000 });
+  await page.keyboard.press('Enter');
+  await closed(0, true);
+  const start = page.getByRole('button', { name: ui.playVideo });
+  await start.waitFor({ timeout: 5000 });
+  assert.equal(await video.getAttribute('src'), films[0].base + '.mp4');
+  assert.equal(await video.locator('track').getAttribute('src'), films[0].base + '.vtt');
+  assert.deepEqual(await lines(), Object.values(films[0].transcript));
+  assert.ok(await video.evaluate(v => v.paused && !v.muted && v.textTracks[0].mode === 'showing'));
+  const poster = await positions();
+  assert.deepEqual(fixed(poster), fixed(playing));
+  films.slice(2).forEach(unrequested);
+  const longest = names.reduce((best, label, i) => label.length > names[best].length ? i : best, 0);
+  await openList(0);
+  await items.nth(longest).click();
+  await closed(longest, false);
+  assert.deepEqual(await positions(), poster);
+  assert.equal(await video.getAttribute('poster'), films[longest].base + '.jpg');
+  await openList(longest);
+  await page.keyboard.press('Escape');
+  await closed(longest, false);
+  // Starting with a pointer and finishing by keyboard should restore the ring.
+  await openList(longest);
+  await page.keyboard.press('Home');
+  await items.first().and(page.locator(':focus')).waitFor({ timeout: 5000 });
+  await page.keyboard.press('Enter');
+  await closed(0, true);
+  await openList(0, true);
+  await items.nth(longest).click();
+  await closed(longest, false);
+  await summary.click();
+  assert.deepEqual(await positions(), poster);
+  assert.ok(await summary.evaluate(el => el.parentElement.querySelector('p').getBoundingClientRect().top >= el.getBoundingClientRect().bottom - 1));
+  await summary.click();
+  assert.deepEqual(await positions(), poster);
+  await start.click();
+  await pause.waitFor();
+  assert.deepEqual(await positions(), playing);
+}
+
 async function axe(page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target.join(' ')).slice(0, 5) }));
@@ -203,7 +337,18 @@ for (const name of browsers) {
   }
 
   for (const target of pages) for (const locale of locales) {
-    const ui = messages[locale].ui, { length } = showcases[target.slug].video;
+    const ui = messages[locale].ui, films = filmsFor(showcases[target.slug], locale, read(target.slug, locale));
+    const [{ length }] = films;
+    if (films.length > 1) for (const width of widths) await check(`${name} choice ${target.tag}${locale} ${width}`, async () => {
+      const requests = [];
+      const { context, page, errors } = await open(browser, { locale, width, theme: 'light', path: target.path, requests });
+      try {
+        if (await page.locator('[data-showcase-video]').evaluate(v => v.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
+          await checkChoice(page, ui, films, requests);
+          assert.deepEqual(errors, []);
+        }
+      } finally { await context.close(); }
+    });
     await check(`${name} video ${target.tag}${locale}`, async () => {
       const { context, page, errors } = await open(browser, { locale, width: 1440, theme: 'light', path: target.path });
       const cueCount = Object.keys(read(target.slug, locale).transcript).length;
@@ -333,10 +478,29 @@ for (const name of browsers) {
     // A part without its note leaves nothing behind.
     assert.equal(await page.locator('[data-showcase] :is(p, figcaption):empty').count(), 0, 'empty line');
     // Text, picture descriptions, control names and metadata are all in this language.
+    const films = filmsFor(showcases[target.slug], locale, read(target.slug, locale));
+    const choice = page.locator('[data-film-choice]');
+    assert.equal(await choice.count(), films.length > 1 ? 1 : 0);
+    if (films.length > 1) {
+      const maker = messages[locale].ui.filmMaker.replace('{model}', films[0].model);
+      assert.equal(await choice.textContent(), maker);
+      assert.ok(await page.getByRole('button', { name: maker, exact: true }).isVisible());
+      const button = await choice.boundingBox(), transcript = await page.locator('[data-showcase] summary').boundingBox();
+      assert.ok(button.height >= 44 && Math.abs(button.y - transcript.y) < 1 && button.height === transcript.height);
+      assert.ok(width === 390 ? transcript.x + transcript.width <= button.x : button.x + button.width <= transcript.x);
+    }
     const words = await page.evaluate(() => [document.title, document.querySelector('main').textContent,
       ...[...document.querySelectorAll('meta[content]')].map(m => m.content),
       ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a => e.getAttribute(a) ?? ''))]);
     assert.deepEqual(words.filter(word => foreign[locale].test(word)), [], 'another language');
+    // Only the maker menu may name a film maker, even in hidden text or accessible names.
+    words[1] = await page.locator('main').evaluate(main => {
+      const copy = main.cloneNode(true);
+      copy.querySelector('[data-film-choice]')?.remove();
+      return copy.textContent;
+    });
+    for (const project of Object.values(showcases)) for (const film of project.films ?? [])
+      if (film.model) assert.ok(!flat(words.join(' ')).toLowerCase().includes(flat(film.model).toLowerCase()), 'film maker outside the choice');
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'])
       assert.equal(await page.locator(selector).getAttribute('content'), target.slug === slug ? pageText['hero-video'].body : messages[locale].projects[target.slug].subline, selector);
     await page.locator('[data-showcase] summary').click(); // measure the transcript as people read it, open
@@ -381,6 +545,10 @@ for (const name of browsers) {
     const title = await page.locator('[data-showcase] h1').boundingBox();
     const film = await page.locator('[data-showcase-video]').boundingBox();
     assert.ok(title.y >= 0 && title.y + title.height <= film.y && film.y + film.height * 0.9 <= 900);
+    if (films.length > 1) {
+      const button = await choice.boundingBox();
+      assert.ok(button.y >= film.y + film.height - 1 && button.y + button.height <= (width === 390 ? 844 : 900));
+    }
     if (target.slug === 'jev') {
       const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => ({ src: i.getAttribute('src'), end: i.closest('[data-kind]').getBoundingClientRect().bottom })));
       assert.ok(app.length === 3 && app.every(({ src }) => src.includes('-dark.')), 'three dark pictures on the night band');
