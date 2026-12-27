@@ -237,6 +237,14 @@
           "status": "Experimental",
           "access": "Personal use",
           "menu": "AI debates in multiple roles"
+        },
+        "jev": {
+          "name": "Jev test",
+          "promise": "A lighter AI for when you just need a decision",
+          "subline": "Enter your text to compare Jev and two other AIs side by side: answers, response times, and estimated costs.",
+          "status": "Live",
+          "access": "Invite only",
+          "menu": "Compare how three AIs decide"
         }
       }
     }

@@ -1,0 +1,27 @@
+/* 1 Centre title, large real screen running off the bottom edge */
+.center { text-align: center }
+.center figure { position: relative; margin-top: clamp(40px, 5cqi, 72px) }
+.center figcaption { margin-bottom: 16px; font-size: var(--text-sm); color: var(--muted-foreground) }
+/* The source stands beside the report, so the pressed number stays in view. */
+.wideShot { display: grid; grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr); align-items: end }
+.wideShot > div:first-child { border-radius: 14px 14px 0 0 }
+.pressed { position: absolute; left: 90.75%; top: 91.8%; width: 3.6%; aspect-ratio: 1.2; translate: -50% -50%; border-radius: 10px; box-shadow: 0 0 0 3px var(--info), 0 0 0 9px color-mix(in srgb, var(--info) 22%, transparent) }
+.panel { z-index: 1; margin: 0 0 0 -28px; border-radius: 16px 16px 0 0 !important; box-shadow: 0 0 0 1px var(--border-strong), -12px -8px 56px rgb(0 0 0 / .28) }
+.panel img { aspect-ratio: 956 / 1290; object-fit: cover; object-position: top }
+.phoneShot { display: none }
+@container (max-width: 44rem) {
+  .wideShot { display: none }
+  .phoneShot { display: block; margin-inline: auto; max-width: 330px !important; padding-bottom: 0 !important; border-end-start-radius: 0 !important; border-end-end-radius: 0 !important }
+  .phoneShot > div { border-end-start-radius: 0 !important; border-end-end-radius: 0 !important }
+  .phoneShot > div { aspect-ratio: 780 / 1300 }
+  .sheet { position: absolute; inset: 58% 0 auto; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px var(--border-strong), 0 -12px 40px rgb(0 0 0 / .3) }
+}
+
+/* Parts of one run instead of a whole screen: what was asked with the picks below it, time and cost beside them. */
+.alone figure { margin: clamp(28px, 3.2cqi, 48px) auto 0 }
+.alone figcaption { margin: 24px 0 0 }
+.run { display: grid; grid-template-columns: minmax(0, var(--first)) minmax(0, 1fr); gap: 20px; max-width: 1000px; margin-inline: auto }
+.run > div { background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 32px 64px -36px rgb(0 0 0 / .4) }
+/* Leaves out the round corners the picks bring along, so that the two pictures join in a straight line. */
+.picks { margin-top: -1.64%; clip-path: inset(1.8% 0 0) }
+@container (max-width: 44rem) { .run { grid-template-columns: minmax(0, 1fr); max-width: 400px; gap: 16px } }

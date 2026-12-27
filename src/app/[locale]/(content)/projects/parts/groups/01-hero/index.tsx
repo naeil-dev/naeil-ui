@@ -7,7 +7,7 @@ import { ShowcaseVideo } from "../../../[slug]/showcase-video";
 import { showcases, transcriptLines } from "../../../showcases";
 import messages from "../../../../../../../../messages/ko.json";
 import { Heading, keep, Note, Section } from "../../shared/section";
-import { Frame, Shot } from "../../shared/media";
+import { Shot } from "../../shared/media";
 import { Loop } from "../../shared/motion";
 import film from "../../shared/media/film-44-0.webp";
 import followupDark from "../../shared/media/app-followup-dark.webp";
@@ -24,6 +24,7 @@ import panelDark from "../../shared/media/source-panel-dark.webp";
 import panelLight from "../../shared/media/source-panel-light.webp";
 import type { PartMap } from "../../registry";
 import { Ask, Chat, Install, LiveDemo } from "./client";
+import { CenterShot } from "./hero-center-shot";
 import { HeroResult } from "./hero-result";
 import { HeroVideo } from "./hero-video";
 import copy from "./copy.json";
@@ -32,28 +33,6 @@ import styles from "./hero.module.css";
 const c = copy.parts;
 const storm = "/ko/projects/co-storm-lab";
 const media = showcases["co-storm-lab"].media;
-
-function CenterShot() {
-  const t = c["hero-center-shot"];
-  return (
-    <Section flush="bottom" className={styles.center}>
-      <Heading size="hero" align="center" title={t.title} body={t.body}>
-        <Button asChild size="lg"><Link href={storm}>{t.button}</Link></Button>
-      </Heading>
-      <figure>
-        <figcaption>{t.caption}</figcaption>
-        <div className={styles.wideShot}>
-          <Frame kind="window"><Shot src={reportLight} dark={reportDark} alt={t.reportAlt} /><i className={styles.pressed} aria-hidden /></Frame>
-          <Frame className={styles.panel}><Shot src={panelLight} dark={panelDark} alt={t.alt} /></Frame>
-        </div>
-        <Frame kind="phone" className={styles.phoneShot}>
-          <Shot src={tablePhoneLight} dark={tablePhoneDark} alt={t.reportAlt} />
-          <div className={styles.sheet}><Shot src={sourcePhoneLight} dark={sourcePhoneDark} alt={t.alt} /></div>
-        </Frame>
-      </figure>
-    </Section>
-  );
-}
 
 function Split() {
   const t = c["hero-split"];
@@ -172,7 +151,8 @@ function CaseStudy() {
 }
 
 export const parts: PartMap = {
-  "hero-center-shot": CenterShot,
+  "hero-center-shot": () => <CenterShot text={c["hero-center-shot"]} labels={c["hero-center-shot"]} href={storm}
+    media={{ wide: [reportLight, reportDark], phone: [tablePhoneLight, tablePhoneDark], beside: { wide: [panelLight, panelDark], phone: [sourcePhoneLight, sourcePhoneDark] } }} />,
   "hero-split": Split,
   "hero-video": () => <HeroVideo text={c["hero-video"]} film={<StormFilm />} />,
   "hero-photo": Photo,

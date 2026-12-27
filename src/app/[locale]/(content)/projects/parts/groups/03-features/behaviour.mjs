@@ -74,7 +74,8 @@ const checks = {
     for (const i of (await steps.all()).keys()) {
       await steps.nth(i).evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await until(async () => await steps.nth(i).getAttribute('data-now') === 'true', `step ${i + 1} did not become current`);
-      assert.equal(await part.locator('[aria-hidden] [data-now=true]').count(), 1);
+      if (await part.locator('[aria-hidden] [data-now]').count()) assert.equal(await part.locator('[aria-hidden] [data-now=true]').count(), 1);
+      else await until(async () => (await steps.locator('a').evaluateAll(links => links.map(link => getComputedStyle(link.parentElement.parentElement).opacity))).every((opacity, at) => opacity === (at === i ? '1' : '0')), `only figure ${i + 1} should show`);
     }
   },
   async 'scene-fullbleed'(page, part) {

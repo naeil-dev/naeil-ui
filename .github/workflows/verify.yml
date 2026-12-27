@@ -61,14 +61,6 @@ jobs:
       - run: node --test scripts/consumer-font-notices.test.mjs
       - name: Separate website compatibility build
         run: make ci-site
-      - name: Project showcase acceptance on the built site (three browsers)
-        run: make ci-showcase
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: showcase-results
-          path: test-results/showcase/
-          if-no-files-found: ignore
       - name: Build and test compiled invitation boundary (synthetic local Auth/RPC)
         run: make ci-invite
       - name: Built-site locale journeys (sender off and on)
@@ -78,6 +70,38 @@ jobs:
         with:
           name: site-language-results
           path: ${{ github.workspace }}/test-results/site-language-acceptance/
+          if-no-files-found: ignore
+
+  showcase:
+    # Its own job: with two project pages in three browsers it no longer fits beside the package checks in 40 minutes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Match mounted directory ownership to the runner user
+        run: chown "$(id -u):$(id -g)" "$HOME" "$GITHUB_WORKSPACE"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Install checksum-pinned Make in the browser image
+        run: sh scripts/ci/install-image-make.sh
+      - run: pnpm install --frozen-lockfile
+      - name: Verify preinstalled Playwright browsers
+        run: node scripts/ci/check-playwright-image.mjs chromium firefox webkit
+      - name: Website build
+        run: make ci-site
+      - name: Project showcase acceptance on the built site (three browsers)
+        run: make ci-showcase
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: showcase-results
+          path: test-results/showcase/
           if-no-files-found: ignore
 
   storybook-and-browser:
@@ -145,7 +169,7 @@ jobs:
 
   ci-required:
     name: ci / ci-required
-    needs: [package-and-site, storybook-and-browser]
+    needs: [package-and-site, showcase, storybook-and-browser]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -156,8 +180,9 @@ jobs:
       - name: Require successful prerequisite jobs
         env:
           PACKAGE: ${{ needs.package-and-site.result }}
+          SHOWCASE: ${{ needs.showcase.result }}
           BROWSERS: ${{ needs.storybook-and-browser.result }}
-        run: test "$PACKAGE" = success && test "$BROWSERS" = success
+        run: test "$PACKAGE" = success && test "$SHOWCASE" = success && test "$BROWSERS" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

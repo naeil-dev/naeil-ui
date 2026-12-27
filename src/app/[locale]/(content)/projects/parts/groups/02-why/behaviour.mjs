@@ -12,6 +12,12 @@ const checks = {
     assert.equal(await lit(), 1, 'every word should be lit at the end');
   },
   async 'use-cases'(page, part) {
+    if (await part.locator('ul > li').count() <= 3) { // nothing to turn: every card is in full view
+      assert.equal(await part.getByRole('button').count(), 0);
+      const width = await page.evaluate(() => document.documentElement.clientWidth);
+      for (const card of await part.locator('ul > li').all()) { const box = await card.boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width, 'a card is cut off'); }
+      return;
+    }
     const list = part.getByRole('list', { name: '쓰는 때' });
     const left = () => list.evaluate(node => node.scrollLeft);
     await part.getByRole('button', { name: '다음 카드' }).click();

@@ -24,10 +24,7 @@ function HubContent() {
   const t = useTranslations("site");
   const projectCopy = useTranslations("site.showcase.projects");
   const projects = [
-    ...showcaseLinks(projectCopy).map(project => ({
-      ...project,
-      tags: [projectCopy(`${project.key}.status`), projectCopy(`${project.key}.access`)],
-    })),
+    ...showcaseLinks(projectCopy),
     {
       key: "naeilUi",
       name: t("projects.naeilUi.name"),

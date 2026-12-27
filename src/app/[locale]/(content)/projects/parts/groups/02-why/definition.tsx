@@ -1,15 +1,45 @@
 import { keep, phrases, Section } from "../../shared/section";
 import styles from "./definition.module.css";
 
-export function Definition({ text }: { text: { title: string; lead: string; body: string; terms: Record<string, string> } }) {
+interface DefinitionProps {
+  /** `title` asks and `lead` answers. With a `maker` the title is a name, as large as the answer, and the maker stands under it. `shapes` draws the three ways to answer. */
+  text: { title: string; maker?: string; lead: string; body?: string; terms?: Record<string, string>; shapes?: Record<Shape, { name: string; ask: string }> };
+  /** Words inside the drawings, and what each drawing shows. */
+  labels?: { shapes: Record<Shape, { alt: string; words: string[] }> };
+}
+
+type Shape = "yesno" | "choice" | "score";
+
+/** An answer without a sentence: a place on a line, one of four, a step. The marked place is only an example. */
+function Answer({ shape, alt, words }: { shape: Shape; alt: string; words: string[] }) {
+  return (
+    <div role="img" aria-label={alt} className={styles.answer} data-shape={shape}>
+      {shape === "yesno" && <><i /><span>{words[0]}<b>0</b></span><span>{words[1]}<b>1</b></span></>}
+      {shape === "choice" && words.map((word, i) => <span key={word} data-on={i === 1}>{word}</span>)}
+      {shape === "score" && <>{[0, 1, 2, 3, 4].map(step => <i key={step} data-on={step === 3}>{step}</i>)}<span>{words[0]}</span><span>{words[1]}</span></>}
+    </div>
+  );
+}
+
+export function Definition({ text, labels }: DefinitionProps) {
   return (
     <Section className={styles.definition}>
-      <h2>{keep(text.title)}</h2>
+      {text.maker ? <div className={styles.named}><h2>{keep(text.title)}</h2><p>{text.maker}</p></div> : <h2>{keep(text.title)}</h2>}
       <div>
         <p className={styles.lead}>{phrases(text.lead)}</p>
-        <p className={styles.definitionBody}>{text.body}</p>
-        <dl>{Object.entries(text.terms).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
+        {text.body && <p className={styles.definitionBody}>{text.body}</p>}
+        {text.terms && <dl>{Object.entries(text.terms).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
       </div>
+      {text.shapes && labels && <ul className={styles.shapes}>
+        {(Object.keys(text.shapes) as Shape[]).map(shape => {
+          const { name, ask } = text.shapes![shape];
+          return <li key={shape}>
+            <p className={styles.asked}>{ask}</p>
+            <Answer shape={shape} {...labels.shapes[shape]} />
+            <h3>{name}</h3>
+          </li>;
+        })}
+      </ul>}
     </Section>
   );
 }

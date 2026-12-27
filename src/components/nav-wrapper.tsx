@@ -23,8 +23,8 @@ export function NavWrapper({ user, sessionPresent = false, translatedBlogLocales
   const controller = useLocaleController();
   const t = useTranslations("naeil.locale");
   const account = useHeaderAccount(user, sessionPresent);
-  const project = useTranslations("site.showcase.projects");
-  const projectLinks = showcaseLinks(project);
+  const projectCopy = useTranslations("site.showcase.projects");
+  const projectLinks = showcaseLinks(projectCopy);
   return <SiteShowcases.Provider value={projectLinks}>
     <NaeilServiceShell
       service="main" locale={locale} Link={NextLink} account={account}

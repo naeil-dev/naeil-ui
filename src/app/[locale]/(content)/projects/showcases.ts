@@ -17,9 +17,9 @@ export interface ShowcaseCopy {
 
 export interface Showcase {
   /** Optional home and header artwork and short copy key relative to this project's messages. */
-  menu?: { iconSrc?: string; descriptionKey?: string };
+  menu?: { iconSrc?: string; descriptionKey?: "menu" };
   /** Public folder holding `<locale>.mp4`, `<locale>.jpg` (poster) and `<locale>.vtt`. */
-  media: string;
+  media?: string;
   /** Length in seconds, the same in every language. */
   video?: { length: number };
 }
@@ -30,17 +30,28 @@ export const showcases: Record<string, Showcase> = {
     menu: { iconSrc: "/images/jellyfish.png", descriptionKey: "menu" },
     video: { length: 59.9 },
   },
+  jev: {
+    media: "/images/projects/jev",
+    menu: { descriptionKey: "menu" },
+    video: { length: 47.67 },
+  },
 };
 
 export const showcaseSlugs = Object.keys(showcases);
 
+/** The projects with their catalog copy, in registry order. `projects` is the site.showcase.projects translator. */
+export function showcaseCatalog(projects: { raw: (slug: string) => unknown }) {
+  return showcaseSlugs.map(slug => ({ slug, ...showcases[slug], copy: projects.raw(slug) as ShowcaseCopy }));
+}
+
 /** Home cards and both site menus share localized links and artwork. */
-export function showcaseLinks(project: (key: string) => string) {
-  return Object.entries(showcases).map(([slug, { menu }]) => ({
+export function showcaseLinks(projects: { raw: (slug: string) => unknown }) {
+  return showcaseCatalog(projects).map(({ slug, menu, copy }) => ({
     key: slug,
     href: `/projects/${slug}`,
-    name: project(`${slug}.name`),
-    description: project(`${slug}.${menu?.descriptionKey ?? "promise"}`),
+    name: copy.name,
+    description: copy[menu?.descriptionKey ?? "promise"] ?? copy.promise,
+    tags: [copy.status, copy.access],
     iconSrc: menu?.iconSrc ?? "/images/fish.png",
     accent: "var(--primary)",
   }));

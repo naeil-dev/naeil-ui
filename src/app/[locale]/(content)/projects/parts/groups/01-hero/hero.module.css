@@ -1,24 +1,5 @@
 /* Group 01. Sizes use cqi: the shared Section is the size container. */
 
-/* 1 Centre title, large real screen running off the bottom edge */
-.center { text-align: center }
-.center figure { position: relative; margin-top: clamp(40px, 5cqi, 72px) }
-.center figcaption { margin-bottom: 16px; font-size: var(--text-sm); color: var(--muted-foreground) }
-/* The source stands beside the report, so the pressed number stays in view. */
-.wideShot { display: grid; grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr); align-items: end }
-.wideShot > div:first-child { border-radius: 14px 14px 0 0 }
-.pressed { position: absolute; left: 90.75%; top: 91.8%; width: 3.6%; aspect-ratio: 1.2; translate: -50% -50%; border-radius: 10px; box-shadow: 0 0 0 3px #2f6bff, 0 0 0 9px rgb(47 107 255 / .22) }
-.panel { z-index: 1; margin: 0 0 0 -28px; border-radius: 16px 16px 0 0 !important; box-shadow: 0 0 0 1px var(--border-strong), -12px -8px 56px rgb(0 0 0 / .28) }
-.panel img { aspect-ratio: 956 / 1290; object-fit: cover; object-position: top }
-.phoneShot { display: none }
-@container (max-width: 44rem) {
-  .wideShot { display: none }
-  .phoneShot { display: block; margin-inline: auto; max-width: 330px !important; padding-bottom: 0 !important; border-end-start-radius: 0 !important; border-end-end-radius: 0 !important }
-  .phoneShot > div { border-end-start-radius: 0 !important; border-end-end-radius: 0 !important }
-  .phoneShot > div { aspect-ratio: 780 / 1300 }
-  .sheet { position: absolute; inset: 58% 0 auto; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px var(--border-strong), 0 -12px 40px rgb(0 0 0 / .3) }
-}
-
 /* 2 Split down the page: words on paper, a moving scene to the edge */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) }
 .split > div { align-content: center; padding: 64px clamp(32px, 5cqi, 88px) 64px max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }

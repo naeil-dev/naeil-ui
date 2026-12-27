@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Heading, keep, Note, phrases, Section } from "../../shared/section";
+import { Heading, keep, Note, Section } from "../../shared/section";
 import type { PartMap } from "../../registry";
+import { SingleQuote } from "./single-quote";
 import copy from "./copy.json";
 import releases from "./releases.json";
 import styles from "./proof.module.css";
@@ -93,24 +94,11 @@ function Releases() {
   );
 }
 
-/* 70 One sentence, nothing else */
-function SingleQuote() {
-  const t = c["single-quote"];
-  return (
-    <Section width="full" flush="both" className={styles.quote}>
-      <figure>
-        <blockquote>{phrases(t.quote)}</blockquote>
-        <figcaption><b>{keep(t.source)}</b>{t.about}</figcaption>
-      </figure>
-    </Section>
-  );
-}
-
 /** Keys are inventory ids. See docs/showcase/parts.md. */
 export const parts: PartMap = {
   "own-result": OwnResult,
   "benchmark": Benchmark,
   "big-numbers": BigNumbers,
   "oss-stats": Releases,
-  "single-quote": SingleQuote,
+  "single-quote": () => <SingleQuote text={{ ...c["single-quote"], name: c["single-quote"].source }} />,
 };

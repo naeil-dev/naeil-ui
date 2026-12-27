@@ -5,7 +5,7 @@ import styles from "./hero-video.module.css";
 
 interface HeroVideoProps {
   /** `guide` stands after the body; leave it out when the player shows it. */
-  text: { title: string; body: string; guide?: string; caption: string };
+  text: { title: string; body: string; guide?: string; caption?: string };
   /** A ready film player, usually `ShowcaseVideo`. */
   film: ReactNode;
   as?: "h1" | "h2";
@@ -19,7 +19,7 @@ export function HeroVideo({ text, film, as, fit = "width" }: HeroVideoProps) {
       <Heading size={fit === "screen" ? "large" : "hero"} as={as} title={text.title} />
       <p className={styles.filmBody}>{keep(text.body)}{fit === "width" && text.guide && <span className={styles.guide}>{text.guide}</span>}</p>
       <div className={styles.player}>{film}</div>
-      <Note>{text.caption}</Note>
+      {text.caption && <Note>{text.caption}</Note>}
     </Section>
   );
 }

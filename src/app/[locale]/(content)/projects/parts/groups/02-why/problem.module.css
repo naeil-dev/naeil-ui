@@ -54,7 +54,16 @@
   /* Longer words and a title of two lines: each worry on one line, further apart, in a taller pile. */
   .problem.pile:is(:lang(ja), :lang(en)) { grid-template-rows: clamp(600px, 46cqi, 700px) auto auto }
   .problem ul[data-lead="true"] li:not([data-at="a"]):is(:lang(ja), :lang(en)) { max-width: none }
-  .problem ul[data-lead="true"] li[data-at="b"]:is(:lang(ja), :lang(en)) { right: 15%; top: 32% }
-  .problem ul[data-lead="true"] li[data-at="e"]:is(:lang(ja), :lang(en)) { left: 22%; top: 45% }
+  .pile ul[data-lead="true"] li[data-at="b"]:is(:lang(ja), :lang(en)) { right: 15%; top: 32% }
+  .pile ul[data-lead="true"] li[data-at="e"]:is(:lang(ja), :lang(en)) { left: 22%; top: 45% }
 }
 @container (max-width: 60rem) { .problem ul[data-lead="true"] li:not([data-at="a"]) { padding: 16px 20px; font-size: 17px } }
+/* Four worries, one in each corner, and the first is the loud one. */
+@container (min-width: 60.01rem) {
+  .problem.corners { min-height: clamp(520px, 41cqi, 600px) }
+  .corners ul[data-lead="true"] li[data-at="a"] { left: auto; right: 7%; top: 12%; border-radius: 34px 34px 6px 34px; rotate: 3deg }
+  .corners ul[data-lead="true"] li[data-at="b"] { left: 8%; right: auto; top: 19%; border-radius: 24px 24px 24px 4px; rotate: -4deg }
+  .corners ul[data-lead="true"] li[data-at="d"] { left: 11%; bottom: 17% }
+  .corners ul[data-lead="true"] li[data-at="f"] { right: 10%; bottom: 21% }
+  .corners ul[data-lead="true"] li:not([data-at="a"]) { padding: 20px 28px; font-size: clamp(18px, 1.7cqi, 24px); max-width: none }
+}

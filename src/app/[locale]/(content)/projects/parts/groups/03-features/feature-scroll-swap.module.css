@@ -73,3 +73,34 @@
   .withExample .picture { margin-top: 14px; border: 6px solid var(--bezel); border-bottom: 0; border-radius: 28px 28px 0 0; overflow: hidden }
 }
 @media (prefers-reduced-motion: reduce) { .told p { transition: none !important } .pinned > div > div > div, .swap li h3 { transition: none } }
+
+/* Figures instead of pictures: the step on the right, its number as large as the column on the left. */
+.figure { display: grid; gap: 4px; order: -1 }
+.figure p { font-size: clamp(18px, 1.6cqi, 22px); line-height: 1.5; font-weight: 550 }
+.figure .number { font-size: clamp(96px, 27cqi, 150px); line-height: 1; letter-spacing: -.06em; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--info); white-space: nowrap }
+.figure small { margin-inline-start: .06em; font-size: .42em; letter-spacing: -.03em }
+.figure a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 5px }
+.figure a:hover { color: var(--foreground) }
+/* On a phone the title leads: it would read as the heading of the next number. */
+@container (max-width: 56rem) { .figure { order: 0; margin-top: 16px } .figure p { margin-top: 4px } }
+.figure svg { flex: none; width: 16px; height: 16px }
+.figures ol { grid-column: 1 / -1; margin-top: clamp(0px, 3cqi, 40px) }
+@container (min-width: 56.01rem) {
+  .figures ol { position: relative; padding-block: 0 }
+  .figures li { min-height: clamp(340px, 42svh, 380px); margin-inline-start: 56%; padding-inline-start: 44px }
+  .figure { position: absolute; right: calc(100% + clamp(24px, 4cqi, 64px)); top: 0; bottom: 0; width: 118%; align-content: center }
+  .figure .number { margin-inline-start: -.05em; font-size: clamp(130px, 15.6cqi, 232px) }
+  .figure p:nth-child(2) { margin-top: 20px }
+}
+/* Pinned: the figures share the whole column and only the current one shows. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @container (min-width: 56.01rem) {
+    .figures li { position: static }
+    .figures ol { --rail: calc(56% + 7px) }
+    .figures ol::before { content: ""; position: absolute; left: var(--rail); top: 0; bottom: 0; width: 2px; background: var(--border-strong); opacity: .5 }
+    .figures li::before, .figures li::after { display: none }
+    .figure { left: 0; right: auto; width: 52%; align-content: start; opacity: 0; pointer-events: none; transition: opacity 180ms }
+    .figures li[data-now="true"] .figure { opacity: 1; pointer-events: auto }
+    .figure > div { position: sticky; top: calc(50svh - 130px); padding-top: 40px }
+  }
+}

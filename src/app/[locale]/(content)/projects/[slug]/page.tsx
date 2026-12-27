@@ -1,34 +1,54 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/site-link";
 import { locales, type Locale } from "@/i18n/config";
 import { siteMetadata } from "@/lib/site-metadata";
-import { showcases, showcaseSlugs, transcriptLines, type ShowcaseCopy } from "../showcases";
+import { showcaseCatalog, showcaseSlugs, transcriptLines } from "../showcases";
 import { ShowcaseVideo } from "./showcase-video";
-import { stories } from "../co-storm-lab";
+import { stories as stormStories } from "../co-storm-lab";
+import { stories as jevStories } from "../jev";
 import { CoStormPage } from "./co-storm-page";
+import { JevPage } from "./jev-page";
 import styles from "./showcase.module.css";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
 export function generateStaticParams() {
-  return locales.flatMap(locale => showcaseSlugs.map(slug => ({ locale, slug })));
+  return showcaseSlugs.flatMap(slug => locales.map(locale => ({ locale, slug })));
+}
+
+interface OwnPage {
+  /** For search results and shared links, instead of the subline of the card. */
+  description?: string;
+  film?: { transcript: Record<string, string> };
+  sections: (film: ReactNode) => ReactNode;
+}
+
+/** The projects with a page of their own. The others show their catalog copy. */
+function ownPage(slug: string, locale: Locale): OwnPage | undefined {
+  if (slug === "co-storm-lab") {
+    const story = stormStories[locale];
+    return { description: story.page["hero-video"].body, film: { transcript: story.transcript }, sections: film => <CoStormPage locale={locale} story={story} film={film} /> };
+  }
+  if (slug === "jev") {
+    const story = jevStories[locale];
+    return { film: { transcript: story.transcript }, sections: film => <JevPage locale={locale} story={story} film={film} /> };
+  }
 }
 
 async function load(params: Params) {
   const { locale, slug } = await params;
-  const showcase = showcases[slug];
-  if (!showcase || !locales.includes(locale as Locale)) notFound();
+  if (!locales.includes(locale as Locale) || !showcaseSlugs.includes(slug)) notFound();
   const t = await getTranslations({ locale, namespace: "site.showcase" });
-  const story = slug === "co-storm-lab" ? stories[locale as Locale] : undefined;
-  return { locale, slug, showcase, t, story, copy: t.raw(`projects.${slug}`) as ShowcaseCopy };
+  const showcase = showcaseCatalog(await getTranslations({ locale, namespace: "site.showcase.projects" })).find(project => project.slug === slug)!;
+  return { locale, slug, showcase, t, own: ownPage(slug, locale as Locale) };
 }
 
 export async function generateMetadata({ params }: { params: Params }) {
-  const { locale, slug, copy, story } = await load(params);
-  return siteMetadata({ locale, path: `/projects/${slug}`, title: copy.name, description: story ? story.page["hero-video"].body : copy.subline });
+  const { locale, slug, showcase: { copy }, own } = await load(params);
+  return siteMetadata({ locale, path: `/projects/${slug}`, title: copy.name, description: own?.description ?? copy.subline });
 }
 
 /** Keep each comma-separated phrase of the promise on one line where it fits. */
@@ -39,19 +59,18 @@ function phrases(text: string) {
 }
 
 export default async function ShowcasePage({ params }: { params: Params }) {
-  const { locale, showcase, t, copy, story } = await load(params);
+  const { locale, showcase: { media, video, copy }, t, own } = await load(params);
   setRequestLocale(locale);
-  const { media, video } = showcase;
 
   const film = video && (
     <ShowcaseVideo
       src={`${media}/${locale}.mp4`}
       poster={`${media}/${locale}.jpg`}
       captions={`${media}/${locale}.vtt`}
-      captionsBelow={!!story}
+      captionsBelow={!!own}
       locale={locale}
       length={Math.round(video.length)}
-      lines={transcriptLines(story ? story.transcript : copy.transcript ?? {})}
+      lines={transcriptLines(own?.film?.transcript ?? copy.transcript ?? {})}
       labels={{
         video: t("ui.video", { name: copy.name }), play: t("ui.play"), pause: t("ui.pause"),
         soundOn: t("ui.soundOn"), soundOff: t("ui.soundOff"), captions: t("ui.captions"),
@@ -61,7 +80,7 @@ export default async function ShowcasePage({ params }: { params: Params }) {
     />
   );
 
-  if (story) return <CoStormPage locale={locale as Locale} story={story} film={film} />;
+  if (own) return <article className={styles.story} data-showcase="">{own.sections(film)}</article>;
 
   // A project without its own page: the film if it has one, and its catalog copy.
   return (

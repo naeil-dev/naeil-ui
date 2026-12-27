@@ -12,3 +12,40 @@
   .definition dl > div { display: grid; grid-template-columns: 6em 1fr; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--border-strong) }
   .definition dd { margin: 0 }
 }
+
+/* The three ways to answer: a question in words goes in, a mark comes out. All on one sheet. */
+.named h2 { padding-top: 0; font-size: clamp(30px, 4.1cqi, 58px); line-height: 1.32; letter-spacing: -.025em; font-weight: 650 }
+.named p { font-size: 17px; line-height: 1.5; color: var(--muted-foreground) }
+.shapes { --mark: var(--info); --rest: color-mix(in srgb, var(--border-strong) 50%, var(--surface-subtle)); grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 4.6cqi, 72px); margin-top: clamp(8px, 1cqi, 16px); padding: clamp(28px, 3.6cqi, 52px); border-radius: 32px; background: var(--surface-subtle) }
+.shapes li { display: grid; grid-template-rows: subgrid; grid-row: span 3 }
+.asked { align-self: end; justify-self: start; padding: 14px 20px; border-radius: 22px 22px 22px 4px; background: var(--card); box-shadow: 0 0 0 1px var(--border); font-size: 18px; line-height: 1.5; font-weight: 550; text-wrap: balance }
+.shapes h3 { font-size: clamp(22px, 2cqi, 28px); line-height: 1.4; font-weight: 650 }
+.answer { --line: 72px; position: relative; height: 200px; margin-block: 24px 20px; font-size: 18px; font-weight: 600 }
+.answer[data-shape="yesno"] { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 24px }
+.answer[data-shape="yesno"]::before { content: ""; position: absolute; inset: var(--line) 0 auto; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--mark) 82%, var(--rest) 0) }
+.answer[data-shape="yesno"] i { position: absolute; left: 82%; top: calc(var(--line) + 7px); width: 52px; height: 52px; translate: -50% -50%; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 7px var(--surface-subtle), 0 0 0 9px var(--mark) }
+.answer[data-shape="yesno"] span { display: grid }
+.answer[data-shape="yesno"] span + span { text-align: end }
+.answer b { font-size: 16px; font-weight: 500; color: var(--muted-foreground) }
+.answer[data-shape="choice"] { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 14px }
+.answer[data-shape="choice"] span { display: grid; place-items: center; height: 64px; border-radius: 32px; box-shadow: inset 0 0 0 2px var(--rest) }
+.answer[data-shape="choice"] [data-on="true"] { background: var(--mark); color: var(--background); font-size: 21px; font-weight: 700; box-shadow: none }
+.answer[data-shape="score"] { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr auto; align-items: end; gap: 10px 8px }
+.answer[data-shape="score"] i { display: grid; place-items: end center; padding-bottom: 6px; border-radius: 10px; font-style: normal; box-shadow: inset 0 0 0 2px var(--rest) }
+.answer[data-shape="score"] i:nth-child(1) { height: 40px }
+.answer[data-shape="score"] i:nth-child(2) { height: 68px }
+.answer[data-shape="score"] i:nth-child(3) { height: 96px }
+.answer[data-shape="score"] i:nth-child(4) { height: 124px }
+.answer[data-shape="score"] i:nth-child(5) { height: 152px }
+.answer[data-shape="score"] [data-on="true"] { background: var(--mark); color: var(--background); font-size: 21px; font-weight: 700; box-shadow: none }
+.answer[data-shape="score"] span { grid-column: span 2; white-space: nowrap; font-size: 16px; font-weight: 500; color: var(--muted-foreground) }
+.answer[data-shape="score"] span:last-child { grid-column: 4 / span 2; justify-self: end }
+@container (max-width: 60rem) {
+  .shapes { grid-template-columns: minmax(0, 1fr); gap: 56px; padding: 28px 22px 32px; border-radius: 26px }
+  .shapes li { display: block }
+  .asked { width: fit-content }
+  /* One below the other the drawings need no common height. */
+  .answer { --line: 22px; height: auto }
+  .answer[data-shape="yesno"] { height: 116px; padding-bottom: 0 }
+}
+@container (max-width: 40rem) { .shapes { margin-inline: -8px } }
