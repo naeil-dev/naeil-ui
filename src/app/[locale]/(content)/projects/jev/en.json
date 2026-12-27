@@ -1,0 +1,218 @@
+{
+  "page": {
+    "hero-video": {
+      "title": "A lighter AI for when you just need a decision",
+      "body": "That’s Jev. We compared it with two other AIs."
+    },
+    "problem": {
+      "title": "Sorting feedback takes longer than it should",
+      "worries": [
+        "Can’t AI just do this part?",
+        "Feels like overkill for this",
+        "Pricey for such a short answer",
+        "I still have to check every one"
+      ]
+    },
+    "definition": {
+      "title": "Jev",
+      "maker": "by TypeSafe AI",
+      "lead": "No explanations. Just decisions.",
+      "shapes": {
+        "yesno": {
+          "name": "Yes or no",
+          "ask": "Are they asking for a refund?"
+        },
+        "choice": {
+          "name": "Choose one",
+          "ask": "What’s the main complaint?"
+        },
+        "score": {
+          "name": "Give a score",
+          "ask": "How satisfied is this customer?"
+        }
+      }
+    },
+    "feature-scroll-swap": {
+      "title": "Fast and affordable.\nIt also tells you how\u00a0sure it is.",
+      "steps": {
+        "fast": {
+          "title": "No waiting around",
+          "figure": "0.36 s",
+          "caption": "Average response time per question",
+          "source": {
+            "text": "Research paper",
+            "href": "https://arxiv.org/abs/2609.37647"
+          }
+        },
+        "cheap": {
+          "title": "Low cost at high volume",
+          "figure": "$2.64",
+          "caption": "Cost per 100,000 questions",
+          "source": {
+            "text": "Research paper",
+            "href": "https://arxiv.org/abs/2609.37647"
+          }
+        },
+        "sure": {
+          "title": "Check the uncertain\nanswers first",
+          "figure": "737 emails",
+          "caption": "When it was 99%+ sure, it was right every time",
+          "source": {
+            "text": "Bryo AI test",
+            "href": "https://x.com/nikhilmudholkar/status/2100605870409195985"
+          }
+        }
+      }
+    },
+    "single-quote": {
+      "title": "Many say it’s fast.\nAccuracy depends on\u00a0the\u00a0job.",
+      "lead": {
+        "quote": "It’s great for … spam detection, suggesting labels, prioritization and ranking.",
+        "name": "Simon Willison",
+        "about": "Developer",
+        "href": "https://simonwillison.net/2026/Sep/21/jev/"
+      },
+      "more": [
+        {
+          "quote": "~5-18x faster and more accurate than [another model], our current top choice",
+          "name": "Pranit Sharma",
+          "about": "Engineer at Vercel, on command safety checks",
+          "href": "https://x.com/fazxes/status/2100300097695232164"
+        },
+        {
+          "quote": "[Jev got 87.6% right, the current model 90.6%.] I’d still put the classifier on the critical path first.",
+          "name": "Reddit user",
+          "about": "Sorting user requests",
+          "href": "https://www.reddit.com/r/AI_Agents/comments/1wnnp01/299_real_user_intents_tested_jev_against/"
+        },
+        {
+          "quote": "The pilot didn’t work out. LLM spend didn’t drop much, and on 40% of 1,000 tickets it disagreed with our current model.",
+          "name": "Reddit user",
+          "about": "Sorting support tickets",
+          "href": "https://www.reddit.com/r/brdev/comments/1x0ebgy/comment/pene2vx/"
+        }
+      ]
+    },
+    "app": {
+      "title": "So we built a comparison app",
+      "body": "Add your text and criteria to see each AI’s answer, time, and estimated cost side by side.",
+      "caption": "Our test results · Model A is a light GPT-family model, Model B a high-end one"
+    },
+    "annotated-shot": {
+      "title": "Edit questions and options to fit your work",
+      "spots": {
+        "question": {
+          "title": "Question",
+          "body": "Write it how you’d normally ask."
+        },
+        "options": {
+          "title": "Options",
+          "body": "Add or remove as many as you need."
+        },
+        "scale": {
+          "title": "Scale",
+          "body": "Define what each score means."
+        }
+      }
+    },
+    "use-cases": {
+      "title": "Only step in when the AIs disagree",
+      "cards": {
+        "review": {
+          "title": "Sorting product reviews",
+          "body": "All three picked “Price.”"
+        },
+        "office": {
+          "title": "Sorting internal requests",
+          "body": "All three marked it urgent."
+        },
+        "customer": {
+          "title": "Prioritizing support requests",
+          "body": "They disagreed on urgency."
+        }
+      },
+      "invite": "The comparison app is invite only.",
+      "links": {
+        "maker": {
+          "text": "TypeSafe AI’s official site",
+          "href": "https://typesafe.ai"
+        },
+        "projects": "See other projects"
+      }
+    }
+  },
+  "labels": {
+    "app": {
+      "parts": {
+        "ask": "Text to evaluate: “Delivery was fast, but the packaging was crushed.”",
+        "picks": "The main source of dissatisfaction, chosen from Delivery, Packaging, Price and No complaint. Jev 1.16: Packaging, Model A: Packaging, Model B: Packaging. All three agree.",
+        "cost": "Speed and cost. Jev 1.16: completion time 0.22 s, cost per run $0.0000184, cost for 1,000 runs $0.0184. Model A: completion time 1.38 s, cost per run $0.0000420, cost for 1,000 runs $0.0420. Model B: completion time 2.27 s, cost per run $0.0008600, cost for 1,000 runs $0.8600."
+      }
+    },
+    "definition": {
+      "shapes": {
+        "yesno": {
+          "alt": "A line from No to Yes with a mark close to Yes",
+          "words": [
+            "No",
+            "Yes"
+          ]
+        },
+        "choice": {
+          "alt": "Delivery, Packaging, Price and No complaint, with only Packaging filled in",
+          "words": [
+            "Delivery",
+            "Packaging",
+            "Price",
+            "No complaint"
+          ]
+        },
+        "score": {
+          "alt": "Five steps from 0 to 4 with only step 3 filled in",
+          "words": [
+            "Very dissatisfied",
+            "Very satisfied"
+          ]
+        }
+      }
+    },
+    "annotated-shot": {
+      "alt": "The app screen for setting questions and criteria. The “Positive assessment” question: “Is this review positive overall?” 0 is no, 1 is yes. The “Choose one” question: “Choose the main source of dissatisfaction.” The options are Delivery, Packaging, Price and No complaint. The “Satisfaction” question: “Rate overall satisfaction.” 0 Very dissatisfied, 1 Dissatisfied, 2 Neutral, 3 Satisfied, 4 Very satisfied.",
+      "choose": "Part to explain",
+      "parts": {
+        "question": "The “Positive assessment” question: “Is this review positive overall?” 0 is no, 1 is yes.",
+        "options": "The “Choose one” question: “Choose the main source of dissatisfaction.” The options are Delivery, Packaging, Price and No complaint.",
+        "scale": "The “Satisfaction” question: “Rate overall satisfaction.” 0 Very dissatisfied, 1 Dissatisfied, 2 Neutral, 3 Satisfied, 4 Very satisfied."
+      }
+    },
+    "use-cases": {
+      "list": "Examples of use",
+      "cards": {
+        "review": {
+          "ask": "Review: “Delivery and packaging were good, but the shipping fee was too high compared with the item price. I think I'll shop elsewhere next time.”",
+          "alt": "The main source of dissatisfaction, one chosen. Jev 1.16: Price, Model A: Price, Model B: Price. All three agree."
+        },
+        "office": {
+          "ask": "Internal request: “I can't connect to the company VPN. I can't open the materials for this morning's meeting and am unable to continue working. Please check.”",
+          "alt": "“Does this inquiry need immediate attention?” judged from 0 (no) to 1 (yes). Jev 1.16: 0.93, Model A: 1.00, Model B: 1.00."
+        },
+        "customer": {
+          "ask": "Support ticket: “This month's subscription fee was charged twice. Please check the payment history and refund the duplicate amount. The service is otherwise working normally.”",
+          "alt": "“Does this inquiry need immediate attention?” judged from 0 (no) to 1 (yes). Jev 1.16: 0.44, Model A: 0.00, Model B: 0.85."
+        }
+      }
+    }
+  },
+  "transcript": {
+    "0:00.000": "Lines of text filling the screen are pulled into a single point of light. This AI doesn’t write.",
+    "0:04.300": "It just decides. Jev, by TypeSafe AI.",
+    "0:07.430": "Yes or no. Choose one. Give a score. Those are the only three kinds of answer.",
+    "0:13.300": "Same text, three AIs. “Delivery was fast, but the packaging was crushed.” Pick the main complaint.",
+    "0:18.790": "Jev took 0.22 s, Model A 1.38 s and Model B 2.27 s. All three picked “Packaging.”",
+    "0:21.640": "Same answer, different speeds.",
+    "0:28.260": "Some liked it. Others didn’t.",
+    "0:29.670": "“It’s great for anything that can be expressed as a classification task…” Simon Willison, developer.",
+    "0:33.600": "“The pilot didn’t work out. LLM spend didn’t drop much.” Reddit user.",
+    "0:38.360": "The texts split into two piles, “For Jev” and “For me.” Try your own text. See where it fits."
+  }
+}

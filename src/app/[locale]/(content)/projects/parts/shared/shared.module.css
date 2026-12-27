@@ -12,6 +12,8 @@
 }
 .section[data-tone="soft"] { background: var(--surface-subtle) }
 .section[data-tone="night"] { background: var(--background) }
+/* In dark both have the same ground, so a hairline shows where the subject changes. */
+:global(.dark) .section[data-tone="plain"] + .section[data-tone="night"] { box-shadow: inset 0 1px var(--border) }
 .section :is(h2, h3, h4) { text-wrap: balance }
 .section p { text-wrap: pretty }
 .inner { margin-inline: auto; padding: clamp(72px, 9cqi, 136px) clamp(20px, 4cqi, 56px); max-width: calc(1280px + 2 * clamp(20px, 4cqi, 56px)) }

@@ -1,5 +1,6 @@
-// Built-site acceptance for project discovery and the .naeil storm showcase.
+// Built-site acceptance for project discovery and the project pages (`pages` below).
 // Usage: SHOWCASE_BASE=http://127.0.0.1:3311 node scripts/showcase-acceptance.mjs
+//   Build with `next build --webpack`, as the live site does: the order of the style sheets can differ in the default build.
 //   SHOWCASE_BROWSERS=chromium,firefox,webkit (default all three)
 //   SHOWCASE_CHANNEL=chrome  optional Chromium channel (H.264 playback, screenshots)
 //   SHOWCASE_ONLY='axe .* ko'  check names to run, to split a run into parallel parts
@@ -12,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { showcases } from '../src/app/[locale]/(content)/projects/showcases.ts';
+import { showcases, stamp } from '../src/app/[locale]/(content)/projects/showcases.ts';
 
 const slug = 'co-storm-lab';
 const locales = ['en', 'ko', 'ja'];
@@ -39,10 +40,14 @@ if (!base) {
 }
 
 // Check every line, including the visual fragments, in order. No numeric exemptions.
-const stories = Object.fromEntries(locales.map(l => [l, JSON.parse(readFileSync(`src/app/[locale]/(content)/projects/co-storm-lab/${l}.json`, 'utf8'))]));
+const read = (key, locale) => JSON.parse(readFileSync(`src/app/[locale]/(content)/projects/${key}/${locale}.json`, 'utf8'));
 const foreign = { ko: /[ぁ-ヿ]/, ja: /[ㄱ-ㆎ가-힣]/, en: /[ㄱ-ㆎ가-힣ぁ-ヿ一-鿿]/ };
-// Sections in reading order. Keep in step with [slug]/co-storm-page.tsx.
-const sections = ['hero-video', 'problem', 'flow-diagram', 'feature-scroll-swap', 'hero-result', 'feature-carousel', 'audience'];
+// The pages of their own, with their sections in reading order. Keep in step with [slug]/*-page.tsx.
+const pages = [
+  { slug, tag: '', sections: ['hero-video', 'problem', 'flow-diagram', 'feature-scroll-swap', 'hero-result', 'feature-carousel', 'audience'] },
+  { slug: 'jev', tag: 'jev ', sections: ['hero-video', 'problem', 'definition', 'feature-scroll-swap', 'single-quote', 'app', 'annotated-shot', 'use-cases'] },
+].map(page => ({ ...page, path: `/projects/${page.slug}` }));
+const perPage = pages.flatMap(target => locales.flatMap(locale => widths.map(width => ({ target, locale, width }))));
 // The gallery's own tests of the parts people operate, run again on the finished page.
 const groups = 'src/app/[locale]/(content)/projects/parts/groups';
 const operate = Object.assign({}, ...await Promise.all(['01-hero', '02-why', '03-features', '04-how'].map(async group =>
@@ -66,7 +71,7 @@ async function open(browser, { locale, width, theme, path, reducedMotion = 'no-p
   await page.goto(base + prefix(locale) + path);
   // Chrome can keep the MP4 request open for the entire looping film.
   // On that route wait for decoded media (or the error state) and loaded fonts.
-  if (reducedMotion === 'no-preference' && path === `/projects/${slug}`) {
+  if (reducedMotion === 'no-preference' && pages.some(p => p.path === path)) {
     await page.waitForFunction(() => {
       const video = document.querySelector('video[data-showcase-video]');
       return video && (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA || video.error);
@@ -172,7 +177,7 @@ for (const name of browsers) {
   const result = report.browsers[name] = { version: browser.version(), channel: channel || null, axe: {}, video: {}, wrap: {}, text: null, card: {} };
 
   for (const locale of locales) for (const width of widths) for (const theme of themes) {
-    for (const [label, path] of [['showcase', `/projects/${slug}`], ['projects', '/projects']]) {
+    for (const [label, path] of [...pages.map(p => [p.tag ? p.slug : 'showcase', p.path]), ['projects', '/projects']]) {
       await check(`${name} axe ${label} ${locale} ${width} ${theme}`, async () => {
         const { context, page, errors } = await open(browser, { locale, width, theme, path, reducedMotion: 'reduce' });
         await loadLazy(page);
@@ -196,11 +201,11 @@ for (const name of browsers) {
     }
   }
 
-  for (const locale of locales) {
-    const ui = messages[locale].ui;
-    await check(`${name} video ${locale}`, async () => {
-      const { context, page, errors } = await open(browser, { locale, width: 1440, theme: 'light', path: `/projects/${slug}` });
-      const cueCount = 15;
+  for (const target of pages) for (const locale of locales) {
+    const ui = messages[locale].ui, { length } = showcases[target.slug].video;
+    await check(`${name} video ${target.tag}${locale}`, async () => {
+      const { context, page, errors } = await open(browser, { locale, width: 1440, theme: 'light', path: target.path });
+      const cueCount = Object.keys(read(target.slug, locale).transcript).length;
       const video = page.locator('video[data-showcase-video]');
       const state = await video.evaluate(v => ({ src: v.currentSrc || v.getAttribute('src'), track: v.querySelector('track').getAttribute('src'), lang: v.querySelector('track').srclang, muted: v.muted, loop: v.loop, h264: v.canPlayType('video/mp4; codecs="avc1.42E01E"') }));
       assert.ok(state.src.endsWith(`/${locale}.mp4`), state.src);
@@ -234,7 +239,7 @@ for (const name of browsers) {
         const cues = await video.evaluate(v => Array.from(v.textTracks[0].cues, cue => cue.text));
         const lines = await page.locator('[data-showcase-controls] details p').evaluateAll(ps => ps.map(p => p.lastChild.textContent));
         assert.deepEqual(lines, cues);
-        assert.ok(Math.abs(await video.evaluate(v => v.duration) - 59.9) < 0.05);
+        assert.ok(Math.abs(await video.evaluate(v => v.duration) - length) < 0.05);
         // While captions are on, the page shows them in a strip below the film.
         const strip = page.locator('[data-showcase-captions]');
         assert.equal(await strip.count(), 1);
@@ -249,10 +254,10 @@ for (const name of browsers) {
       assert.deepEqual(errors, []);
       await context.close();
 
-      const reduced = await open(browser, { locale, width: 390, theme: 'dark', path: `/projects/${slug}`, reducedMotion: 'reduce' });
+      const reduced = await open(browser, { locale, width: 390, theme: 'dark', path: target.path, reducedMotion: 'reduce' });
       const still = reduced.page.locator('video[data-showcase-video]');
       if (state.h264) {
-        const start = reduced.page.getByRole('button', { name: `${ui.playVideo} 1:00` });
+        const start = reduced.page.getByRole('button', { name: `${ui.playVideo} ${stamp(Math.round(length))}` });
         await start.waitFor();
         const paused = await still.evaluate(v => ({ paused: v.paused, time: v.currentTime, controls: v.controls, poster: v.getAttribute('poster') }));
         assert.ok(paused.paused && paused.time === 0 && !paused.controls && paused.poster.endsWith(`/${locale}.jpg`), JSON.stringify(paused));
@@ -262,13 +267,13 @@ for (const name of browsers) {
       }
       assert.deepEqual(reduced.errors, []);
       await reduced.context.close();
-      result.video[locale] = { outcome, reducedMotion: state.h264 ? 'poster + play button, starts on click' : 'not playable in this build' };
+      result.video[`${target.tag}${locale}`] = { outcome, reducedMotion: state.h264 ? 'poster + play button, starts on click' : 'not playable in this build' };
     });
   }
 
-  for (const locale of locales) for (const width of widths) {
-    await check(`${name} ${locale} wrap ${width}`, async () => {
-      const { context, page } = await open(browser, { locale, width, theme: 'light', path: `/projects/${slug}`, reducedMotion: 'reduce' });
+  for (const { target, locale, width } of perPage) {
+    await check(`${name} ${target.tag}${locale} wrap ${width}`, async () => {
+      const { context, page } = await open(browser, { locale, width, theme: 'light', path: target.path, reducedMotion: 'reduce' });
       await loadLazy(page);
       await page.locator('[data-showcase] summary').click();
       const found = await page.evaluate(() => {
@@ -279,26 +284,26 @@ for (const name of browsers) {
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
           // Japanese carries its break points as zero width spaces, and may also break after punctuation. The film transcript is raw text, broken by the browser.
           const raw = document.documentElement.lang === 'ja' && el.closest('details');
-          const english = document.documentElement.lang === 'en'; // "role-based" may break at its hyphen, "C-UB" may not
-          const lines = new Map();
+          const english = document.documentElement.lang === 'en'; // "role-based" may break at its hyphen and a dash after it, "C-UB" may not
+          const lines = []; // { top, bottom, text }; a smaller unit beside a large figure is on its line
           for (let node; (node = walker.nextNode());) {
             const range = document.createRange();
-            for (const m of raw ? [] : node.data.matchAll(english ? /[^\s-]+(?:-(?![a-z])[^\s-]+)*-?/g : /[^\s\u200b、。・：]+/g)) {
+            for (const m of raw ? [] : node.data.matchAll(english ? /[^\s—-]+(?:-(?![a-z])[^\s—-]+)*[—-]?/g : /[^\s\u200b、。・：]+/g)) {
               range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
               if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) bad.push(m[0]);
             }
             for (const m of node.data.matchAll(/[\p{L}\p{N}]/gu)) {
               range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
-              const { bottom } = range.getBoundingClientRect(); // text of one line shares its bottom edge, give or take
-              const line = Math.round(bottom / 8);
-              lines.set(line, (lines.get(line) ?? '') + m[0]);
+              const { top, bottom } = range.getBoundingClientRect();
+              const line = lines.find(l => Math.min(bottom, l.bottom) - Math.max(top, l.top) > Math.min(bottom - top, l.bottom - l.top) / 2);
+              if (line) line.text += m[0]; else lines.push({ top, bottom, text: m[0] });
             }
           }
-          if (lines.size > 1 && el.matches('h1,h2,h3,p,figcaption')) for (const text of lines.values()) if (text.length === 1) alone.push(`${text} in ${el.textContent}`);
+          if (lines.length > 1 && el.matches('h1,h2,h3,p,figcaption')) for (const { text } of lines) if (text.length === 1) alone.push(`${text} in ${el.textContent}`);
         }
         return { checked, split: bad, alone };
       });
-      result.wrap[`${locale} ${width}`] = found;
+      result.wrap[`${target.tag}${locale} ${width}`] = found;
       assert.ok(found.checked > 25);
       assert.deepEqual(found.split, []);
       assert.deepEqual(found.alone, [], 'one character alone on a line');
@@ -307,23 +312,23 @@ for (const name of browsers) {
   }
 
   result.text = {};
-  for (const locale of locales) for (const width of widths) await check(`${name} ${locale} text ${width}`, async () => {
-    const { page: pageText, labels: pageLabels } = stories[locale];
-    const { context, page } = await open(browser, { locale, width, theme: 'light', path: `/projects/${slug}`, reducedMotion: 'reduce' });
+  for (const { target, locale, width } of perPage) await check(`${name} ${target.tag}${locale} text ${width}`, async () => {
+    const { page: pageText, labels: pageLabels } = read(target.slug, locale), { sections } = target;
+    const { context, page } = await open(browser, { locale, width, theme: 'light', path: target.path, reducedMotion: 'reduce' });
     assert.doesNotMatch(await page.content(), /Co-STORM-Lab|이중 청구|통관|재시도 버튼|출시 사흘|3번 중 1번|6번 모두|release-report/);
     // Every sentence of the page file is on the page, in its own section, in the agreed order.
     const parts = page.locator('[data-showcase] > section');
     assert.equal(await parts.count(), sections.length);
     const seen = (await parts.evaluateAll(all => all.map(section => section.textContent))).map(flat);
-    result.text[`${locale} ${width}`] = Object.fromEntries(sections.map((id, i) => [id, seen[i].length]));
+    result.text[`${target.tag}${locale} ${width}`] = Object.fromEntries(sections.map((id, i) => [id, seen[i].length]));
     for (const [i, id] of sections.entries()) {
       const { paper, source } = pageLabels[id] ?? {};
       const extra = paper ? [paper.question, paper.open, source.name, source.text, ...Object.values(paper.rows).flatMap(row => [row.name, row.verdict, row.reason])] : [];
-      const missing = [...leaves(pageText[id]), ...extra].filter(text => !seen[i].includes(flat(text)));
+      const missing = [...leaves(pageText[id]), ...extra].filter(text => !text.startsWith('https://') && !seen[i].includes(flat(text)));
       assert.deepEqual(missing, [], id);
       assert.ok(await parts.nth(i).getByRole('heading', { level: i ? 2 : 1 }).first().isVisible(), id + ' heading');
     }
-    assert.deepEqual((await parts.nth(sections.indexOf('hero-result')).getByRole('button', { expanded: false }).allInnerTexts()).map(flat), [pageText['hero-result'].sourceOpen, pageText['hero-result'].more].map(flat));
+    if (target.slug === slug) assert.deepEqual((await parts.nth(sections.indexOf('hero-result')).getByRole('button', { expanded: false }).allInnerTexts()).map(flat), [pageText['hero-result'].sourceOpen, pageText['hero-result'].more].map(flat));
     // A part without its note leaves nothing behind.
     assert.equal(await page.locator('[data-showcase] :is(p, figcaption):empty').count(), 0, 'empty line');
     // Text, picture descriptions, control names and metadata are all in this language.
@@ -332,7 +337,7 @@ for (const name of browsers) {
       ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a => e.getAttribute(a) ?? ''))]);
     assert.deepEqual(words.filter(word => foreign[locale].test(word)), [], 'another language');
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'])
-      assert.equal(await page.locator(selector).getAttribute('content'), pageText['hero-video'].body, selector);
+      assert.equal(await page.locator(selector).getAttribute('content'), target.slug === slug ? pageText['hero-video'].body : messages[locale].projects[target.slug].subline, selector);
     await page.locator('[data-showcase] summary').click(); // measure the transcript as people read it, open
     assert.ok(await page.locator('[data-showcase] :is(p, h1, h2, figcaption)').evaluateAll(elements =>
       elements.every(el => {
@@ -355,8 +360,11 @@ for (const name of browsers) {
     assert.deepEqual(shots.filter((src, i) => shots.indexOf(src) !== i), [], 'the same picture twice');
     await loadLazy(page);
     assert.deepEqual(await page.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src)), [], 'missing images');
-    assert.equal(await page.locator('[data-showcase] a').count(), 1);
-    assert.equal(await page.locator('[data-showcase] a').getAttribute('href'), prefix(locale) + '/projects');
+    // Every address of the page file is a link, in order, and the way back to the list comes last.
+    assert.deepEqual(await page.locator('[data-showcase] a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+      [...leaves(pageText).filter(text => text.startsWith('https://')), prefix(locale) + '/projects']);
+    // Without motion every figure stands beside its own step.
+    assert.ok(await parts.nth(sections.indexOf('feature-scroll-swap')).locator('li a').evaluateAll(links => links.every(a => a.checkVisibility({ opacityProperty: true }))), 'a figure is hidden');
     // The worries lie on each other, but never on each other's words.
     const covered = await parts.nth(sections.indexOf('problem')).locator('li').evaluateAll(items => items.filter(item => {
       item.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -372,25 +380,59 @@ for (const name of browsers) {
     const title = await page.locator('[data-showcase] h1').boundingBox();
     const film = await page.locator('[data-showcase-video]').boundingBox();
     assert.ok(title.y >= 0 && title.y + title.height <= film.y && film.y + film.height * 0.9 <= 900);
+    if (target.slug === 'jev') {
+      const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => ({ src: i.getAttribute('src'), end: i.closest('[data-kind]').getBoundingClientRect().bottom })));
+      assert.ok(app.length === 3 && app.every(({ src }) => src.includes('-dark.')), 'three dark pictures on the night band');
+      if (width !== 390) assert.ok(Math.abs(app[1].end - app[2].end) < 1, 'the shorter column is stretched');
+      assert.equal(await parts.nth(sections.indexOf('annotated-shot')).locator('img:visible').count(), width === 390 ? 3 : 1, 'a phone shows one picture per note');
+      const cards = await parts.nth(sections.indexOf('use-cases')).locator('li').evaluateAll(all => all.map(li => [...li.querySelectorAll('img')].filter(i => i.checkVisibility()).map(i => { const { top, height } = i.getBoundingClientRect(); return { top: Math.round(top), height: Math.round(height) }; })));
+      assert.deepEqual(cards.map(shots => shots.length), [2, 2, 2], 'every card shows the text and its judgement');
+      for (const i of [0, 1]) assert.equal(new Set(cards.map(shots => width === 390 ? shots[i].height : JSON.stringify(shots[i]))).size, 1, 'equal picture heights, side by side on one level');
+    }
     await context.close();
   });
 
-  for (const locale of locales) for (const width of widths) await check(`${name} ${locale} controls ${width}`, async () => {
-    const jobs = sections.filter(id => operate[id] && !(id === 'feature-scroll-swap' && width === 390)); // a phone shows every picture in place
+  for (const { target, locale, width } of perPage) await check(`${name} ${target.tag}${locale} controls ${width}`, async () => {
+    const { sections } = target;
+    const jobs = sections.filter(id => operate[id] && !(width === 390 && (id === 'feature-scroll-swap' || (id === 'annotated-shot' && target.slug === 'jev')))); // a phone shows every picture in place
     const failed = await Promise.all(jobs.map(async id => {
-      const { context, page, errors } = await open(browser, { locale, width, theme: 'light', path: `/projects/${slug}` });
+      const { context, page, errors } = await open(browser, { locale, width, theme: 'light', path: target.path });
       try {
         await operate[id](page, page.locator('[data-showcase] > section').nth(sections.indexOf(id)), id === 'hero-video' ? messages[locale].ui : undefined);
         assert.deepEqual(errors, []);
       } catch (error) { return `${id}: ${error.message.slice(0, 400)}`; } finally { await context.close(); }
     }));
     assert.deepEqual(failed.filter(Boolean), []);
-    result.controls = { ...result.controls, [`${locale} ${width}`]: jobs };
+    result.controls = { ...result.controls, [`${target.tag}${locale} ${width}`]: jobs };
+  });
+
+  for (const { target, locale, width } of perPage.filter(({ target }) => target.slug === 'jev')) await check(`${name} ${target.tag}${locale} links ${width}`, async () => {
+    const { context, page, errors } = await open(browser, { locale, width, theme: 'light', path: target.path });
+    // Other sites are answered here, so the check needs no network.
+    await context.route(url => url.origin !== new URL(base).origin, route => route.fulfill({ contentType: 'text/html', body: '<title>elsewhere</title>' }));
+    const links = page.locator('[data-showcase] a');
+    for (let i = 0; i < await links.count(); i++) for (const way of ['mouse', 'keyboard']) {
+      const link = links.nth(i), href = await link.getAttribute('href');
+      if (way === 'mouse') {
+        await link.evaluate(a => (a.closest('li') ?? a).scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await page.waitForFunction(a => a.checkVisibility({ opacityProperty: true }), await link.elementHandle());
+        assert.ok(await link.evaluate(a => a.getBoundingClientRect().height >= 44), href + ' is too small to touch');
+        await link.click();
+      } else {
+        await link.focus();
+        await page.waitForFunction(a => a === document.activeElement && a.checkVisibility({ opacityProperty: true }), await link.elementHandle());
+        await page.keyboard.press('Enter');
+      }
+      await page.waitForURL(url => url.href.startsWith(new URL(href, base).href));
+      await page.goto(base + prefix(locale) + target.path, { waitUntil: 'load' });
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
   });
 
   if (name === 'chromium') {
     for (const locale of locales) for (const width of widths) for (const theme of themes) await check(`screens ${locale} ${width} ${theme}`, async () => {
-      for (const [label, path] of [['showcase', `/projects/${slug}`], ['projects', '/projects']]) {
+      for (const [label, path] of [...pages.map(p => [p.tag ? p.slug : 'showcase', p.path]), ['projects', '/projects']]) {
         const { context, page } = await open(browser, { locale, width, theme, path, reducedMotion: process.env.SHOWCASE_CHANNEL ? 'no-preference' : 'reduce' });
         await loadLazy(page);
         await page.evaluate(() => { const v = document.querySelector('video'); if (v && !v.paused) { v.pause(); v.currentTime = 1; } });

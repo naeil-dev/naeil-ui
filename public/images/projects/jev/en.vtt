@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.300
+Lines of text filling the screen are pulled into a single point of light. This AI doesn’t write.
+
+00:00:04.300 --> 00:00:07.430
+It just decides. Jev, by TypeSafe AI.
+
+00:00:07.430 --> 00:00:13.300
+Yes or no. Choose one. Give a score. Those are the only three kinds of answer.
+
+00:00:13.300 --> 00:00:18.790
+Same text, three AIs. “Delivery was fast, but the packaging was crushed.” Pick the main complaint.
+
+00:00:18.790 --> 00:00:21.640
+Jev took 0.22 s, Model A 1.38 s and Model B 2.27 s. All three picked “Packaging.”
+
+00:00:21.640 --> 00:00:28.260
+Same answer, different speeds.
+
+00:00:28.260 --> 00:00:29.670
+Some liked it. Others didn’t.
+
+00:00:29.670 --> 00:00:33.600
+“It’s great for anything that can be expressed as a classification task…” Simon Willison, developer.
+
+00:00:33.600 --> 00:00:38.360
+“The pilot didn’t work out. LLM spend didn’t drop much.” Reddit user.
+
+00:00:38.360 --> 00:00:47.670
+The texts split into two piles, “For Jev” and “For me.” Try your own text. See where it fits.

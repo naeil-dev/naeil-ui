@@ -23,9 +23,9 @@ export interface ShowcaseVideoProps {
   };
 }
 
-/** Part numbers such as C-UB stay on one line. */
+/** Part numbers such as C-UB, and a Korean quotation mark with its particle, stay on one line. */
 function keepNames(line: string, locale: string) {
-  return line.split(locale === "ko" ? /(\S+[-”]\S+)/ : /([A-Z]-[A-Z]+|\.naeil storm)/).map((part, index) =>
+  return line.split(locale === "ko" ? /(\S+[-”’]\S+)/ : /([A-Z]-[A-Z]+|\.naeil storm)/).map((part, index) =>
     index % 2 ? <span key={index} className={styles.identifier}>{part}</span> : part
   );
 }

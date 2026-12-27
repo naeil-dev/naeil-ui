@@ -10,6 +10,9 @@
 
 .beat { padding-block: clamp(64px, 9cqi, 128px); margin-inline: auto; max-width: 1200px }
 
+/* A page of its own: the sections bring their own space, so the first and last ones touch the header and footer. */
+.story { margin-top: calc(-1 * var(--ui-page-top)); margin-bottom: calc(-1 * var(--ui-page-bottom)) }
+
 /* Video */
 .film { min-width: 0 }
 .screen { isolation: isolate; position: relative; aspect-ratio: 16/9; border-radius: var(--radius-lg-value); background: var(--primary); overflow: hidden }
@@ -100,5 +103,5 @@
 .info .promise { font-size: clamp(20px, 2.4cqi, 24px); line-height: 1.4; font-weight: 600; color: var(--foreground); margin-top: 4px; text-wrap: balance }
 .info .promise + p { margin-top: 8px }
 .chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px }
-@container (min-width: 44rem) { .card { grid-template-columns: 40% 1fr auto } .thumb { grid-column: auto } }
+@container (min-width: 44rem) { .card:has(.thumb) { grid-template-columns: 40% 1fr auto } .thumb { grid-column: auto } }
 @container (max-width: 38rem) { .card { padding-inline: 16px; gap: 16px } }

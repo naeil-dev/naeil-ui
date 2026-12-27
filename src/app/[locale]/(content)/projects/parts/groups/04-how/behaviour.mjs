@@ -39,10 +39,11 @@ const checks = {
     assert.ok(await apart() > before, 'scrolling should pull the sheets apart');
   },
   async 'annotated-shot'(page, part) {
-    await part.getByRole('button', { name: '판단 기준' }).press('Enter');
-    assert.equal((await part.locator('dl [data-on=true] dt').innerText()).trim(), '판단 기준');
-    await part.getByRole('button', { name: '이름' }).click();
-    assert.equal((await part.locator('dl [data-on=true] dt').innerText()).trim(), '이름');
+    const spots = part.getByRole('button'), names = await part.locator('dt').allTextContents();
+    assert.deepEqual(await spots.evaluateAll(all => all.map(spot => spot.getAttribute('aria-label'))), names);
+    const open = () => part.locator('dl [data-on=true] dt').allInnerTexts();
+    for (const [i, name] of names.entries()) { await spots.nth(i).press('Enter'); assert.deepEqual(await open(), [name]); }
+    for (const [i, name] of names.entries()) { await spots.nth(i).click(); assert.deepEqual(await open(), [name]); }
   },
   async 'code-example'(page, part) {
     await part.getByRole('radio', { name: '위험' }).check();

@@ -1,6 +1,5 @@
-import type { StaticImageData } from "next/image";
 import type { Locale } from "@/i18n/config";
-import type { Pair } from "../parts/shared/media";
+import { pairs } from "../parts/shared/media";
 import moderator from "../parts/shared/media/face-moderator.svg";
 import regulation from "../parts/shared/media/face-regulation.svg";
 import purchasing from "../parts/shared/media/face-purchasing.svg";
@@ -27,10 +26,11 @@ export const table = {
 
 /** The app pictures of one language: `media/<locale>/<name>-<light|dark>.webp`. To change one, replace the file. */
 export async function pictures(locale: Locale) {
-  const load = async (name: string, theme: string) => (await import(`./media/${locale}/${name}-${theme}.webp`)).default as StaticImageData;
-  const pair = (name: string): Promise<Pair> => Promise.all([load(name, "light"), load(name, "dark")]);
-  const [flowQuestion, flowAnswer, flowFollowup, role, method] = await Promise.all(["turn-question", "turn-answer", "turn-recheck", "card-role", "card-method"].map(pair));
-  return { steps: { flowQuestion, flowAnswer, flowFollowup }, cards: { role: { wide: role, phone: role }, method: { wide: method, phone: method } } };
+  const { "card-role": role, "card-method": method, ...turns } = await pairs(["turn-question", "turn-answer", "turn-recheck", "card-role", "card-method"], file => import(`./media/${locale}/${file}.webp`));
+  return {
+    steps: { flowQuestion: turns["turn-question"], flowAnswer: turns["turn-answer"], flowFollowup: turns["turn-recheck"] },
+    cards: { role: { wide: role, phone: role }, method: { wide: method, phone: method } },
+  };
 }
 
 /**
@@ -40,7 +40,8 @@ export async function pictures(locale: Locale) {
  * `word-break: keep-all` every browser breaks there and nowhere else.
  */
 export function withPhrases<T>(value: T): T {
-  if (typeof value === "string") return value.replace(/(?<=[、。・：])(?=[^、。…」）？・：])|(?<=[ぁ-ん])(?<!問い(?=直)|呼び(?=出)|その|どの|前の|なぜ|先に|みんな)(?=[^ぁ-ん、。…」）？・：方])/g, "\u200b") as T;
+  if (typeof value === "string") return value.replace(/(?<=[、。・：])(?=[^、。…」）？・：])|(?<=[ぁ-ん])(?<!問い(?=直)|呼び(?=出)|その|どの|前の|なぜ|先に|みんな|もっと|自信の)(?=[^ぁ-ん、。…」）？・：方])/g, "\u200b") as T;
+  if (Array.isArray(value)) return value.map(withPhrases) as T;
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withPhrases(item)])) as T;
   return value;
 }

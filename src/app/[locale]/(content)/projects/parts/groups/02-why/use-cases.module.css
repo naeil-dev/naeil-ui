@@ -1,7 +1,7 @@
 /* 18 A strip of scenes that runs off the page */
 .cases { --edge: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
 .casesHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-inline: var(--edge) }
-.casesHead > div:last-child { display: flex; gap: 8px }
+.casesHead > div + div { display: flex; gap: 8px }
 .casesHead button { width: 52px; height: 52px; border-radius: 50% }
 .casesHead button[aria-disabled="true"] { opacity: .4; cursor: default }
 .cases ul { display: flex; gap: clamp(16px, 2.2cqi, 32px); margin-top: clamp(28px, 3.6cqi, 48px); padding: 4px var(--edge); scroll-padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
@@ -11,3 +11,24 @@
 .cases li p { margin-top: 6px; max-width: 26em; font-size: 17px; line-height: 1.65; color: var(--muted-foreground) }
 .cases > p { margin-top: 28px; padding-inline: var(--edge) }
 @container (max-width: 40rem) { .cases li { width: 80cqi } }
+/* Three cards stand side by side, or one below the other. */
+.cases ul[data-strip="false"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible }
+.cases ul[data-strip="false"] li { width: auto }
+.cases ul[data-strip="false"] li > div { aspect-ratio: auto }
+/* Words, then what was judged, then the judgement: shared rows keep the pictures of the three cards level. */
+.cases ul[data-asks] { row-gap: 0 }
+.cases ul[data-asks] li { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start }
+.cases ul[data-asks] h3 { margin-top: 0 }
+.cases ul[data-asks] li > div { margin-top: 20px; border-radius: 16px }
+.close { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; margin: clamp(40px, 5cqi, 72px) var(--edge) 0; padding-top: 20px; border-top: 1px solid var(--border); font-size: 17px }
+.close p { flex: 1 1 20em; color: var(--muted-foreground) }
+.close a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600 }
+.close a:hover { text-decoration: underline; text-underline-offset: 5px }
+.close svg { width: 18px; height: 18px }
+@container (max-width: 56rem) {
+  .cases ul[data-strip="false"] { grid-template-columns: minmax(0, 1fr); gap: 48px }
+  .cases ul[data-asks] { row-gap: 0; max-width: 460px; box-sizing: content-box }
+  .cases ul[data-asks] li:not(:first-child) h3 { margin-top: 64px }
+  .close { flex-direction: column; align-items: flex-start }
+  .close p { flex: none }
+}

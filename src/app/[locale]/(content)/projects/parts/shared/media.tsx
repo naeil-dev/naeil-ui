@@ -23,6 +23,12 @@ export function Shot({ src, dark, alt, className }: ShotProps) {
 /** The light and the dark version of one picture. */
 export type Pair = readonly [light: StaticImageData, dark: StaticImageData];
 
+/** The `<name>-<light|dark>` pictures of a project, by name. `load` imports one file. */
+export async function pairs<Name extends string>(names: readonly Name[], load: (file: string) => Promise<{ default: StaticImageData }>) {
+  return Object.fromEntries(await Promise.all(names.map(async name =>
+    [name, await Promise.all(["light", "dark"].map(async theme => (await load(`${name}-${theme}`)).default))]))) as unknown as Record<Name, Pair>;
+}
+
 /** One app screen: the desktop capture on wide sections, the phone capture on narrow ones. */
 export function Screen({ wide, phone, alt }: { wide: Pair; phone: Pair; alt: string }) {
   return (

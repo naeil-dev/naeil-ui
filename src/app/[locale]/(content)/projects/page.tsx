@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/typography";
 import { ArrowRight, Play } from "lucide-react";
 import { withPhrases } from "./co-storm-lab";
-import { showcases, stamp, type ShowcaseCopy } from "./showcases";
+import { showcaseCatalog, stamp, type ShowcaseCopy } from "./showcases";
 import styles from "./[slug]/showcase.module.css";
 
 export default async function ProjectsPage({
@@ -29,6 +29,7 @@ export default async function ProjectsPage({
 
 function ProjectsContent() {
   const t = useTranslations("site");
+  const projectCopy = useTranslations("site.showcase.projects");
   const locale = useLocale();
 
   const PROJECTS = [
@@ -47,8 +48,8 @@ function ProjectsContent() {
       <PageHeader title={t("projects.title")} description={t("projects.subtitle")} />
 
       <div className="grid gap-4">
-        {Object.entries(showcases).map(([slug, showcase]) => (
-          <ShowcaseCard key={slug} slug={slug} poster={`${showcase.media}/${locale}.jpg`} length={showcase.video && Math.round(showcase.video.length)} copy={t.raw(`showcase.projects.${slug}`) as ShowcaseCopy} />
+        {showcaseCatalog(projectCopy).map(({ slug, media, video, copy }) => (
+          <ShowcaseCard key={slug} slug={slug} poster={`${media}/${locale}.jpg`} length={video && Math.round(video.length)} copy={copy} />
         ))}
         {PROJECTS.map((project) => (
           <Link key={project.name} href={project.href}>
