@@ -49,6 +49,8 @@ function fixture(name: string, source: string, tarball: string) {
     "--no-audit",
     "--no-fund",
     "--package-lock=false",
+    // Third-party releases wait seven days; see CONTRIBUTING.md for urgent fixes.
+    `--before=${new Date(Date.now() - 7 * 864e5).toISOString()}`,
   ]);
   return cwd;
 }
