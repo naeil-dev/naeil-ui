@@ -173,7 +173,18 @@ async function checkChoice(page, ui, films, requests) {
   const items = page.getByRole('menuitemradio');
   const names = films.map(film => ui.filmMaker.replace('{model}', film.model));
   const summary = page.locator('[data-showcase] summary');
+  const pause = page.getByRole('button', { name: ui.pause });
   const unrequested = film => assert.deepEqual(requests.filter(path => path.startsWith(film.base + '.')), []);
+  // Linux WebKit's GStreamer backend can block pause() with an active cue
+  // while the MP4 is still buffering. Switching also pauses the outgoing film.
+  async function readyToPause() {
+    await pause.waitFor();
+    if (process.platform !== 'linux' || page.context().browser().browserType().name() !== 'webkit') return;
+    await page.waitForFunction(() => {
+      const v = document.querySelector('[data-showcase-video]');
+      return v.buffered.length && v.buffered.end(0) >= v.duration - 0.05;
+    });
+  }
   // Compare document coordinates even if Playwright scrolls a control into view.
   const positions = () => page.evaluate(() => {
     const rect = el => {
@@ -219,7 +230,7 @@ async function checkChoice(page, ui, films, requests) {
   films.slice(1).forEach(unrequested);
   await page.getByRole('button', { name: ui.soundOn }).click();
   await page.getByRole('button', { name: ui.captions }).click();
-  await page.getByRole('button', { name: ui.pause }).waitFor();
+  await readyToPause();
   const playing = await positions();
   await openList(0);
   films.slice(1).forEach(unrequested);
@@ -236,8 +247,9 @@ async function checkChoice(page, ui, films, requests) {
   assert.deepEqual(await video.evaluate(v => Array.from(v.textTracks[0].cues, cue => cue.text)), Object.values(next.transcript));
   const lines = () => page.locator('[data-showcase-controls] details p').evaluateAll(ps => ps.map(p => p.lastChild.textContent));
   assert.deepEqual(await lines(), Object.values(next.transcript));
+  await readyToPause();
   assert.deepEqual(await positions(), playing);
-  await page.getByRole('button', { name: ui.pause }).click();
+  await pause.click();
   await page.getByRole('button', { name: ui.play, exact: true }).waitFor();
   const paused = await positions();
   // Main changes the play button's width on pause and removes it on the poster.
@@ -281,7 +293,7 @@ async function checkChoice(page, ui, films, requests) {
   await summary.click();
   assert.deepEqual(await positions(), poster);
   await start.click();
-  await page.getByRole('button', { name: ui.pause }).waitFor();
+  await pause.waitFor();
   assert.deepEqual(await positions(), playing);
 }
 
