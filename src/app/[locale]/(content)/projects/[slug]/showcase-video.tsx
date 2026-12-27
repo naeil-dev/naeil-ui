@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Captions, ChevronDown, Pause, Play, TextAlignStart, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { stamp, transcriptLines, type filmsFor } from "../showcases";
 import styles from "./showcase.module.css";
 
@@ -12,7 +15,7 @@ export interface ShowcaseVideoProps {
   captionsBelow?: boolean;
   locale: string;
   labels: {
-    filmBy: string;
+    filmBy: string; filmMaker: string;
     video: string; play: string; pause: string; soundOn: string; soundOff: string;
     captions: string; captionsLabel: string; transcript: string; playVideo: string; error: string;
     /** A few words beside the play control, such as the length. */
@@ -29,7 +32,7 @@ function keepNames(line: string, locale: string) {
 
 // Muted looping autoplay. Under reduced motion the poster stays with a play button.
 export function ShowcaseVideo({ films, captionsBelow = false, locale, labels }: ShowcaseVideoProps) {
-  const group = useId();
+  const makers = films.map(film => labels.filmMaker.replace("{model}", film.model));
   const [index, setIndex] = useState(0);
   const { base, transcript, length } = films[index];
   const switching = useRef<{ play: boolean; captions: boolean } | null>(null);
@@ -43,11 +46,12 @@ export function ShowcaseVideo({ films, captionsBelow = false, locale, labels }: 
   const [failed, setFailed] = useState(false);
 
   function choose(value: number) {
+    if (value === index) return;
     const player = video.current!;
     const play = !player.paused;
     switching.current = { play, captions: captionsOn };
     player.pause();
-    setPlaying(false);
+    setPlaying(play);
     setCover(!play);
     setFailed(false);
     setLine("");
@@ -143,21 +147,6 @@ export function ShowcaseVideo({ films, captionsBelow = false, locale, labels }: 
         {failed && <p role="alert" className={styles.error}>{labels.error}</p>}
       </div>
       {strip && <p className={styles.strip} data-showcase-captions=""><span>{keepNames(line, locale)}</span></p>}
-      {films.length > 1 && (
-        <div className={styles.choice} data-film-choice="">
-          <span id={group}>{labels.filmBy}</span>
-          <div role="radiogroup" aria-labelledby={group}>
-            {films.map((film, i) => (
-              <Button key={film.base} variant={i === index ? "default" : "ghost"} size="sm" asChild>
-                <label>
-                  <input type="radio" name={group} value={film.base} checked={i === index} onChange={() => choose(i)} />
-                  {film.model}
-                </label>
-              </Button>
-            ))}
-          </div>
-        </div>
-      )}
       <div className={styles.tools} data-showcase-controls="">
         {!failed && (
           <div className={styles.mediaButtons}>
@@ -175,9 +164,25 @@ export function ShowcaseVideo({ films, captionsBelow = false, locale, labels }: 
             {labels.guide && <span className={styles.guide}>{labels.guide}</span>}
           </div>
         )}
+        {films.length > 1 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className={`${styles.maker} ui-focus`} aria-label={`${labels.filmBy} ${makers[index]}`} data-film-choice="">
+                {makers[index]}<ChevronDown size={16} aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuRadioGroup value={String(index)} onValueChange={value => choose(Number(value))}>
+                {makers.map((maker, i) => (
+                  <DropdownMenuRadioItem key={maker} value={String(i)} className="min-h-11">{maker}</DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         <details className={styles.transcript}>
           <summary className="ui-focus"><TextAlignStart size={18} aria-hidden />{labels.transcript}<ChevronDown size={16} aria-hidden /></summary>
-          <div key={base} className={styles.lines} tabIndex={films.length > 1 ? 0 : undefined}>
+          <div key={base} className={styles.lines}>
             {transcriptLines(transcript).map(([at, line]) => (
               <p key={at}>
                 <time>{stamp(at)}</time>

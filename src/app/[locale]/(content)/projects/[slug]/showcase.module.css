@@ -15,22 +15,6 @@
 
 /* Video */
 .film { min-width: 0 }
-.choice { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: var(--text-sm); color: var(--muted-foreground) }
-.choice [role=radiogroup] { display: flex; flex-wrap: wrap; gap: 4px; background: var(--surface-subtle); border-radius: var(--radius-md-value) }
-.choice label { position: relative; font-size: inherit; min-height: var(--ui-touch-target) }
-.choice label[data-variant=ghost] { color: var(--foreground) }
-.choice label[data-variant=ghost]:hover { background: var(--surface-selected) }
-.choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
-.choice label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px }
-/* A longer transcript or the play button moving onto the poster must not push the page down. */
-.choice ~ .tools .lines { height: min(40svh, 24rem); overflow: auto }
-.choice ~ .tools .transcript[open] { width: 100% }
-@container (max-width: 48rem) {
-  .choice { padding-inline: 20px }
-  .choice [role=radiogroup] { width: 100% }
-  .choice label { flex-grow: 1; padding-inline: 8px }
-  .choice ~ .tools .transcript { width: 100% }
-}
 .screen { isolation: isolate; position: relative; aspect-ratio: 16/9; border-radius: var(--radius-lg-value); background: var(--primary); overflow: hidden }
 .screen::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: inherit; pointer-events: none }
 .screen video, .start { width: 100%; height: 100%; display: block }
@@ -59,10 +43,16 @@
 .mediaButtons button { min-height: var(--ui-touch-target); font-size: var(--text-sm) }
 .guide { order: -1; padding-inline: 12px 4px; font-size: var(--text-sm); color: var(--muted-foreground) }
 .transcript { max-width: var(--ui-width-reading) }
-.transcript summary { display: flex; align-items: center; width: fit-content; gap: 8px; min-height: var(--ui-touch-target); cursor: pointer; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
+.maker, .transcript summary { display: flex; align-items: center; width: fit-content; gap: 8px; min-height: var(--ui-touch-target); cursor: pointer; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
 .transcript summary::-webkit-details-marker { display: none }
-.transcript summary:hover { color: var(--foreground) }
+.maker:hover, .transcript summary:hover { color: var(--foreground) }
 .transcript[open] summary svg:last-child { transform: rotate(180deg) }
+/* Keep the summary in the toolbar and open the transcript on the next line. */
+.maker { margin-inline-start: auto; margin-inline-end: 16px; white-space: nowrap }
+.maker + .transcript, .maker + .transcript[open]::details-content { display: contents }
+.maker + .transcript:not([open])::details-content { display: none }
+.maker + .transcript .lines { order: 2; flex-basis: 100% }
+.maker + .transcript .lines p { max-width: var(--ui-width-reading) }
 .transcript p { display: grid; grid-template-columns: 3em 1fr; gap: 8px; padding-block: 8px }
 .identifier { white-space: nowrap }
 :is(.transcript, .strip):lang(ja) { word-break: normal; word-break: auto-phrase }
@@ -86,6 +76,8 @@
   .hero { padding-top: 0 }
   .heroCopy { text-align: left; justify-items: start; margin-top: 32px }
   .tools { gap: 0 }
+  .tools:has(.maker) .mediaButtons { flex-basis: 100% }
+  .maker { order: 1; margin-inline-end: 0 }
   .mediaButtons { margin-inline: -8px }
   .mediaButtons button { padding-inline: 8px }
   /* The longer English names stay on one row with the others. */
@@ -98,6 +90,10 @@
   .start { padding: 0 0 3% 7% }
   .start span { font-size: var(--text-sm); min-height: 32px; gap: 8px; padding: 2px 12px }
   .start b { padding-left: 8px }
+}
+
+@container (max-width: 23rem) {
+  .maker, .maker + .transcript summary { gap: 4px }
 }
 
 /* Projects list card */

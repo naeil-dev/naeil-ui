@@ -12,19 +12,18 @@
 }
 
 /* fit="screen": title, body, the whole film and its controls stay in the first window, and the words line up with the film. */
-.film.fit { --words: 236px; --film: min(100%, max(640px, (100svh - var(--ui-navigation-height) - var(--words) - var(--choice, 0px)) * 16 / 9)); grid-template-columns: var(--film); justify-content: center; padding-top: clamp(24px, 2.4cqi, 36px) !important }
+.film.fit { --words: 236px; --film: min(100%, max(640px, (100svh - var(--ui-navigation-height) - var(--words)) * 16 / 9)); grid-template-columns: var(--film); justify-content: center; padding-top: clamp(24px, 2.4cqi, 36px) !important }
 /* In a low window the film is narrower, so the words above it take more lines. */
 @media (max-height: 840px) { .film.fit { --words: 300px } }
-.film.fit:has([data-film-choice]) { --choice: calc(var(--ui-touch-target) + 12px) }
 .film.fit .player { margin-top: 18px }
 /* Without a caption the player's own controls are the last line. */
 .film.fit:has(> .player:last-child) { padding-bottom: clamp(48px, 5cqi, 72px) }
 .film.fit .filmBody { padding: 8px 0 0; font-size: clamp(17px, 1.4cqi, 19px); font-weight: 500; color: var(--foreground); text-wrap: balance }
-/* Japanese, English and the narrower film with a choice need two lines of body; a smaller title stays on one line. `.film` twice: it must win over the size in `Heading` whatever the order of the style sheets. */
-.film.fit:is(:lang(ja), :lang(en), :has([data-film-choice])) { --words: 262px }
+/* Japanese and English need two lines of body; a smaller title stays on one line. `.film` twice: it must win over the size in `Heading` whatever the order of the style sheets. */
+.film.fit:is(:lang(ja), :lang(en)) { --words: 262px }
 .film.fit.film:lang(ja) h1 { font-size: clamp(30px, 2.95cqi, 44px) }
-.film.fit.film:is(:lang(en), :lang(ko):has([data-film-choice])) h1 { font-size: clamp(32px, 3.4cqi, 50px) }
-@media (max-height: 840px) { .film.fit:is(:lang(ja), :lang(en), :has([data-film-choice])) { --words: 320px } }
+.film.fit.film:lang(en) h1 { font-size: clamp(32px, 3.4cqi, 50px) }
+@media (max-height: 840px) { .film.fit:is(:lang(ja), :lang(en)) { --words: 320px } }
 @container (max-width: 48rem) {
   .film.fit { --film: minmax(0, 1fr); gap: 0 }
   .film.fit .filmBody { padding-top: 12px }

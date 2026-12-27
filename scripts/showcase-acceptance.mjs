@@ -169,40 +169,101 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
 
 async function checkChoice(page, ui, films, requests) {
   const video = page.locator('[data-showcase-video]');
-  const group = page.getByRole('radiogroup', { name: ui.filmBy });
-  const radios = group.getByRole('radio');
-  const chosen = () => group.getByRole('radio', { checked: true }).evaluateAll(items => items.map(item => item.labels[0].textContent));
-  assert.deepEqual(await group.locator('label').allTextContents(), films.map(f => f.model));
-  assert.deepEqual(await chosen(), [films[0].model]);
+  const trigger = page.getByRole('button', { name: ui.filmBy });
+  const items = page.getByRole('menuitemradio');
+  const names = films.map(film => ui.filmMaker.replace('{model}', film.model));
+  const summary = page.locator('[data-showcase] summary');
   const unrequested = film => assert.deepEqual(requests.filter(path => path.startsWith(film.base + '.')), []);
+  // Compare document coordinates even if Playwright scrolls a control into view.
+  const positions = () => page.evaluate(() => {
+    const rect = el => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      return [left + scrollX, top + scrollY, right + scrollX, bottom + scrollY].map(Math.round);
+    };
+    const box = selector => rect(document.querySelector(selector));
+    return {
+      title: box('[data-showcase] h1'), video: box('[data-showcase-video]'), summary: box('[data-showcase] summary'),
+      // The maker grows to the left. Its chevron stays at the right edge.
+      chevron: box('[data-film-choice] svg'),
+      media: [...document.querySelectorAll('[data-showcase-controls] button:not([data-film-choice])')].map(rect),
+    };
+  });
+  async function openList(index, keyboard = false) {
+    const before = await positions();
+    if (keyboard) await trigger.press('Enter');
+    else await trigger.click();
+    await items.first().waitFor();
+    assert.deepEqual(await items.allTextContents(), names);
+    assert.deepEqual(await page.getByRole('menuitemradio', { checked: true }).allTextContents(), [names[index]]);
+    assert.deepEqual(await positions(), before);
+    if (page.viewportSize().width === 390)
+      assert.ok(await items.evaluateAll(all => all.every(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth)));
+  }
+  async function closed(index) {
+    await items.first().waitFor({ state: 'hidden' });
+    assert.equal(await trigger.textContent(), names[index]);
+    assert.equal(await trigger.getAttribute('aria-label'), ui.filmBy + ' ' + names[index]);
+  }
+
+  await closed(0);
   films.slice(1).forEach(unrequested);
   await page.getByRole('button', { name: ui.soundOn }).click();
   await page.getByRole('button', { name: ui.captions }).click();
-  const position = () => video.evaluate(v => [Math.round(v.getBoundingClientRect().x + scrollX), Math.round(v.getBoundingClientRect().y + scrollY), v.offsetWidth, v.offsetHeight]);
-  const box = await position();
-  await radios.nth(1).click();
+  await page.getByRole('button', { name: ui.pause }).waitFor();
+  const playing = await positions();
+  await openList(0);
+  films.slice(1).forEach(unrequested);
+  await items.nth(1).click();
+  await closed(1);
   const next = films[1];
   await page.waitForFunction(src => {
     const v = document.querySelector('[data-showcase-video]');
     return v.currentSrc.endsWith(src) && !v.paused && v.currentTime > 0 && v.textTracks[0].cues?.length;
   }, next.base + '.mp4', { timeout: 10000 });
-  assert.deepEqual(await chosen(), [next.model]);
   assert.equal(await video.getAttribute('poster'), next.base + '.jpg');
   assert.equal(await video.locator('track').getAttribute('src'), next.base + '.vtt');
   assert.ok(await video.evaluate((v, length) => !v.muted && v.textTracks[0].mode === 'showing' && Math.abs(v.duration - length) < 0.05, next.length));
   assert.deepEqual(await video.evaluate(v => Array.from(v.textTracks[0].cues, cue => cue.text)), Object.values(next.transcript));
   const lines = () => page.locator('[data-showcase-controls] details p').evaluateAll(ps => ps.map(p => p.lastChild.textContent));
   assert.deepEqual(await lines(), Object.values(next.transcript));
-  assert.deepEqual(await position(), box);
+  assert.deepEqual(await positions(), playing);
   await page.getByRole('button', { name: ui.pause }).click();
-  await radios.nth(1).press('ArrowLeft');
-  await page.getByRole('button', { name: ui.playVideo }).waitFor({ timeout: 5000 });
-  assert.deepEqual(await chosen(), [films[0].model]);
+  await page.getByRole('button', { name: ui.play, exact: true }).waitFor();
+  const paused = await positions();
+  // Main changes the play button's width on pause and removes it on the poster.
+  const fixed = ({ title, video, summary, chevron }) => ({ title, video, summary, chevron });
+  assert.deepEqual(fixed(paused), fixed(playing));
+  await openList(1, true);
+  await page.keyboard.press('Home');
+  await items.first().and(page.locator(':focus')).waitFor({ timeout: 5000 });
+  await page.keyboard.press('Enter');
+  await closed(0);
+  const start = page.getByRole('button', { name: ui.playVideo });
+  await start.waitFor({ timeout: 5000 });
   assert.equal(await video.getAttribute('src'), films[0].base + '.mp4');
   assert.equal(await video.locator('track').getAttribute('src'), films[0].base + '.vtt');
   assert.deepEqual(await lines(), Object.values(films[0].transcript));
   assert.ok(await video.evaluate(v => v.paused && !v.muted && v.textTracks[0].mode === 'showing'));
+  const poster = await positions();
+  assert.deepEqual(fixed(poster), fixed(playing));
   films.slice(2).forEach(unrequested);
+  const longest = names.reduce((best, label, i) => label.length > names[best].length ? i : best, 0);
+  await openList(0);
+  await items.nth(longest).click();
+  await closed(longest);
+  assert.deepEqual(await positions(), poster);
+  assert.equal(await video.getAttribute('poster'), films[longest].base + '.jpg');
+  await openList(longest);
+  await page.keyboard.press('Escape');
+  await closed(longest);
+  await summary.click();
+  assert.deepEqual(await positions(), poster);
+  assert.ok(await summary.evaluate(el => el.parentElement.querySelector('p').getBoundingClientRect().top >= el.getBoundingClientRect().bottom - 1));
+  await summary.click();
+  assert.deepEqual(await positions(), poster);
+  await start.click();
+  await page.getByRole('button', { name: ui.pause }).waitFor();
+  assert.deepEqual(await positions(), playing);
 }
 
 async function axe(page) {
@@ -244,9 +305,9 @@ for (const name of browsers) {
   for (const target of pages) for (const locale of locales) {
     const ui = messages[locale].ui, films = filmsFor(showcases[target.slug], locale, read(target.slug, locale));
     const [{ length }] = films;
-    if (films.length > 1) await check(`${name} choice ${target.tag}${locale}`, async () => {
+    if (films.length > 1) for (const width of widths) await check(`${name} choice ${target.tag}${locale} ${width}`, async () => {
       const requests = [];
-      const { context, page, errors } = await open(browser, { locale, width: 1440, theme: 'light', path: target.path, requests });
+      const { context, page, errors } = await open(browser, { locale, width, theme: 'light', path: target.path, requests });
       try {
         if (await page.locator('[data-showcase-video]').evaluate(v => v.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
           await checkChoice(page, ui, films, requests);
@@ -384,19 +445,25 @@ for (const name of browsers) {
     assert.equal(await page.locator('[data-showcase] :is(p, figcaption):empty').count(), 0, 'empty line');
     // Text, picture descriptions, control names and metadata are all in this language.
     const films = filmsFor(showcases[target.slug], locale, read(target.slug, locale));
-    const names = films.length > 1 ? films.map(f => f.model) : [];
-    const radios = page.locator('[data-film-choice] label');
-    assert.deepEqual(await radios.allTextContents(), names);
-    if (width === 390) assert.ok(await radios.evaluateAll(items => items.every(item =>
-      item.offsetWidth >= 44 && item.offsetHeight >= 44 && item.offsetTop === items[0].offsetTop)));
+    const choice = page.locator('[data-film-choice]');
+    assert.equal(await choice.count(), films.length > 1 ? 1 : 0);
+    if (films.length > 1) {
+      const maker = messages[locale].ui.filmMaker.replace('{model}', films[0].model);
+      assert.equal(await choice.textContent(), maker);
+      assert.equal(await choice.getAttribute('aria-label'), messages[locale].ui.filmBy + ' ' + maker);
+      const button = await choice.boundingBox(), transcript = await page.locator('[data-showcase] summary').boundingBox();
+      assert.ok(button.height >= 44 && Math.abs(button.y - transcript.y) < 1 && button.height === transcript.height);
+      assert.ok(width === 390 ? transcript.x + transcript.width <= button.x : button.x + button.width <= transcript.x);
+    }
     const words = await page.evaluate(() => [document.title, document.querySelector('main').textContent,
       ...[...document.querySelectorAll('meta[content]')].map(m => m.content),
-      ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a => e.getAttribute(a) ?? ''))]);
+      ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a =>
+        a === 'aria-label' && e.hasAttribute('data-film-choice') ? '' : e.getAttribute(a) ?? ''))]);
     assert.deepEqual(words.filter(word => foreign[locale].test(word)), [], 'another language');
-    // Only the exact radio labels may name a film maker, even in hidden text or accessible names.
+    // Only the maker menu may name a film maker, even in hidden text or accessible names.
     words[1] = await page.locator('main').evaluate(main => {
       const copy = main.cloneNode(true);
-      copy.querySelectorAll('[data-film-choice] label').forEach(item => item.remove());
+      copy.querySelector('[data-film-choice]')?.remove();
       return copy.textContent;
     });
     for (const project of Object.values(showcases)) for (const film of project.films ?? [])
@@ -445,10 +512,9 @@ for (const name of browsers) {
     const title = await page.locator('[data-showcase] h1').boundingBox();
     const film = await page.locator('[data-showcase-video]').boundingBox();
     assert.ok(title.y >= 0 && title.y + title.height <= film.y && film.y + film.height * 0.9 <= 900);
-    if (names.length) {
-      const choice = await page.locator('[data-film-choice]').boundingBox();
-      const tools = await page.locator('[data-showcase-controls]:has(summary)').boundingBox();
-      assert.ok(choice.y >= film.y + film.height - 1 && choice.y + choice.height <= Math.min(tools.y, width === 390 ? 844 : 900));
+    if (films.length > 1) {
+      const button = await choice.boundingBox();
+      assert.ok(button.y >= film.y + film.height - 1 && button.y + button.height <= (width === 390 ? 844 : 900));
     }
     if (target.slug === 'jev') {
       const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => ({ src: i.getAttribute('src'), end: i.closest('[data-kind]').getBoundingClientRect().bottom })));
