@@ -4,7 +4,7 @@ import styles from "./problem.module.css";
 
 interface ProblemProps {
   /** Up to six worries, keyed a to f by their place around the title; three of them (a, b, e) make one pile above it. `case` opens the story of the page; its last sentence is the question. */
-  text: { title: string; body: string; worries: Record<string, string>; note: string; case?: string };
+  text: { title: string; body: string; worries: Record<string, string>; note?: string; case?: string };
   /** Says what kind of case it is, beside the case. */
   labels?: { case: string };
   /** Makes "a" the loud one. */
@@ -20,7 +20,7 @@ export function Problem({ text, labels, lead = false, example = true }: ProblemP
     <Section tone="soft" width="full" className={cn(styles.problem, pile && styles.pile)}>
       <ul data-lead={lead}>{Object.entries(text.worries).map(([key, worry]) => <li key={key} data-at={key}>{worry}</li>)}</ul>
       <Heading size="large" align="center" title={text.title} body={text.body} />
-      <Note example={example}>{text.note}</Note>
+      {text.note && <Note example={example}>{text.note}</Note>}
       {text.case && (
         <div className={styles.case}>
           <p className={styles.caseLabel}>{labels?.case}</p>

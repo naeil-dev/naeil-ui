@@ -31,6 +31,8 @@
   .problem > div { order: -1 }
   .problem ul { position: static; display: grid; gap: 10px; width: 100%; max-width: 480px; padding-inline: 20px }
   .problem.pile { padding-block: clamp(72px, 9cqi, 136px) 56px; gap: 32px }
+  /* Without a note the last worry keeps the usual distance to the edge. */
+  .problem.pile:not(:has(> p)) { padding-bottom: clamp(72px, 9cqi, 136px) }
   .pile ul { height: auto }
   .pile > .case { order: 1 }
   .pile > p { width: 100%; max-width: 480px; margin: -16px auto 0 }

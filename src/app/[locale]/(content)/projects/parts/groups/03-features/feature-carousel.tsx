@@ -10,7 +10,7 @@ import styles from "./feature-carousel.module.css";
 
 interface FeatureCarouselProps {
   /** `also` is one small line under the cards. */
-  text: { title: string; note: string; also?: string; cards: Record<string, { title: string; body: string }> };
+  text: { title: string; note?: string; also?: string; cards: Record<string, { title: string; body: string }> };
   labels: { label: string; previous: string; next: string; cards: Record<string, { alt: string }> };
   /** Keyed like the cards. Colours follow the order. `beside` puts a tall picture next to the words. */
   media: Record<string, { wide: Pictures; phone: Pictures; beside?: boolean }>;
@@ -36,7 +36,7 @@ function Pair({ text, labels, media }: FeatureCarouselProps) {
         ))}
       </ul>
       {text.also && <p className={styles.also}>{text.also}</p>}
-      <Note>{text.note}</Note>
+      {text.note && <Note>{text.note}</Note>}
     </Section>
   );
 }
@@ -84,7 +84,7 @@ function Strip({ text, labels, media, closeUp }: FeatureCarouselProps) {
         <Button type="button" variant="outline" size="icon-lg" aria-label={labels.next} disabled={at === cards.length - 1} onClick={() => go(at + 1)}><ArrowRight aria-hidden /></Button>
       </div>
       {text.also && <p className={styles.also}>{text.also}</p>}
-      <Note>{text.note}</Note>
+      {text.note && <Note>{text.note}</Note>}
     </Section>
   );
 }

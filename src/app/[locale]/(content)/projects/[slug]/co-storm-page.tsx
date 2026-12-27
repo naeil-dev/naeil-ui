@@ -18,7 +18,7 @@ export async function CoStormPage({ locale, story, film }: { locale: Locale; sto
   return (
     <article className={styles.page} data-showcase="">
       <HeroVideo as="h1" fit="screen" text={copy["hero-video"]} film={film} />
-      <Problem lead text={copy.problem} example={labels.problem.example} />
+      <Problem lead text={copy.problem} />
       <FlowDiagram text={copy["flow-diagram"]} labels={story.labels["flow-diagram"]} table={table} />
       <ScrollSwap view="top" text={copy["feature-scroll-swap"]} labels={story.labels["feature-scroll-swap"]} media={steps} />
       <HeroResult size="large" text={copy["hero-result"]} {...labels["hero-result"]} />

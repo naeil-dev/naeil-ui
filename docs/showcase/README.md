@@ -15,7 +15,9 @@ The numbered gallery of product-page sections, for choosing the template of futu
 
 The `turn-*` pictures are plain crops of the kit's phone screens 10-question, 11-answer and 15-reading; `card-role` and `card-method` show the role editor and 05-method (Japanese and English: 07-expert-edit and 05-method). No captured screen shows the moderator's own sentence of statement 18 (“C-U에 대한 결론을 C-UB에 적용하지 말고”), so the third step shows the answer to it, statement 19. Every language has its own crops, because the same sentence has another length: start and end a crop between two lines, and never cover, move or redraw anything in it. The source quotation stays in English everywhere.
 
-The film is 59.9 seconds in every language, its poster comes from 01.6s, and it stays whole in the first window. The company's turns came from an answer sheet prepared for a fictional company, so they are labelled as such, never as a person. When sections change, update `sections` in `scripts/showcase-acceptance.mjs`.
+The film is 59.9 seconds in every language, its poster comes from 01.6s, and it stays whole in the first window. The company's turns came from an answer sheet prepared for a fictional company, so the page never gives them to a real person or company.
+
+The page has no side notes. Only the case is named: “가상 사례” under the film, the app screen and the report, and there also “법률 자문이 아니에요”. What the page does not say is recorded here: the three worries are written for the page and are not quotes from users; the drawing shows the flow with a moderator, and AI plays every role; the app pictures are the real app at the width of a phone, and their roles belong to the fictional case; the report is an excerpt. When sections change, update `sections` in `scripts/showcase-acceptance.mjs`.
 
 Japanese has no spaces, and only some browsers find its phrases. `withPhrases` in `co-storm-lab/index.ts` therefore adds invisible break points when the page is rendered; write the JSON without them. If a new sentence breaks inside a phrase, add the exception there.
 

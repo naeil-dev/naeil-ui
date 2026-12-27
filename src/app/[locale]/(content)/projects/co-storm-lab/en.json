@@ -3,7 +3,6 @@
     "hero-video": {
       "title": "Catch what's missing before you decide",
       "body": "With storm, AI takes on expert roles to examine your topic. It asks you for missing details, then gives you one report with a judgment for each condition and its sources.",
-      "guide": "1-minute video",
       "caption": "Fictional case"
     },
     "problem": {
@@ -13,8 +12,7 @@
         "a": "Are the original assumptions still true?",
         "b": "Did anyone read the source all the way through?",
         "e": "Can't we just go with this for now?"
-      },
-      "note": "Illustrative scenarios, not real user quotes."
+      }
     },
     "flow-diagram": {
       "title": "Don't decide from just one angle",
@@ -34,7 +32,6 @@
         "missing": "Missing info",
         "next": "Next checks"
       },
-      "note": "This shows the moderated flow. Every role is played by AI.",
       "again": "Ask again"
     },
     "feature-scroll-swap": {
@@ -48,7 +45,7 @@
         "flowAnswer": {
           "title": "Add the facts you already know",
           "body": "Drop in an answer or new fact at any point during the debate.",
-          "example": "The prototype car uses a different part than the quote. This is a preset answer from the fictional company."
+          "example": "The prototype car uses a different part than the quote."
         },
         "flowFollowup": {
           "title": "Re-checks earlier judgments",
@@ -56,13 +53,13 @@
           "example": "It tells the US regulation role not to apply the quoted part's judgment to the prototype car, and asks again."
         }
       },
-      "note": "Mobile-sized browser view. Fictional case.",
+      "note": "Fictional case",
       "exampleLabel": "For example"
     },
     "hero-result": {
       "title": "Judgments by condition and next steps, on one page",
       "body": "Instead of one blended answer, it separates which judgment applies to which condition. Open checks and the sources behind each judgment stay in the report.",
-      "caption": "Fictional case · Report excerpt · Not legal advice",
+      "caption": "Fictional case · Not legal advice",
       "more": "Show the other two parts",
       "sourceOpen": "View source text",
       "exampleBefore": "At first: “use as is” based on the quoted part alone",
@@ -86,7 +83,6 @@
           "title": "Pick a method for the situation"
         }
       },
-      "note": "Real app screen. The roles shown are fictional.",
       "also": "Export reports as files in another language, and set a usage limit before each debate."
     },
     "audience": {
@@ -103,9 +99,6 @@
     }
   },
   "labels": {
-    "problem": {
-      "example": "Example"
-    },
     "flow-diagram": {
       "label": "Diagram showing a question, background, and public sources going to a moderator who asks expert roles. Each role replies with evidence, and the moderator follows up on earlier answers. The output is a report with a conclusion, grounds, missing info, and next checks."
     },

@@ -21,18 +21,21 @@ describe(".naeil storm showcase copy", () => {
     });
 
     it("keeps the rules of docs/showcase/parts.md", () => {
-      const { made, legal, notUsers, never, remark, car } = {
-        ko: { made: /가상 사례/, legal: /법률 자문이 아니에요/, notUsers: /실제 이용자의 말이 아니에요/, never: /서로 다른 AI|여러 AI|가입하세요|써 보세요/, remark: /일본어|번역/, car: /부품|시험 차|시제|견적서|자동차|규제|미국|교체|C-UB?/ },
-        ja: { made: /架空の事例/, legal: /法的助言ではありません/, notUsers: /実際の利用者の声ではありません/, never: /複数のAI|異なるAI|登録してください/, remark: /韓国語|日本語/, car: /部品|試作車|見積り|規制|米国|交換|C-UB?/ },
-        en: { made: /[Ff]ictional/, legal: /Not legal advice/, notUsers: /not real user quotes/, never: /different AIs|multiple AIs|sign up|try it/i, remark: /Japanese|Korean|translat/, car: /\bparts?\b|prototype|\bcars?\b|regulation|\bUS\b|replace|C-UB?/ },
+      const { made, legal, notes, never, remark, car } = {
+        ko: { made: "가상 사례", legal: "가상 사례 · 법률 자문이 아니에요", notes: /1분 영상|이해를 돕기|실제 이용자|이끄는 방식|모든 역할은|준비한 회사|휴대폰 화면|실제 앱 화면|발췌/, never: /서로 다른 AI|여러 AI|가입하세요|써 보세요/, remark: /일본어|번역/, car: /부품|시험 차|시제|견적서|자동차|규제|미국|교체|C-UB?/ },
+        ja: { made: "架空の事例", legal: "架空の事例・法的助言ではありません", notes: /1分の動画|わかりやすく示した|実際の利用者|進め方の流れ|役割はすべて|あらかじめ決めた|スマートフォン幅|実際のアプリ|抜粋/, never: /複数のAI|異なるAI|登録してください/, remark: /韓国語|日本語/, car: /部品|試作車|見積り|規制|米国|交換|C-UB?/ },
+        en: { made: "Fictional case", legal: "Fictional case · Not legal advice", notes: /1-minute|Illustrative|real user|moderated flow|Every role is|is a preset answer|Mobile-sized|Real app screen|excerpt/i, never: /different AIs|multiple AIs|sign up|try it/i, remark: /Japanese|Korean|translat/, car: /\bparts?\b|prototype|\bcars?\b|regulation|\bUS\b|replace|C-UB?/ },
       }[locale]!;
       expect(text).not.toMatch(/abstorm|GPT|Claude|Gemini|[$₩¥]\d|\d[원円]/i);
       expect(text).not.toMatch(never);
       // The pages do not mention that the case is translated. This one sentence is about what the app does with a report, so only its exact wording may pass.
       expect(text.replace("보고서는 다른 언어로 번역해 파일로 받을 수 있어요.", "")).not.toMatch(remark);
-      for (const line of [page["hero-video"].caption, page["hero-result"].caption, page["feature-scroll-swap"].note, page["feature-carousel"].note]) expect(line).toMatch(made);
-      expect(page["hero-result"].caption).toMatch(legal);
-      expect(page.problem.note).toMatch(notUsers);
+      // The case is named under the film, the app screen and the report. No other side notes.
+      for (const line of [page["hero-video"].caption, page["feature-scroll-swap"].note]) expect(line).toBe(made);
+      expect(page["hero-result"].caption).toBe(legal);
+      expect(text).not.toMatch(notes);
+      for (const id of ["problem", "flow-diagram", "feature-carousel"] as const) expect(page[id]).not.toHaveProperty("note");
+      expect(page["hero-video"]).not.toHaveProperty("guide");
       // Words of the car case stay inside the example slots.
       const general = JSON.stringify(page, (key, value) => /^(example|more$|note$|caption$)/.test(key) ? undefined : value);
       expect(general).toContain(page["hero-result"].points.split);

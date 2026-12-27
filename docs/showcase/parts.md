@@ -46,7 +46,7 @@ Never copy a part. A part that a page can use has its own file, `groups/<NN-name
 - `labels`: picture descriptions and control names.
 - `media`: imported pictures. A `Pair` is `[light, dark]`; `Screen` in `shared/media.tsx` swaps wide and phone pictures.
 
-`index.tsx` passes the gallery's own draft and `samples.ts`, and the page passes its own. Options change a part for its place on a page without touching the gallery: `Problem lead`, `ScrollSwap view="top"` with `marks`, `quiet` rows in `HeroResult`, `Audience href`. Text slots a part can do without: `Problem case` (with `labels`), `HeroResult more` and `sourceOpen` (fold the quiet rows and the source behind buttons), `FlowDiagram captions` (without them the phone drawing fits one screen), `FlowDiagram again` with `middle` (draws the exchange and the arrow back), `FeatureCarousel also` (one small line under the cards). `FeatureCarousel closeUp` enlarges tightly cropped pictures on phones; two cards or fewer stand in full, without arrows.
+`index.tsx` passes the gallery's own draft and `samples.ts`, and the page passes its own. Options change a part for its place on a page without touching the gallery: `Problem lead`, `ScrollSwap view="top"` with `marks`, `quiet` rows in `HeroResult`, `Audience href`. Text slots a part can do without; what is missing is not drawn: `Problem note`, `FlowDiagram note`, `FeatureCarousel note`, `Problem case` (with `labels`), `HeroResult more` and `sourceOpen` (fold the quiet rows and the source behind buttons), `FlowDiagram captions` (without them the phone drawing fits one screen), `FlowDiagram again` with `middle` (draws the exchange and the arrow back), `FeatureCarousel also` (one small line under the cards). `FeatureCarousel closeUp` enlarges tightly cropped pictures on phones; two cards or fewer stand in full, without arrows.
 
 Slots that keep the case an example: `ScrollSwap exampleLabel` with an `example` line per step (one card holds the line and the picture), and `HeroResult points` with `exampleLabel`, `exampleBefore` and `exampleAfter` (three general points beside a smaller paper; equal numbers link each point to its place). `points` needs `more` and `sourceOpen`. The film player shows `labels.guide` beside its controls and, with `captionsBelow`, captions in a strip under the film while they are on. `[slug]/co-storm-page.tsx` is the example.
 
@@ -61,7 +61,7 @@ Some drawings have fixed places: `loop-diagram` four steps, `flow-diagram` three
 Every project page follows this. A case shows how the product works; it is never the product's achievement.
 
 - Titles and large type say what the product does for anyone. Body text says how. No word of the case in either.
-- The case stays in a visibly smaller, separate block tagged “예를 들면”, or in the film and the screenshots, which keep their 가상 사례 note.
+- The case stays in a visibly smaller, separate block tagged “예를 들면”, or in the film and the screenshots, which keep their 가상 사례 note where they show the case itself.
 - Test: cover the example and the benefit is still clear. Glance at the section and you remember the benefit, not the case.
 
 ## Rules
@@ -72,7 +72,7 @@ Every project page follows this. A case shows how the product works; it is never
 4. **Headings.** Part title `h2` (from `Heading`), then `h3`. A real page passes `as="h1"`.
 5. **Colour.** Semantic tokens in light and dark. `tone="night"` stays dark in both.
 6. **Behaviour.** Things that look operable work, with a keyboard too. Reduced motion shows the finished state.
-7. **Truth.** Facts and quotes come from the material below or from this package. Never invent customers, reviews, numbers, prices or features. If a type needs something that does not exist, build it with content clearly marked 예시 and list it in your report.
+7. **Truth.** Facts and quotes come from the material below or from this package. Never invent customers, reviews, numbers, prices or features. If a type needs something that does not exist, build it with content clearly marked 예시 and list it in your report. The worries on the .naeil storm page are the one exception ([recorded here](README.md#naeil-storm-page)).
 8. **Sources.** Take layout ideas from the survey, never another site's text, images, logos or code.
 9. **Text.** Short, plain 해요체. Say what the reader gets.
 
@@ -86,7 +86,7 @@ The film, app screens and facts come from a prepared kit that is not in the repo
 - No “가입하세요” or “써 보세요”: only allowed accounts can enter.
 - One AI model plays every role: write “AI가 역할을 나눠 토론해요”, never “서로 다른 AI” or “여러 AI가 더 낫다”.
 - Give a number only with its condition. A single-run value is never “보통” or “평균”.
-- Car case: “가상 사례”, without a remark about translation. Report excerpts also keep “법률 자문이 아니에요”. The gallery's older drafts still carry the translation remark. The company's turns are “가상 회사의 답”.
+- Car case: “가상 사례”, without a remark about translation. Report excerpts also keep “법률 자문이 아니에요”. The gallery's older drafts still carry the translation remark. The company's turns are “가상 회사의 답”; the .naeil storm page only quotes the sentence, under “예를 들면”.
 
 ## Check
 

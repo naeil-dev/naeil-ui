@@ -324,6 +324,8 @@ for (const name of browsers) {
       assert.ok(await parts.nth(i).getByRole('heading', { level: i ? 2 : 1 }).first().isVisible(), id + ' heading');
     }
     assert.deepEqual((await parts.nth(sections.indexOf('hero-result')).getByRole('button', { expanded: false }).allInnerTexts()).map(flat), [pageText['hero-result'].sourceOpen, pageText['hero-result'].more].map(flat));
+    // A part without its note leaves nothing behind.
+    assert.equal(await page.locator('[data-showcase] :is(p, figcaption):empty').count(), 0, 'empty line');
     // Text, picture descriptions, control names and metadata are all in this language.
     const words = await page.evaluate(() => [document.title, document.querySelector('main').textContent,
       ...[...document.querySelectorAll('meta[content]')].map(m => m.content),

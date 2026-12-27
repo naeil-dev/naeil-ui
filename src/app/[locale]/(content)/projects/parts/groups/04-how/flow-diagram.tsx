@@ -18,7 +18,7 @@ interface FlowDiagramProps {
     middle?: { moderator: string; role: string };
     /** Name of the arrow that goes back. With it the middle shows the exchange: a question, an answer from each seat, and the question again. */
     again?: string;
-    note: string;
+    note?: string;
   };
   labels: { label: string };
   table: TableProps;
@@ -183,7 +183,7 @@ export function FlowDiagram({ text, labels, table }: FlowDiagramProps) {
       {text.captions && <div className={styles.flowCaptions}>
         {Object.entries(text.captions).map(([key, item]) => <div key={key}><h3>{item.title}</h3><p>{item.body}</p></div>)}
       </div>}
-      <Note>{text.note}</Note>
+      {text.note && <Note>{text.note}</Note>}
     </Section>
   );
 }
