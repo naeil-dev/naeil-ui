@@ -175,15 +175,17 @@ async function checkChoice(page, ui, films, requests) {
   const summary = page.locator('[data-showcase] summary');
   const pause = page.getByRole('button', { name: ui.pause });
   const unrequested = film => assert.deepEqual(requests.filter(path => path.startsWith(film.base + '.')), []);
-  // Linux WebKit's GStreamer backend can block pause() with an active cue
-  // while the MP4 is still buffering. Switching also pauses the outgoing film.
-  async function readyToPause() {
+  // Switch and pause mid-film, once playback and the visible cue agree after seeking.
+  // A streaming player need not report a buffered range covering the entire file.
+  async function playFromMiddle() {
     await pause.waitFor();
-    if (process.platform !== 'linux' || page.context().browser().browserType().name() !== 'webkit') return;
+    await video.evaluate(v => { v.currentTime = v.duration / 2; });
     await page.waitForFunction(() => {
       const v = document.querySelector('[data-showcase-video]');
-      return v.buffered.length && v.buffered.end(0) >= v.duration - 0.05;
-    });
+      const cue = v.textTracks[0].activeCues?.[0];
+      return !v.seeking && !v.paused && v.currentTime >= v.duration / 2 && cue &&
+        document.querySelector('[data-showcase-captions]')?.textContent === cue.text;
+    }, null, { timeout: 20000 });
   }
   // Compare document coordinates even if Playwright scrolls a control into view.
   const positions = () => page.evaluate(() => {
@@ -230,7 +232,7 @@ async function checkChoice(page, ui, films, requests) {
   films.slice(1).forEach(unrequested);
   await page.getByRole('button', { name: ui.soundOn }).click();
   await page.getByRole('button', { name: ui.captions }).click();
-  await readyToPause();
+  await playFromMiddle();
   const playing = await positions();
   await openList(0);
   films.slice(1).forEach(unrequested);
@@ -241,13 +243,14 @@ async function checkChoice(page, ui, films, requests) {
     const v = document.querySelector('[data-showcase-video]');
     return v.currentSrc.endsWith(src) && !v.paused && v.currentTime > 0 && v.textTracks[0].cues?.length;
   }, next.base + '.mp4', { timeout: 10000 });
+  assert.ok(await video.evaluate(v => v.currentTime < v.textTracks[0].cues[0].endTime), 'the next film starts on its first cue');
   assert.equal(await video.getAttribute('poster'), next.base + '.jpg');
   assert.equal(await video.locator('track').getAttribute('src'), next.base + '.vtt');
   assert.ok(await video.evaluate((v, length) => !v.muted && v.textTracks[0].mode === 'showing' && Math.abs(v.duration - length) < 0.05, next.length));
   assert.deepEqual(await video.evaluate(v => Array.from(v.textTracks[0].cues, cue => cue.text)), Object.values(next.transcript));
   const lines = () => page.locator('[data-showcase-controls] details p').evaluateAll(ps => ps.map(p => p.lastChild.textContent));
   assert.deepEqual(await lines(), Object.values(next.transcript));
-  await readyToPause();
+  await playFromMiddle();
   assert.deepEqual(await positions(), playing);
   await pause.click();
   await page.getByRole('button', { name: ui.play, exact: true }).waitFor();
