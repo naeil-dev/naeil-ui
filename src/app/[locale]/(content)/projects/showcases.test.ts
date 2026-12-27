@@ -6,7 +6,7 @@ import ja from "../../../../../messages/ja.json";
 import ko from "../../../../../messages/ko.json";
 import { stories, withPhrases } from "./co-storm-lab";
 import { stories as jevStories } from "./jev";
-import { showcaseLinks, showcases, showcaseSlugs, toVtt } from "./showcases";
+import { filmsFor, showcaseLinks, showcases, showcaseSlugs, toVtt, type FilmText, type Showcase, type ShowcaseCopy } from "./showcases";
 
 const dictionaries = { en, ko, ja };
 
@@ -90,12 +90,52 @@ describe("names of other companies and their models", () => {
   });
 });
 
-describe.each([["co-storm-lab", stories, 15], ["jev", jevStories, 10]] as const)("the film of %s", (slug, all, lines) => {
-  it.each(Object.entries(all))("serves %s captions that match the transcript", (locale, { transcript }) => {
-    const { media, video } = showcases[slug];
-    expect(Object.keys(transcript)).toHaveLength(lines);
-    expect(readFileSync(`public${media}/${locale}.vtt`, "utf8")).toBe(toVtt(transcript, video!.length));
+const pages: Record<string, Record<string, FilmText>> = { "co-storm-lab": stories, jev: jevStories };
+const credits = Object.values(showcases).flatMap(project => project.films?.flatMap(film => "model" in film ? [film.model] : []) ?? []);
+
+describe.each(showcaseSlugs)("films of %s", slug => {
+  const project = showcases[slug];
+  const editions = Object.entries(dictionaries).map(([locale, messages]) => {
+    const { ui, projects } = messages.site.showcase;
+    const card: ShowcaseCopy = projects[slug as keyof typeof projects];
+    return { locale, ui, card, text: pages[slug]?.[locale] ?? card };
   });
+
+  it("has distinct names and folders, each with at least one language", () => {
+    const films = project.films ?? [];
+    const ids = films.flatMap(film => "id" in film ? [film.id] : []);
+    expect(new Set(ids).size).toBe(ids.length);
+    if (films.length > 1) {
+      const names = films.flatMap(film => "model" in film ? [film.model.trim()] : []);
+      expect(new Set(names.filter(Boolean)).size).toBe(films.length);
+    }
+    for (const id of ids) {
+      expect(id).toMatch(/^[a-z0-9-]+$/);
+      expect(editions.some(({ text }) => text.transcripts?.[id])).toBe(true);
+    }
+  });
+
+  it.each(editions)("serves $locale captions for every available film and keeps credits out of the copy", ({ locale, ui, card, text }) => {
+    const copy = JSON.stringify([ui, card, text]).toLowerCase();
+    for (const name of credits) expect(copy).not.toContain(name.toLowerCase());
+    if (!project.films) return;
+    if (slug === "co-storm-lab" || slug === "jev") expect(Object.keys(text.transcript ?? {})).toHaveLength(slug === "jev" ? 10 : 15);
+    const films = filmsFor(project, locale, text);
+    expect(films[0].base).toBe(`${project.media}/${locale}`);
+    for (const { base, transcript, length } of films) {
+      expect(Object.keys(transcript).length).toBeGreaterThan(0);
+      for (const ext of ["mp4", "jpg"]) expect(existsSync(`public${base}.${ext}`)).toBe(true);
+      expect(readFileSync(`public${base}.vtt`, "utf8")).toBe(toVtt(transcript, length));
+    }
+  });
+});
+
+it("only offers the films with words in this language, best first", () => {
+  const film = { model: "A", length: 10 };
+  const project = { media: "/test", films: [film, { id: "b", model: "B", length: 20 }] } satisfies Showcase;
+  const transcript = { "0:00": "Start" };
+  expect(filmsFor(project, "en", { transcript }).map(f => f.model)).toEqual(["A"]);
+  expect(filmsFor(project, "ko", { transcript, transcripts: { b: transcript } }).map(f => f.base)).toEqual(["/test/ko", "/test/b/ko"]);
 });
 
 describe("colours of the pages", () => {

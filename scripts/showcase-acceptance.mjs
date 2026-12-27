@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { showcases, stamp } from '../src/app/[locale]/(content)/projects/showcases.ts';
+import { filmsFor, showcases, stamp } from '../src/app/[locale]/(content)/projects/showcases.ts';
 
 const slug = 'co-storm-lab';
 const locales = ['en', 'ko', 'ja'];
@@ -62,12 +62,13 @@ const check = async (name, fn) => {
   try { return await fn(); } catch (error) { report.failures.push({ name, error: String(error.message || error).slice(0, 2000) }); console.error('FAIL', name, error.message); }
 };
 
-async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference' }) {
+async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference', requests }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion });
   await context.addCookies([{ name: 'naeil_theme_v1', value: theme, url: base }]);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  if (requests) page.on('request', request => requests.push(new URL(request.url()).pathname));
   await page.goto(base + prefix(locale) + path);
   // Chrome can keep the MP4 request open for the entire looping film.
   // On that route wait for decoded media (or the error state) and loaded fonts.
@@ -166,6 +167,44 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   }
 }
 
+async function checkChoice(page, ui, films, requests) {
+  const video = page.locator('[data-showcase-video]');
+  const group = page.getByRole('radiogroup', { name: ui.filmBy });
+  const radios = group.getByRole('radio');
+  const chosen = () => group.getByRole('radio', { checked: true }).evaluateAll(items => items.map(item => item.labels[0].textContent));
+  assert.deepEqual(await group.locator('label').allTextContents(), films.map(f => f.model));
+  assert.deepEqual(await chosen(), [films[0].model]);
+  const unrequested = film => assert.deepEqual(requests.filter(path => path.startsWith(film.base + '.')), []);
+  films.slice(1).forEach(unrequested);
+  await page.getByRole('button', { name: ui.soundOn }).click();
+  await page.getByRole('button', { name: ui.captions }).click();
+  const position = () => video.evaluate(v => [Math.round(v.getBoundingClientRect().x + scrollX), Math.round(v.getBoundingClientRect().y + scrollY), v.offsetWidth, v.offsetHeight]);
+  const box = await position();
+  await radios.nth(1).click();
+  const next = films[1];
+  await page.waitForFunction(src => {
+    const v = document.querySelector('[data-showcase-video]');
+    return v.currentSrc.endsWith(src) && !v.paused && v.currentTime > 0 && v.textTracks[0].cues?.length;
+  }, next.base + '.mp4', { timeout: 10000 });
+  assert.deepEqual(await chosen(), [next.model]);
+  assert.equal(await video.getAttribute('poster'), next.base + '.jpg');
+  assert.equal(await video.locator('track').getAttribute('src'), next.base + '.vtt');
+  assert.ok(await video.evaluate((v, length) => !v.muted && v.textTracks[0].mode === 'showing' && Math.abs(v.duration - length) < 0.05, next.length));
+  assert.deepEqual(await video.evaluate(v => Array.from(v.textTracks[0].cues, cue => cue.text)), Object.values(next.transcript));
+  const lines = () => page.locator('[data-showcase-controls] details p').evaluateAll(ps => ps.map(p => p.lastChild.textContent));
+  assert.deepEqual(await lines(), Object.values(next.transcript));
+  assert.deepEqual(await position(), box);
+  await page.getByRole('button', { name: ui.pause }).click();
+  await radios.nth(1).press('ArrowLeft');
+  await page.getByRole('button', { name: ui.playVideo }).waitFor({ timeout: 5000 });
+  assert.deepEqual(await chosen(), [films[0].model]);
+  assert.equal(await video.getAttribute('src'), films[0].base + '.mp4');
+  assert.equal(await video.locator('track').getAttribute('src'), films[0].base + '.vtt');
+  assert.deepEqual(await lines(), Object.values(films[0].transcript));
+  assert.ok(await video.evaluate(v => v.paused && !v.muted && v.textTracks[0].mode === 'showing'));
+  films.slice(2).forEach(unrequested);
+}
+
 async function axe(page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target.join(' ')).slice(0, 5) }));
@@ -203,7 +242,18 @@ for (const name of browsers) {
   }
 
   for (const target of pages) for (const locale of locales) {
-    const ui = messages[locale].ui, { length } = showcases[target.slug].video;
+    const ui = messages[locale].ui, films = filmsFor(showcases[target.slug], locale, read(target.slug, locale));
+    const [{ length }] = films;
+    if (films.length > 1) await check(`${name} choice ${target.tag}${locale}`, async () => {
+      const requests = [];
+      const { context, page, errors } = await open(browser, { locale, width: 1440, theme: 'light', path: target.path, requests });
+      try {
+        if (await page.locator('[data-showcase-video]').evaluate(v => v.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
+          await checkChoice(page, ui, films, requests);
+          assert.deepEqual(errors, []);
+        }
+      } finally { await context.close(); }
+    });
     await check(`${name} video ${target.tag}${locale}`, async () => {
       const { context, page, errors } = await open(browser, { locale, width: 1440, theme: 'light', path: target.path });
       const cueCount = Object.keys(read(target.slug, locale).transcript).length;
@@ -333,10 +383,26 @@ for (const name of browsers) {
     // A part without its note leaves nothing behind.
     assert.equal(await page.locator('[data-showcase] :is(p, figcaption):empty').count(), 0, 'empty line');
     // Text, picture descriptions, control names and metadata are all in this language.
+    const films = filmsFor(showcases[target.slug], locale, read(target.slug, locale));
+    const names = films.length > 1 ? films.map(f => f.model) : [];
+    const radios = page.locator('[data-film-choice] label');
+    assert.deepEqual(await radios.allTextContents(), names);
+    if (width === 390) assert.ok(await radios.evaluateAll(items => items.every(item =>
+      item.offsetWidth >= 44 && item.offsetHeight >= 44 && item.offsetTop === items[0].offsetTop)));
+    for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]'])
+      assert.equal(new URL(await page.locator(selector).getAttribute('content')).pathname, films[0].base + '.jpg');
     const words = await page.evaluate(() => [document.title, document.querySelector('main').textContent,
       ...[...document.querySelectorAll('meta[content]')].map(m => m.content),
       ...[...document.querySelectorAll('main *')].flatMap(e => ['alt', 'aria-label', 'title', 'label'].map(a => e.getAttribute(a) ?? ''))]);
     assert.deepEqual(words.filter(word => foreign[locale].test(word)), [], 'another language');
+    // Only the exact radio labels may name a film maker, even in hidden text or accessible names.
+    words[1] = await page.locator('main').evaluate(main => {
+      const copy = main.cloneNode(true);
+      copy.querySelectorAll('[data-film-choice] label').forEach(item => item.remove());
+      return copy.textContent;
+    });
+    for (const project of Object.values(showcases)) for (const film of project.films ?? [])
+      if (film.model) assert.ok(!flat(words.join(' ')).toLowerCase().includes(flat(film.model).toLowerCase()), 'film maker outside the choice');
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'])
       assert.equal(await page.locator(selector).getAttribute('content'), target.slug === slug ? pageText['hero-video'].body : messages[locale].projects[target.slug].subline, selector);
     await page.locator('[data-showcase] summary').click(); // measure the transcript as people read it, open
@@ -381,6 +447,11 @@ for (const name of browsers) {
     const title = await page.locator('[data-showcase] h1').boundingBox();
     const film = await page.locator('[data-showcase-video]').boundingBox();
     assert.ok(title.y >= 0 && title.y + title.height <= film.y && film.y + film.height * 0.9 <= 900);
+    if (names.length) {
+      const choice = await page.locator('[data-film-choice]').boundingBox();
+      const tools = await page.locator('[data-showcase-controls]:has(summary)').boundingBox();
+      assert.ok(choice.y >= film.y + film.height - 1 && choice.y + choice.height <= Math.min(tools.y, width === 390 ? 844 : 900));
+    }
     if (target.slug === 'jev') {
       const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => ({ src: i.getAttribute('src'), end: i.closest('[data-kind]').getBoundingClientRect().bottom })));
       assert.ok(app.length === 3 && app.every(({ src }) => src.includes('-dark.')), 'three dark pictures on the night band');

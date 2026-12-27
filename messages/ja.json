@@ -222,6 +222,7 @@
         "soundOff": "消音",
         "captions": "字幕",
         "transcript": "動画の内容を読む",
+        "filmBy": "動画を作ったAI",
         "playVideo": "紹介動画を再生",
         "video": "{name} 紹介動画",
         "captionsLabel": "日本語字幕",

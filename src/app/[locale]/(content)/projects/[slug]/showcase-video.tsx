@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Captions, ChevronDown, Pause, Play, TextAlignStart, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { stamp } from "../showcases";
+import { stamp, transcriptLines, type filmsFor } from "../showcases";
 import styles from "./showcase.module.css";
 
 export interface ShowcaseVideoProps {
-  src: string;
-  poster: string;
-  captions: string;
+  films: ReturnType<typeof filmsFor>;
   /** While captions are on, show them in a strip under the film instead of over it. Fullscreen keeps the browser's own. */
   captionsBelow?: boolean;
   locale: string;
-  length: number;
-  lines: [number, string][];
   labels: {
+    filmBy: string;
     video: string; play: string; pause: string; soundOn: string; soundOff: string;
     captions: string; captionsLabel: string; transcript: string; playVideo: string; error: string;
     /** A few words beside the play control, such as the length. */
@@ -31,7 +28,11 @@ function keepNames(line: string, locale: string) {
 }
 
 // Muted looping autoplay. Under reduced motion the poster stays with a play button.
-export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, locale, length, lines, labels }: ShowcaseVideoProps) {
+export function ShowcaseVideo({ films, captionsBelow = false, locale, labels }: ShowcaseVideoProps) {
+  const group = useId();
+  const [index, setIndex] = useState(0);
+  const { base, transcript, length } = films[index];
+  const switching = useRef<{ play: boolean; captions: boolean } | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -40,6 +41,18 @@ export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, lo
   const [full, setFull] = useState(false);
   const [cover, setCover] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  function choose(value: number) {
+    const player = video.current!;
+    const play = !player.paused;
+    switching.current = { play, captions: captionsOn };
+    player.pause();
+    setPlaying(false);
+    setCover(!play);
+    setFailed(false);
+    setLine("");
+    setIndex(value);
+  }
 
   useEffect(() => {
     const player = video.current!;
@@ -50,10 +63,12 @@ export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, lo
     const onTracks = () => setCaptionsOn(tracks[0]?.mode === "showing");
     motion.addEventListener("change", onMotion);
     tracks.addEventListener("change", onTracks);
-    if (motion.matches) reduce();
-    else player.play().catch(() => { if (player.paused) setCover(true); });
+    const previous = switching.current;
+    if (previous) tracks[0].mode = previous.captions ? "showing" : "disabled";
+    if (previous ? !previous.play : motion.matches) reduce();
+    else player.play().catch(() => { if (player === video.current && player.paused) setCover(true); });
     return () => { motion.removeEventListener("change", onMotion); tracks.removeEventListener("change", onTracks); };
-  }, []);
+  }, [base]);
 
   // The track stays "showing", so the browser's own captions menu and this strip agree; CSS hides the drawn cue.
   useEffect(() => {
@@ -74,7 +89,7 @@ export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, lo
       player.removeEventListener("webkitbeginfullscreen", onPhone);
       player.removeEventListener("webkitendfullscreen", onPhone);
     };
-  }, [captionsBelow]);
+  }, [base, captionsBelow]);
 
   function toggle() {
     const player = video.current!;
@@ -101,10 +116,11 @@ export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, lo
     <div className={styles.film} data-captions-below={strip || undefined}>
       <div className={styles.screen} data-cue-hidden={captionsBelow && !full || undefined}>
         <video
+          key={base}
           ref={video}
           aria-label={labels.video}
-          poster={poster}
-          src={src}
+          poster={`${base}.jpg`}
+          src={`${base}.mp4`}
           muted={muted}
           loop
           playsInline
@@ -117,16 +133,31 @@ export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, lo
           onVolumeChange={event => setMuted(event.currentTarget.muted || event.currentTarget.volume === 0)}
           onError={() => setFailed(true)}
         >
-          <track kind="captions" label={labels.captionsLabel} srcLang={locale} src={captions} />
+          <track kind="captions" label={labels.captionsLabel} srcLang={locale} src={`${base}.vtt`} />
         </video>
         {cover && !failed && (
           <button type="button" className={`${styles.start} ui-focus`} onClick={toggle} data-showcase-controls="">
-            <span><Play fill="currentColor" size={18} aria-hidden />{labels.playVideo}<b>{stamp(length)}</b></span>
+            <span><Play fill="currentColor" size={18} aria-hidden />{labels.playVideo}<b>{stamp(Math.round(length))}</b></span>
           </button>
         )}
         {failed && <p role="alert" className={styles.error}>{labels.error}</p>}
       </div>
       {strip && <p className={styles.strip} data-showcase-captions=""><span>{keepNames(line, locale)}</span></p>}
+      {films.length > 1 && (
+        <div className={styles.choice} data-film-choice="">
+          <span id={group}>{labels.filmBy}</span>
+          <div role="radiogroup" aria-labelledby={group}>
+            {films.map((film, i) => (
+              <Button key={film.base} variant={i === index ? "default" : "ghost"} size="sm" asChild>
+                <label>
+                  <input type="radio" name={group} value={film.base} checked={i === index} onChange={() => choose(i)} />
+                  {film.model}
+                </label>
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className={styles.tools} data-showcase-controls="">
         {!failed && (
           <div className={styles.mediaButtons}>
@@ -146,12 +177,14 @@ export function ShowcaseVideo({ src, poster, captions, captionsBelow = false, lo
         )}
         <details className={styles.transcript}>
           <summary className="ui-focus"><TextAlignStart size={18} aria-hidden />{labels.transcript}<ChevronDown size={16} aria-hidden /></summary>
-          {lines.map(([at, line]) => (
-            <p key={at}>
-              <time>{stamp(at)}</time>
-              <span>{keepNames(line, locale)}</span>
-            </p>
-          ))}
+          <div key={base} className={styles.lines} tabIndex={films.length > 1 ? 0 : undefined}>
+            {transcriptLines(transcript).map(([at, line]) => (
+              <p key={at}>
+                <time>{stamp(at)}</time>
+                <span>{keepNames(line, locale)}</span>
+              </p>
+            ))}
+          </div>
         </details>
       </div>
     </div>

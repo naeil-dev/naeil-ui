@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/site-link";
 import { locales, type Locale } from "@/i18n/config";
 import { siteMetadata } from "@/lib/site-metadata";
-import { showcaseCatalog, showcaseSlugs, transcriptLines } from "../showcases";
+import { filmsFor, showcaseCatalog, showcaseSlugs, type FilmText } from "../showcases";
 import { ShowcaseVideo } from "./showcase-video";
 import { stories as stormStories } from "../co-storm-lab";
 import { stories as jevStories } from "../jev";
@@ -22,7 +22,7 @@ export function generateStaticParams() {
 interface OwnPage {
   /** For search results and shared links, instead of the subline of the card. */
   description?: string;
-  film?: { transcript: Record<string, string> };
+  film: FilmText;
   sections: (film: ReactNode) => ReactNode;
 }
 
@@ -30,11 +30,11 @@ interface OwnPage {
 function ownPage(slug: string, locale: Locale): OwnPage | undefined {
   if (slug === "co-storm-lab") {
     const story = stormStories[locale];
-    return { description: story.page["hero-video"].body, film: { transcript: story.transcript }, sections: film => <CoStormPage locale={locale} story={story} film={film} /> };
+    return { description: story.page["hero-video"].body, film: story, sections: film => <CoStormPage locale={locale} story={story} film={film} /> };
   }
   if (slug === "jev") {
     const story = jevStories[locale];
-    return { film: { transcript: story.transcript }, sections: film => <JevPage locale={locale} story={story} film={film} /> };
+    return { film: story, sections: film => <JevPage locale={locale} story={story} film={film} /> };
   }
 }
 
@@ -47,8 +47,14 @@ async function load(params: Params) {
 }
 
 export async function generateMetadata({ params }: { params: Params }) {
-  const { locale, slug, showcase: { copy }, own } = await load(params);
-  return siteMetadata({ locale, path: `/projects/${slug}`, title: copy.name, description: own?.description ?? copy.subline });
+  const { locale, slug, showcase: { copy, media, films }, own } = await load(params);
+  const metadata = await siteMetadata({ locale, path: `/projects/${slug}`, title: copy.name, description: own?.description ?? copy.subline });
+  if (films && metadata.openGraph?.url) {
+    const images = [new URL(`${media}/${locale}.jpg`, metadata.openGraph.url)];
+    metadata.openGraph.images = images;
+    metadata.twitter = { ...metadata.twitter, images };
+  }
+  return metadata;
 }
 
 /** Keep each comma-separated phrase of the promise on one line where it fits. */
@@ -59,19 +65,18 @@ function phrases(text: string) {
 }
 
 export default async function ShowcasePage({ params }: { params: Params }) {
-  const { locale, showcase: { media, video, copy }, t, own } = await load(params);
+  const { locale, showcase, t, own } = await load(params);
   setRequestLocale(locale);
 
-  const film = video && (
+  const { copy } = showcase;
+  const films = filmsFor(showcase, locale, own?.film ?? copy);
+  const film = films.length > 0 && (
     <ShowcaseVideo
-      src={`${media}/${locale}.mp4`}
-      poster={`${media}/${locale}.jpg`}
-      captions={`${media}/${locale}.vtt`}
+      films={films}
       captionsBelow={!!own}
       locale={locale}
-      length={Math.round(video.length)}
-      lines={transcriptLines(own?.film?.transcript ?? copy.transcript ?? {})}
       labels={{
+        filmBy: t("ui.filmBy"),
         video: t("ui.video", { name: copy.name }), play: t("ui.play"), pause: t("ui.pause"),
         soundOn: t("ui.soundOn"), soundOff: t("ui.soundOff"), captions: t("ui.captions"),
         captionsLabel: t("ui.captionsLabel"), transcript: t("ui.transcript"),

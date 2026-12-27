@@ -48,8 +48,8 @@ function ProjectsContent() {
       <PageHeader title={t("projects.title")} description={t("projects.subtitle")} />
 
       <div className="grid gap-4">
-        {showcaseCatalog(projectCopy).map(({ slug, media, video, copy }) => (
-          <ShowcaseCard key={slug} slug={slug} poster={`${media}/${locale}.jpg`} length={video && Math.round(video.length)} copy={copy} />
+        {showcaseCatalog(projectCopy).map(({ slug, media, films, copy }) => (
+          <ShowcaseCard key={slug} slug={slug} poster={`${media}/${locale}.jpg`} length={films && Math.round(films[0].length)} copy={copy} />
         ))}
         {PROJECTS.map((project) => (
           <Link key={project.name} href={project.href}>

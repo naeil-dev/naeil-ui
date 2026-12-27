@@ -3,7 +3,13 @@
 // A project with its own page keeps that page's text beside it, see co-storm-lab/.
 // The transcript is keyed by its "m:ss" start time.
 
-export interface ShowcaseCopy {
+export interface FilmText {
+  transcript: Record<string, string>;
+  /** A film is available in this language when it has a transcript here. */
+  transcripts?: Record<string, Record<string, string>>;
+}
+
+export interface ShowcaseCopy extends Partial<FilmText> {
   name: string;
   promise: string;
   subline: string;
@@ -11,8 +17,6 @@ export interface ShowcaseCopy {
   access: string;
   /** One short line for the home cards and the site menus. */
   menu?: string;
-  /** Film transcript of a project without its own page. */
-  transcript?: Record<string, string>;
 }
 
 export interface Showcase {
@@ -20,22 +24,32 @@ export interface Showcase {
   menu?: { iconSrc?: string; descriptionKey?: "menu" };
   /** Public folder holding `<locale>.mp4`, `<locale>.jpg` (poster) and `<locale>.vtt`. */
   media?: string;
-  /** Length in seconds, the same in every language. */
-  video?: { length: number };
+  /** Best first, in the media folder itself. Only a single film may omit its credit. */
+  films?: [{ length: number }] | [{ model: string; length: number }, ...{ id: string; model: string; length: number }[]];
 }
 
 export const showcases: Record<string, Showcase> = {
   "co-storm-lab": {
     media: "/images/projects/co-storm-lab",
     menu: { iconSrc: "/images/jellyfish.png", descriptionKey: "menu" },
-    video: { length: 59.9 },
+    films: [{ model: "Opus 5.6", length: 59.9 }],
   },
   jev: {
     media: "/images/projects/jev",
     menu: { descriptionKey: "menu" },
-    video: { length: 47.67 },
+    films: [{ length: 47.67 }],
   },
 };
+
+export function filmsFor({ films, media }: Showcase, locale: string, text: Partial<FilmText>) {
+  return (films ?? []).flatMap(film => {
+    const id = "id" in film ? film.id : "";
+    const transcript = id ? text.transcripts?.[id] : text.transcript;
+    if (!transcript) return [];
+    const base = id ? `${media}/${id}/${locale}` : `${media}/${locale}`;
+    return [{ base, model: "model" in film ? film.model : "", length: film.length, transcript }];
+  });
+}
 
 export const showcaseSlugs = Object.keys(showcases);
 

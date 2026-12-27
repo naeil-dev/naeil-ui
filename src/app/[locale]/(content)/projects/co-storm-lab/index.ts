@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { FilmText } from "../showcases";
 import { pairs } from "../parts/shared/media";
 import moderator from "../parts/shared/media/face-moderator.svg";
 import regulation from "../parts/shared/media/face-regulation.svg";
@@ -11,7 +12,7 @@ import ja from "./ja.json";
 import en from "./en.json";
 
 /** One language: the visible text and the labels by part id, and the film transcript. */
-export type Story = typeof ko;
+export type Story = Pick<typeof ko, "page" | "labels"> & FilmText;
 
 export const stories: Record<Locale, Story> = { en, ko, ja };
 

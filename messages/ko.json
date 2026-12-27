@@ -222,6 +222,7 @@
         "soundOff": "소리 끄기",
         "captions": "자막",
         "transcript": "영상 내용 읽기",
+        "filmBy": "영상을 만든 AI",
         "playVideo": "소개 영상 재생",
         "video": "{name} 소개 영상",
         "captionsLabel": "한국어 자막",
