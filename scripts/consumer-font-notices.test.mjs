@@ -25,8 +25,8 @@ test("consumer font notices stay in fixture output when Vite closes from another
       ["vite", "@tailwindcss/vite"].map(name =>
         [name, manifest.dependencies?.[name] ?? manifest.devDependencies[name]]),
     );
-    writeFileSync(join(fixture, "package.json"), JSON.stringify({ private: true, type: "module", dependencies }));
-    execFileSync("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock=false"], { cwd: fixture, stdio: "inherit" });
+    writeFileSync(join(fixture, "package.json"), JSON.stringify({ private: true, type: "module", dependencies, overrides: manifest.overrides }));
+    execFileSync("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock=false", `--before=${new Date(Date.now() - 7 * 864e5).toISOString()}`], { cwd: fixture, stdio: "inherit" });
     mkdirSync(join(fixture, "node_modules/@naeil/ui"), { recursive: true });
     cpSync(new URL("../licenses/", import.meta.url), join(fixture, "node_modules/@naeil/ui/licenses"), { recursive: true });
     // The real repository caller also has these fonts installed. Reproduce

@@ -36,10 +36,10 @@ for (const framework of ["vite", "next"] as const) {
   const version = (name:string) => JSON.parse(readFileSync(join("node_modules",name,"package.json"),"utf8")).version;
   for(const name of ["react","react-dom"]) pkg.dependencies[name] = version(name);
   const runtime = Object.keys(JSON.parse(readFileSync("package.json","utf8")).dependencies);
-  pkg.overrides = Object.fromEntries([...runtime,"react","react-dom"].map(name=>[name,version(name)]));
+  pkg.overrides = {...Object.fromEntries([...runtime,"react","react-dom"].map(name=>[name,version(name)])), ...pkg.overrides};
   writeFileSync(join(cwd,"package.json"),JSON.stringify(pkg,null,2));
   // Retain the generated lock as part of the receipt, use exact same lock for a rerun.
-  run(cwd,"npm",["install","--ignore-scripts","--no-audit","--no-fund"],`${framework}-install.log`);
+  run(cwd,"npm",["install","--ignore-scripts","--no-audit","--no-fund",`--before=${new Date(Date.now() - 7 * 864e5).toISOString()}`],`${framework}-install.log`);
   writeFileSync(join(cwd,"globals.css"),'@import "tailwindcss"; @import "@naeil/ui/theme.css"; @import "@naeil/ui/components.css"; @source "./node_modules/@naeil/ui/dist";');
   if(framework === "next") {
     cpSync(join(source,"tsconfig.json"),join(cwd,"tsconfig.json"));

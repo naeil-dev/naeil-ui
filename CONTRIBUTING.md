@@ -16,6 +16,15 @@ Keep numeric foundations in `src/tokens/*.json`, regenerate using `pnpm build:to
 
 For package behavior changes, run `pnpm test`, `pnpm lint`, `pnpm check:contrast`, `pnpm build:pkg`, `pnpm check:package`, `pnpm build:storybook`, and `pnpm test:browser`. Install the configured engines with `pnpm exec playwright install chromium firefox webkit` when needed. Local Firefox currently fails at launch with `Could not find profile folder`; run available Chromium/WebKit locally and retain the Firefox CI path without claiming a local pass. Inspect the actual affected Storybook compositions in light/dark themes and relevant languages/viewports. Record manual, unverified, and inherited findings separately. Scope checks to the change for documentation-only fixes.
 
+The packed-consumer installs (`check:package`, `ci-paint`, `consumer-font-notices.test.mjs`, `measure-ui-bundles.ts`) have no lockfile, so they pass npm `--before` and accept only third-party releases at least seven days old. If a fixture needs a younger release for an urgent security fix, npm stops with `ETARGET` and names the package. Exempt only that release: use its registry tarball URL in `examples/react/package.json` and `scripts/fixtures/next/package.json`, link the advisory in the PR, and remove it once the release is seven days old. Every other package still waits, including the exempted release's own dependencies, which need their own entry if they are also young. Do not drop `--before` or retry without it.
+
+```jsonc
+// Direct dependency of the fixture: replace its range.
+"dependencies": { "PKG": "https://registry.npmjs.org/PKG/-/PKG-1.2.3.tgz" }
+// Dependency of another package (for a scoped one: .../@scope/name/-/name-1.2.3.tgz).
+"overrides": { "PKG": "https://registry.npmjs.org/PKG/-/PKG-1.2.3.tgz" }
+```
+
 For workflow helper edits run the relevant tests in `skills/frontend-reference-workflow/tests/`; see [tooling setup](docs/design/frontend-tooling.md). Attribute adopted code and preserve required license notices. Do not include credentials, personal absolute paths, private session identifiers, or inaccessible local evidence links in public documentation.
 
 Chrome fixture tests and the standalone navigation sample share `NAEIL_UI_FIXTURE_PORT`; its default is defined in [`scripts/chrome-fixture-config.ts`](scripts/chrome-fixture-config.ts). For concurrent runs, choose a different port for each run. See the [fixture test commands](docs/package-release.md#checks) for fixture-only runs and output isolation.

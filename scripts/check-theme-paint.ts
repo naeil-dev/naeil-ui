@@ -157,7 +157,7 @@ try {
       }
       cpSync("scripts/fixtures/theme-paint/next/globals.css", join(cwd, "globals.css"));
     }
-    run(cwd, "npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock=false"], `${framework}-install`);
+    run(cwd, "npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock=false", `--before=${new Date(Date.now() - 7 * 864e5).toISOString()}`], `${framework}-install`);
     run(cwd, "npm", next ? ["run", framework === "webpack" ? "build" : "build:turbopack"] : ["exec", "vite", "build"], framework);
     const port = await freePort(), url = `http://127.0.0.1:${port}/`;
     const server = spawn(process.execPath, next ? [join(cwd, "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)] : [join(cwd, "node_modules/vite/bin/vite.js"), "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], { cwd, stdio: "ignore" });
