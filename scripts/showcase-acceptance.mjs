@@ -143,7 +143,8 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   assert.deepEqual(await paths(cards), expected, 'home projects');
   assert.equal(await page.locator(`[data-naeil-footer] a[href="${root}/projects"]`).count(), 1);
   await page.evaluate(() => document.fonts.ready);
-  await cards.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  // On a phone the last picture is still below the window; Firefox cannot decode a lazy picture before it loads.
+  await cards.locator('img').evaluateAll(images => Promise.all(images.map(img => { img.loading = 'eager'; return img.decode(); })));
   for (const [i, key] of slugs.entries()) {
     const card = cards.nth(i);
     const project = messages[locale].projects[key];
@@ -423,7 +424,7 @@ for (const name of browsers) {
         await page.waitForFunction(a => a === document.activeElement && a.checkVisibility({ opacityProperty: true }), await link.elementHandle());
         await page.keyboard.press('Enter');
       }
-      await page.waitForURL(url => url.href.startsWith(new URL(href, base).href));
+      await page.waitForURL(new URL(href, base).href); // the whole address: /projects/jev also starts with /projects
       await page.goto(base + prefix(locale) + target.path, { waitUntil: 'load' });
     }
     assert.deepEqual(errors, []);

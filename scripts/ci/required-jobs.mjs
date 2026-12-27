@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const requiredNames = ['package-and-site', ...['chromium', 'firefox', 'webkit'].flatMap(browser =>
+export const requiredNames = ['package-and-site', 'showcase', ...['chromium', 'firefox', 'webkit'].flatMap(browser =>
   ['other', 'pairs-1', 'pairs-2', 'pairs-3'].map(suite => `storybook-and-browser (${browser}, ${suite})`))];
 
 export function requireSuccess(jobs) {
@@ -14,5 +14,5 @@ export function requireSuccess(jobs) {
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   requireSuccess(JSON.parse(readFileSync(0, 'utf8')).jobs);
-  console.log('All 13 required jobs succeeded in this run.');
+  console.log('All 14 required jobs succeeded in this run.');
 }

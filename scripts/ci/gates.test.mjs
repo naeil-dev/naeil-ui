@@ -5,7 +5,7 @@ import { requireSuccess, requiredNames } from './required-jobs.mjs';
 
 test('requires every named result and rejects omissions, duplicates and non-success conclusions', () => {
   const jobs = requiredNames.map(name => ({name, status: 'completed', conclusion: 'success'}));
-  assert.equal(jobs.length, 13);
+  assert.equal(jobs.length, 14);
   requireSuccess(jobs);
   for (const job of jobs) {
     assert.throws(() => requireSuccess(jobs.filter(j => j !== job)));
