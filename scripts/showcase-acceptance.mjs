@@ -57,11 +57,31 @@ const flat = text => text.replace(/[\s\u200b]+/g, '');
 const leaves = value => typeof value === 'string' ? [value] : Object.values(value).flatMap(leaves);
 
 const report = { base, startedAt: new Date().toISOString(), browsers: {}, failures: [] };
+function finish() {
+  report.finishedAt = new Date().toISOString();
+  writeFileSync(join(evidence, 'report.json'), JSON.stringify(report, null, 2));
+  server?.kill();
+}
+
+// Some Playwright calls have no deadline. A rejected promise alone would leave
+// the stuck browser running, so save the evidence and stop the process on timeout.
+const timeoutMs = 120_000;
+async function withTimeout(name, fn) {
+  const timer = setTimeout(() => {
+    const error = `Timed out after ${timeoutMs} ms`;
+    report.failures.push({ name, error });
+    console.error('FAIL', name, error);
+    finish();
+    process.exit(1);
+  }, timeoutMs);
+  try { return await fn(); } finally { clearTimeout(timer); }
+}
+
 const only = new RegExp(process.env.SHOWCASE_ONLY || '');
 const check = async (name, fn) => {
   if (!only.test(name)) return;
   console.log('START', name);
-  try { return await fn(); } catch (error) { report.failures.push({ name, error: String(error.message || error).slice(0, 2000) }); console.error('FAIL', name, error.message); }
+  try { return await withTimeout(name, fn); } catch (error) { report.failures.push({ name, error: String(error.message || error).slice(0, 2000) }); console.error('FAIL', name, error.message); }
 };
 
 async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference', requests }) {
@@ -592,9 +612,12 @@ for (const name of browsers) {
       } else {
         await link.focus();
         await page.waitForFunction(a => a === document.activeElement && a.checkVisibility({ opacityProperty: true }), await link.elementHandle());
-        await page.keyboard.press('Enter');
+        // Enter activates the link on keydown. Keep keyup out of the navigation
+        // window where WebKit can stall in Input.dispatchKeyEvent.
+        await page.keyboard.down('Enter');
       }
       await page.waitForURL(new URL(href, base).href); // the whole address: /projects/jev also starts with /projects
+      if (way === 'keyboard') await page.keyboard.up('Enter');
       await page.goto(base + prefix(locale) + target.path, { waitUntil: 'load' });
     }
     assert.deepEqual(errors, []);
@@ -613,11 +636,9 @@ for (const name of browsers) {
       }
     });
   }
-  await browser.close();
+  await withTimeout(`${name} browser.close`, () => browser.close());
 }
 
-report.finishedAt = new Date().toISOString();
-writeFileSync(join(evidence, 'report.json'), JSON.stringify(report, null, 2));
-server?.kill();
+finish();
 console.log(JSON.stringify({ evidence, failures: report.failures.length, browsers: Object.fromEntries(Object.entries(report.browsers).map(([k, v]) => [k, { version: v.version, video: v.video, text: v.text }])) }, null, 1));
 assert.equal(report.failures.length, 0, `${report.failures.length} showcase checks failed; see ${evidence}/report.json`);
