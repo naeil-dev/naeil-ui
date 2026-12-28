@@ -32,6 +32,10 @@ export default createNaeilLocaleProxy({
   service: "main",
   protocol,
   async authorize({ request, route }) {
+    // Public reads render from the visitor's cookie. Actions still run the full gate.
+    if (!route.route.protected && route.logicalPath !== "/login" &&
+        (request.method === "GET" || request.method === "HEAD")) return { access: "allowed" };
+
     const { response, user, unavailable } = await updateSession(request);
     const cookiesFrom = response;
     const requestHeaders = new Headers(request.headers);

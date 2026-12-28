@@ -5,24 +5,52 @@ import { useSiteState, useSiteSession, useSiteStore } from "./site-session-state
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import Link from "next/link";
-import { assertLocale, localePath } from "@/naeil-locale";
+import { assertLocale, localePath, resolveLocaleUrl } from "@/naeil-locale";
+import { AUTH_FETCH_TIMEOUT_MS } from "@/lib/supabase/fetch";
 import { useReturnLocation } from "./use-return-location";
 import { NaeilHeaderAccountControl, type NaeilHeaderAccount, type NaeilHeaderLocale } from "@/naeil-locale/chrome";
 import { clearLocalSession, logout } from "@/app/[locale]/login/actions";
 
 interface AuthUser {
-  id: string;
+  id?: string;
   name?: string;
   email?: string;
 }
 
 /** Call above the header: Navigation renders its auth slot in two locations. */
-export function useHeaderAccount(user: AuthUser | null, sessionPresent = false): NaeilHeaderAccount {
+export function useHeaderAccount(initialUser: AuthUser | null, sessionPresent = false, checkSession = false): NaeilHeaderAccount {
   const locale = useLocale() as NaeilHeaderLocale;
   const returnLocation = useReturnLocation();
   const t = useTranslations("site.auth");
   const store = useSiteStore();
-  useSiteSession(user?.id ?? (sessionPresent ? undefined : null));
+  // Root state survives locale remounts and soft navigation for this document.
+  const [checked, , check] = useSiteState<"pending" | AuthUser | null | undefined>("public-account", undefined);
+  useEffect(() => {
+    if (!checkSession || check.get() !== undefined) return;
+    check.set("pending");
+    // Start the deadline inside the lock. The route can refresh and then
+    // look up the user, each with its own transport timeout.
+    const verify = async () => {
+      if (!check.active) return;
+      const response = await fetch("/api/session", {
+        mode: "same-origin", cache: "no-store", headers: { "x-site-session": "check" },
+        signal: AbortSignal.timeout(2 * AUTH_FETCH_TIMEOUT_MS + 5000),
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (!check.active) return;
+      check.set(result.user);
+      const route = resolveLocaleUrl("main", window.location.pathname);
+      if (result.mustChange && route.kind === "ui" && !route.route.protected) {
+        window.location.replace(localePath("main", "/login/change-password", route.locale));
+      }
+    };
+    // The next tab sends the cookies stored by the preceding response.
+    const pending = navigator.locks ? navigator.locks.request("naeil-session-check", verify) : verify();
+    void pending.catch(() => { /* Keep the displayed account on transport failure. */ });
+  }, [checkSession, check]);
+  const user = checkSession && checked !== undefined && checked !== "pending" ? checked : initialUser;
+  useSiteSession(user?.id ?? (user || sessionPresent ? undefined : null));
   const [state, setState, request] = useSiteState<{ busy: boolean; error: "remote" | "local" | null }>("account-request", { busy: false, error: null });
   const signOut = useCallback(async (local: boolean) => {
     if (!request.active || request.get().busy) return;

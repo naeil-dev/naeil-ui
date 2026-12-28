@@ -4,6 +4,7 @@
       "feat/public-ui-readiness": false
     }
   },
+  "regions": ["hnd1"],
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile --prod=false",
   "buildCommand": "pnpm build --webpack"

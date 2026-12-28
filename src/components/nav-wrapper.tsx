@@ -12,17 +12,18 @@ import { useHeaderAccount } from "./auth-slot";
 
 interface NavWrapperProps {
   children: React.ReactNode;
-  user: { id: string; name?: string; email?: string } | null;
+  checkSession?: boolean;
+  user: { id?: string; name?: string; email?: string } | null;
   sessionPresent?: boolean;
   translatedBlogLocales?: Record<string, NaeilLocale[]>;
 }
 
-export function NavWrapper({ user, sessionPresent = false, translatedBlogLocales = {}, children }: NavWrapperProps) {
+export function NavWrapper({ user, checkSession, sessionPresent = false, translatedBlogLocales = {}, children }: NavWrapperProps) {
   const pathname = usePathname();
   const locale = useLocale() as NaeilLocale;
   const controller = useLocaleController();
   const t = useTranslations("naeil.locale");
-  const account = useHeaderAccount(user, sessionPresent);
+  const account = useHeaderAccount(user, sessionPresent, checkSession);
   const projectCopy = useTranslations("site.showcase.projects");
   const projectLinks = showcaseLinks(projectCopy);
   return <SiteShowcases.Provider value={projectLinks}>

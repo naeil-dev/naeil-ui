@@ -35,11 +35,19 @@ const languageFixture = acceptanceEnabled ? prepareSiteLanguageFixture(privateDi
 const privateConfig = join(privateDir, 'invite.json');
 writeFileSync(privateConfig, JSON.stringify({siteOrigin: origin, supabaseUrl: authOrigin, anonKey:'fixture-anon', serviceRoleKey:'fixture-service'}), {mode:0o600});
 const user = {id:'20000000-0000-4000-8000-000000000002', email:'account@example.test', user_metadata:{full_name:'Integration Account'}, app_metadata:{}, aud:'authenticated', role:'authenticated', created_at:'2026-01-01T00:00:00Z'};
+let stalled = false, stalledRequests = 0, refreshes = 0;
 let outage = false;
 let expired = false;
 let authUser = user;
 const logouts = [];
 const auth = createServer((req, res) => {
+  if (stalled) { stalledRequests++; return; } // Accept but never send headers.
+  if (req.url.startsWith('/auth/v1/token?grant_type=refresh_token')) {
+    refreshes++;
+    res.writeHead(200, {'Content-Type':'application/json'});
+    res.end(JSON.stringify({access_token:'synthetic.fresh.token',refresh_token:'rotated-fixture',token_type:'bearer',expires_in:3600,user:authUser}));
+    return;
+  }
   if (req.url.startsWith('/auth/v1/logout')) {
     logouts.push(req.url);
     if(outage) res.writeHead(503, {'Content-Type':'application/json'}).end(JSON.stringify({error_code:'unexpected_failure'}));
@@ -67,8 +75,8 @@ const rootPath = locale => locale === 'en' ? '' : '/'+locale;
 function activeSession(cookies) {
   return cookies.find(c=>c.name==='sb-127-auth-token');
 }
-async function addSession(context) {
-  const session = {access_token:'synthetic.access.token', refresh_token:'synthetic-refresh', token_type:'bearer', expires_in:3600, expires_at:Math.floor(Date.now()/1000)+3600, user};
+async function addSession(context, lifetime = 3600) {
+  const session = {access_token:'synthetic.access.token', refresh_token:'synthetic-refresh', token_type:'bearer', expires_in:3600, expires_at:Math.floor(Date.now()/1000)+lifetime, user};
   await context.addCookies([{name:'sb-127-auth-token',value:'base64-'+Buffer.from(JSON.stringify(session)).toString('base64url'),domain:'localhost',path:'/',sameSite:'Lax'}]);
 }
 async function headerAccount(page, labels) {
@@ -125,6 +133,74 @@ try {
   }
   if (acceptanceEnabled) destinationProxy = await startSiteDestinationProxy(privateDir);
   browser = await chromium.launch(acceptanceEnabled ? {channel:'chromium',args:['--ignore-certificate-errors'],proxy:{server:destinationProxy.server,bypass:'127.0.0.1,localhost'}} : undefined);
+  // Run on the built site, including CI's acceptance-only invocation.
+  {
+    const context = await browser.newContext({viewport:{width:1440,height:900}});
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await addSession(context, -3600);
+    const page = await context.newPage();
+    // Next streams missing slugs as a Flight fallback. Observe the first
+    // account control rendered in either the document or the fallback.
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const control = document.querySelector('[data-naeil-account-state]');
+        if (control) {
+          window.firstAccount = control.dataset.naeilAccountState;
+          observer.disconnect();
+        }
+      });
+      observer.observe(document, {childList:true, subtree:true});
+    });
+    let checksSent = 0;
+    page.on('request', request => { if (request.url() === origin + '/api/session') checksSent++; });
+    stalled = true;
+    try {
+      for (const locale of ['ko','ja','en']) for (const path of ['', '/projects', '/projects/co-storm-lab', '/projects/jev', '/design', '/blog', '/blog/2026-03-30', '/blog/missing', '/projects/missing']) {
+        const url = origin + (rootPath(locale) + path || '/');
+        const before = stalledRequests;
+        const response = await page.goto(url, {waitUntil:'domcontentloaded', timeout:8000});
+        const html = await response.text();
+        assert.match(response.headers()['cache-control'], /private.*no-store/);
+        if (!path.endsWith('/missing')) assert.ok(html.includes('data-naeil-account-state="signed-in"'), url);
+        assert.ok(!html.includes('data-naeil-account-state="signed-out"'), url);
+        assert.ok(html.includes(user.user_metadata.full_name), url);
+        await expect(page.locator('main')).toBeVisible();
+        await expect.poll(() => stalledRequests).toBe(before + 1);
+        await (await headerAccount(page, ui[locale])).click();
+        await expect(page.locator('[data-naeil-account-menu]')).toContainText(user.user_metadata.full_name);
+        assert.equal(await page.evaluate(() => window.firstAccount), 'signed-in', url);
+        assert.equal(checksSent, before + 1);
+        assert.equal(stalledRequests, checksSent);
+        const paint = await page.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0].startTime);
+        assert.ok(paint < 8000, url);
+        checks.push({flow:'expired session during stalled auth', locale, path, paint, status:'passed'});
+      }
+    } finally {
+      stalled = false;
+      await context.close();
+    }
+  }
+  {
+    const context = await browser.newContext({viewport:{width:1440,height:900}});
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await addSession(context, -3600);
+    authUser = {...user, user_metadata:{full_name:'Refreshed Account'}};
+    try {
+      const tabs = await Promise.all([context.newPage(), context.newPage()]);
+      await Promise.all(tabs.map(async page => {
+        const answer = page.waitForResponse(origin + '/api/session');
+        await page.goto(origin + '/ko/blog');
+        assert.ok((await answer).ok());
+        await (await headerAccount(page, ui.ko)).click();
+        await expect(page.locator('[data-naeil-account-menu]')).toContainText('Refreshed Account');
+      }));
+      assert.equal(refreshes, 1);
+      checks.push({flow:'two tabs share one refresh', status:'passed'});
+    } finally {
+      authUser = user;
+      await context.close();
+    }
+  }
   if (!acceptanceOnly) {
   for (const locale of (process.env.NAEIL_LANGUAGE_FOCUS_ONLY ? [] : ['ko','ja','en'])) for (const width of [390,768,1440,1920]) for (const theme of ['light','dark']) for (const authenticated of [false,true]) {
     const context = await browser.newContext({viewport:{width,height:900},colorScheme:theme,locale:locale==='en'?'en-US':locale==='ja'?'ja-JP':'ko-KR',hasTouch:width<800});
@@ -282,7 +358,7 @@ try {
   await context.addCookies([{name:'unrelated-service-session',value:'preserved-other-service',domain:'localhost',path:'/',sameSite:'Lax'}]);
   await page.goto(origin+'/ja/blog');
   await (await headerAccount(page,ui.ja)).click();
-  await expect(page.locator('[data-naeil-account-menu]')).not.toContainText(user.email);
+  await expect(page.locator('[data-naeil-account-menu]')).toContainText(user.email);
   await page.getByRole('menuitem',{name:ui.ja.logout,exact:true}).click();
   const localLogout=page.getByRole('button',{name:'このブラウザーでログアウト',exact:true});
   await expect(localLogout).toBeVisible();
