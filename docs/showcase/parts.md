@@ -80,7 +80,7 @@ Every project page follows this. A case shows how the product works; it is never
 
 ## .naeil storm material
 
-The film, app screens and facts come from a prepared kit that is not in the repository. Everything the gallery and the pages show is already in `parts/` and `co-storm-lab/`.
+The app screens and facts come from a prepared kit outside the repository. The [storm film guide](README.md#naeil-storm-page) lists the films, their source kit and the older Korean cut used by the gallery's chapter demo. The films, posters and captions live in `public/images/projects/co-storm-lab/`.
 
 - Show the real app where a part calls for a product screen. Match the theme, use the 390 screens on phones, and crop until the words are readable. Leave out the app header, account names and addresses.
 - Label sample text “예시 화면”.

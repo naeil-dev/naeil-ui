@@ -9,13 +9,22 @@ The numbered gallery of product-page sections, for choosing the template of futu
 | File | Content |
 | --- | --- |
 | `[slug]/co-storm-page.tsx` | The order, for every language: one line is one section. Add, remove or move a line. |
-| `co-storm-lab/{ko,ja,en}.json` | One language: `page` (visible text by part id and slot), `labels` (picture descriptions, control names, the report excerpt with its source [9]) and `transcript` (keys include milliseconds to match the supplied WebVTT). |
+| `co-storm-lab/{ko,ja,en}.json` | One language: `page` (visible text by part id and slot), `labels` (picture descriptions, control names, the report excerpt with its source [9]), `transcript` (first film) and `transcripts` (other films). |
 | `co-storm-lab/media/{ko,ja,en}/` | The app pictures, `<name>-<light\|dark>.webp`. To change one, replace the file under the same name. |
 | `co-storm-lab/index.ts` | Chooses text and pictures by language. The gallery has its own pictures in `parts/samples.ts`. |
 
 The `turn-*` pictures are plain crops of the kit's phone screens 10-question, 11-answer and 15-reading; `card-role` and `card-method` show the role editor and 05-method (Japanese and English: 07-expert-edit and 05-method). No captured screen shows the moderator's own sentence of statement 18 (“C-U에 대한 결론을 C-UB에 적용하지 말고”), so the third step shows the answer to it, statement 19. Every language has its own crops, because the same sentence has another length: start and end a crop between two lines, and never cover, move or redraw anything in it. The source quotation stays in English everywhere.
 
-The film is 59.9 seconds in every language, its poster comes from 01.6s, and it stays whole in the first window. The company's turns came from an answer sheet prepared for a fictional company, so the page never gives them to a real person or company.
+All three languages offer these films in order. Each path under `public/images/projects/co-storm-lab/` has a film (`.mp4`), poster (`.jpg`) and captions (`.vtt`). The first film supplies the poster and duration on `/projects`.
+
+| Maker | Seconds | Path | Words in `co-storm-lab/<locale>.json` |
+| --- | ---: | --- | --- |
+| GPT 6.3 Astra | 52.933 | `<locale>` | `transcript` |
+| Fable 5.2 | 44.138 | `fable-5-2/<locale>` | `transcripts.fable-5-2` |
+
+The source kit is `2026-12-26-jev-page/film-models-storm/` in the Research folder. Copy `<maker>/<locale>.mp4` and `.jpg` from `gpt-6-3-astra/` or `fable-5-2/`. Use the matching language in `words/<maker>.reading.json` verbatim and generate captions with `toVtt`. The first film's case starts at 0:17.633 in Japanese and English and 0:18.533 in Korean. Keep each language's own times through the end.
+
+Only the local gallery's chapter demo uses the previous Korean film, poster and captions (`05-showing/ko.*`). Its chapter times and stills belong to that cut. The company's turns came from an answer sheet prepared for a fictional company, so the page never gives them to a real person or company.
 
 The page has no side notes. Only the case is named: “가상 사례” under the film, the app screen and the report, and there also “법률 자문이 아니에요”. What the page does not say is recorded here: the three worries are written for the page and are not quotes from users; the drawing shows the flow with a moderator, and AI plays every role; the app pictures are the real app at the width of a phone, and their roles belong to the fictional case; the report is an excerpt. When sections change, update `pages` in `scripts/showcase-acceptance.mjs`.
 

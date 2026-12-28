@@ -12,7 +12,7 @@ import copy from "./copy.json";
 import styles from "./showing.module.css";
 
 const t = copy.parts["demo-video"];
-const folder = "/images/projects/co-storm-lab";
+const folder = "/images/projects/co-storm-lab/05-showing";
 const scenes = { question: [8.8, question], answer: [23.8, answer], again: [32.2, again], report: [45.6, report] } as const;
 type Scene = keyof typeof scenes;
 

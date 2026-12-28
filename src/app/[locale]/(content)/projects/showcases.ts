@@ -32,7 +32,10 @@ export const showcases: Record<string, Showcase> = {
   "co-storm-lab": {
     media: "/images/projects/co-storm-lab",
     menu: { iconSrc: "/images/jellyfish.png", descriptionKey: "menu" },
-    films: [{ model: "Opus 5.6", length: 59.9 }],
+    films: [
+      { model: "GPT 6.3 Astra", length: 52.933 },
+      { id: "fable-5-2", model: "Fable 5.2", length: 44.138 },
+    ],
   },
   jev: {
     media: "/images/projects/jev",

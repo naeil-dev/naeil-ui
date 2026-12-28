@@ -2,6 +2,8 @@
 
 ## Current state
 
+As of 2026-12-28, `/projects/co-storm-lab` opens with the GPT 6.3 Astra film (52.933 seconds) and offers Fable 5.2 (44.138 seconds) in Korean, Japanese and English. The two corresponding Korean films on `/projects/jev` have corrected wording. Jev still opens with its original film. The live site picks up the changes on the first deployment that includes them. See the [storm film guide](docs/showcase/README.md#naeil-storm-page) for the source files and timing.
+
 As of 2026-12-28, visitors to `/projects/jev` can choose among three films in Korean, Japanese and English from the maker menu beside the transcript. The original film opens first. Projects with one film keep the same player without a menu. No package API, token, dependency or version change. The live site shows it from the first deployment that includes this change. See the [Jev page guide](docs/showcase/README.md#jev-page).
 
 As of 2026-12-27, `/projects/jev` is one page in Korean, Japanese and English, with a film, captions and app pictures for each language. Its card stands after `.naeil storm` on home, `/projects`, both Projects menus and the sitemap in every language. No package API, token, dependency or version change. The live site shows it from the first deployment that includes this change; its [manifest](https://naeil.dev/.well-known/naeil-ui.json) names the source revision it serves. See the [showcase guide](docs/showcase/README.md) and the [parts guide](docs/showcase/parts.md).
