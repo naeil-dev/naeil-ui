@@ -1,3 +1,4 @@
+import { sortFixtureAttributes } from "./fixture-html.mjs";
 import { conformanceFixture } from "./conformance-fixture";
 import { checkConsumerBrowser } from "./check-consumer-browser";
 import { checkFrameConsumer } from "./check-frame-consumer";
@@ -425,7 +426,7 @@ export const valid = [${corePaths.map((_, index) => `deep${index}`).join(", ")}]
     const normalize = (html: string) => html.match(/<header\b[\s\S]*?<\/header>/)![0]
       .replace(/\s(?:data-naeil-chrome|lang|data-naeil-ui-version)="[^"]*"/g, "")
       .replace(/radix-(?:_r_[\w]+_|_R_[\w]+_)/g, "GENERATED_ID");
-    assert.equal(normalize(headerHtml), normalize(baselineHeader), "Next packed header DOM differs from B1 after contract normalization");
+    assert.equal(sortFixtureAttributes(normalize(headerHtml)), sortFixtureAttributes(normalize(baselineHeader)), "Next packed header DOM differs from B1 after contract normalization");
     console.log("B1 React/Next registry-archive fixtures: PASS (clean production builds, React browser, normalized Next header DOM; paired geometry is in e2e/chrome-pairs.spec.ts)");
   }
 } finally {

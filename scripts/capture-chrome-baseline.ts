@@ -1,3 +1,4 @@
+import { sortFixtureAttributes } from "./fixture-html.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -77,7 +78,7 @@ async function captureFrameBaseline(destination: string, origin: string) {
       writeFileSync(join(output, `${locale}-${width}-${long ? "long" : "short"}.json`), JSON.stringify(pair, null, 2));
       const { baseline016: before, candidate: after } = pair;
       assert.equal(before.frameCount, 0); assert.equal(after.frameCount, 1);
-      assert.equal(after.normalizedDOM, before.normalizedDOM, `Only the frame wrapper may change DOM: ${locale}/${width}/${long}`);
+      assert.equal(sortFixtureAttributes(after.normalizedDOM), sortFixtureAttributes(before.normalizedDOM), `Only the frame wrapper may change DOM: ${locale}/${width}/${long}`);
       const differences = chromeDifferences(before.chrome, after.chrome);
       const chromeEqual = differences.length === 0;
       if (locale !== "ja") assert(chromeEqual, `Unexpected chrome change: ${locale}/${width}/${long}`);
