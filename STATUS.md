@@ -2,6 +2,8 @@
 
 ## Current state
 
+As of 2026-12-28, `/projects/co-storm-lab` opens with the GPT 6.3 Astra film (52.933 seconds) and offers Fable 5.2 (44.138 seconds) in Korean, Japanese and English. The two corresponding Korean films on `/projects/jev` have corrected wording. Jev still opens with its original film. The live site picks up the changes on the first deployment that includes them. See the [storm film guide](docs/showcase/README.md#naeil-storm-page) for the source files and timing.
+
 [December 28 npm group #118](https://github.com/naeil-dev/naeil-ui/pull/118) keeps 11 of 12 updates. With `radix-ui` 1.9.1, Chromium again serialized the mobile sheet’s `style` and `aria-labelledby` attributes in different orders for the 0.7.2 reference and current navigation. Both Korean light-mode comparisons at 390 px failed (four differences signed in, three signed out). Both passed with the same 11 updates and `radix-ui` 1.8.1. The lockfile retains 1.8.1 and the public range stays unchanged. Recheck the paired mobile cases before advancing Radix.
 
 On 2026-12-28 all four service repositories pinned `@naeil/ui` 0.22.1 on `main` — [jev](https://github.com/naeil-dev/jev/blob/3fbc5c70b43651ee4f74b09292499a7f6bf9553d/package.json), [abestimate](https://github.com/naeil-dev/abestimate/blob/a82d047aa8307411eb0e978e36c20c1a3d70b092/package.json), [Co-STORM-Lab](https://github.com/naeil-dev/Co-STORM-Lab/blob/954ba0df473050db677b0126e24998d3277c56e0/web/package.json) and [naeil-home](https://github.com/naeil-dev/naeil-home/blob/2ab3a3b94a8dc4083e9437feb456103fda08e580/frontend/package.json). Deployment status was not checked.

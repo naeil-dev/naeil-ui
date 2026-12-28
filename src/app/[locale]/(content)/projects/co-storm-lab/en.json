@@ -177,20 +177,33 @@
     }
   },
   "transcript": {
-    "0:00.000": "[Music] Have you looked at that decision from another angle?",
-    "0:02.900": "An AI moderator runs a debate with AIs in expert roles.",
-    "0:05.700": "Enter a topic to see the issues and what the decision depends on.",
-    "0:08.800": "A fictional case. Can three communication parts with ties to China be used as is in cars for the US?",
-    "0:12.800": "The parts: A, an in-car 5G unit; B, connection software; C, a digital key radio part.",
-    "0:16.800": "Five AIs in expert roles join: in-car comms development, parts procurement, compliance and audit, US sales, and US regulation.",
-    "0:22.000": "The moderator asks, the expert AIs answer.",
-    "0:23.800": "In-car comms development rates C-U, as specified, “use as is”.",
-    "0:28.000": "[Music lifts] The fictional company’s answer to the moderator: “The prototype car uses C-UB.” C-UB combines UWB and Bluetooth.",
-    "0:32.200": "The moderator says not to apply the C-U conclusion to C-UB, and asks the US regulation AI again.",
-    "0:36.200": "US regulation answers: C-U “use as is”; for C-UB, “replacement is the basic policy”.",
-    "0:42.200": "Why: unlock-only UWB is outside this rule; with Bluetooth, the rule applies.",
-    "0:45.600": "The report: A, use with conditions. B, replace. C: if C-U, use as is; if C-UB, replace by default.",
-    "0:51.300": "Still open: the part number for mass production is undecided, so approval of C for production is on hold.",
-    "0:56.300": "[Music fades] .naeil storm"
+    "0:00.000": "A question mark made of blue glass plates turns slowly. storm. Find your blind spots before you commit.",
+    "0:04.400": "One question. One AI, many roles. Five expert roles surround one moderator.",
+    "0:08.367": "The moderator asks. Expert roles answer. Key details emerge.",
+    "0:13.233": "It doesn’t guess. It asks you. The app shows a box for your answer.",
+    "0:17.633": "Fictional case. Do US rules restrict wireless car parts tied to China?",
+    "0:20.833": "First verdict for the part on the price quote: “Use as is.”",
+    "0:24.267": "storm asked, and you replied: “The prototype uses a different part.”",
+    "0:28.667": "With your answer, it revisits its first verdict.",
+    "0:32.633": "The report. The part on the price quote only unlocks doors, so the rules don’t apply: “Use as is.”",
+    "0:36.633": "The prototype part also uses Bluetooth, so the rules may apply: “Replace by default.”",
+    "0:41.400": "One report shows why the verdicts differ.",
+    "0:45.433": "What’s hiding in your question?"
+  },
+  "transcripts": {
+    "fable-5-2": {
+      "0:00.000": "Countless blue dots swirl. Before you commit, think it through with storm.",
+      "0:03.220": "One AI plays every role: moderator and experts.",
+      "0:06.250": "It flags what’s easy to miss.",
+      "0:08.500": "Fictional case. Do US rules restrict wireless car parts tied to China?",
+      "0:13.500": "First verdict for the part on the price quote: “Use as is.”",
+      "0:15.880": "It asks you instead of guessing. The app shows a box for your answer.",
+      "0:19.600": "You reply: “The prototype uses a part that’s not on the price quote.”",
+      "0:22.900": "With your answer, it revisits its first verdict.",
+      "0:24.710": "Revised verdict for the prototype part: “Replace by default.”",
+      "0:27.800": "A one-page report shows why the verdicts differ.",
+      "0:30.250": "The report. The part on the price quote: “Use as is.” It only unlocks doors, so the rules don’t apply.",
+      "0:34.410": "The prototype part: “Replace by default.” It also uses Bluetooth, so the rules may apply."
+    }
   }
 }
