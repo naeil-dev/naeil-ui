@@ -4,7 +4,6 @@
       "appName": "naeil",
       "home": "홈",
       "projects": "프로젝트",
-      "design": "디자인 시스템",
       "loading": "로딩 중...",
       "description": "Jay의 프로젝트와 개발 기록",
       "skipToContent": "본문으로 바로가기"
@@ -33,7 +32,6 @@
         "description": "육아 AI 에이전트 — LINE 기반 Q&A, 기록, 리마인더"
       },
       "status": {
-        "active": "활성",
         "coming": "준비 중"
       },
       "sa": {

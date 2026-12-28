@@ -68,7 +68,7 @@ Keep the order of the reader's questions and change the part that answers each. 
 
 | The reader asks | The title says | Parts |
 | --- | --- | --- |
-| What gets better for me? | The effect, in one sentence | 3 with a film, 1 with a screen, 8 with a result, 4 for the moment of use, 10 with nothing to show |
+| What gets better for me? | The effect, in one sentence | Shared page head with the catalog promise and optional film |
 | Is this about me? | What the reader says inwardly | 14, 15 for one clear worry, 71 for before and after |
 | How does it do that? (optional) | What is different from other ways | 37, 35 for a short procedure, 38 for a loop, 43 for many sources |
 | Does it really? | The one action that is the reason to choose it | 31, 21 for one screen, 50 for a conversation, 60 for on and off |
@@ -76,15 +76,15 @@ Keep the order of the reader's questions and change the part that answers each. 
 | Does it fit my case? (optional) | What can be changed | 29, 42 for one form, 23 for several features, 61 for ideas to start from, 33 for AI tools |
 | So, is it for me? | The one thought to keep | 17, 18 for several uses, 105 for the next work, 106 for related products |
 
-Starting sets, from promise to close:
+After the shared head, choose a starting set for the rest of the story.
 
 | Kind of product | Parts |
 | --- | --- |
-| An app where things happen on screen | 3 (or 1) → 14 → 37 → 31 → 8 → 29 → 17 |
-| A tool that leaves a result | 8 → 14 → 35 → 21 → 52 → 23 → 18 |
-| A bot you talk to | 4 → 14 → 50 → 34 → 61 → 105 |
-| A tool that works in the background | 10 → 15 → 43 → 50 → 51 → 33 → 106 |
-| Our app built around someone else's product | 3 (or 1) promise → 14 worry → 13 what it is → 31 strengths → 70 outside voices → 1 our app → 42 making it yours → 18 close |
+| An app where things happen on screen | 14 → 37 → 31 → 8 → 29 → 17 |
+| A tool that leaves a result | 14 → 35 → 21 → 52 → 23 → 18 |
+| A bot you talk to | 14 → 50 → 34 → 61 → 105 |
+| A tool that works in the background | 15 → 43 → 50 → 51 → 33 → 106 |
+| Our app built around someone else's product | 14 worry → 13 what it is → 31 strengths → 70 outside voices → 1 our app → 42 making it yours → 18 close |
 
 In the last set the first half belongs to the other product: say who makes it, and give each strength and voice its source. Let the look change where our app begins.
 

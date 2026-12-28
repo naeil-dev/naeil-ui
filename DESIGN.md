@@ -6,7 +6,7 @@ Use a neutral palette, Pretendard, larger text, purpose-specific widths, comfort
 
 Build a shared design system that gives naeil products a precise, calm, coherent interface. The deliverables are design rules, tokens, reusable React components, composition examples, and instructions for consumers and coding agents.
 
-Supported consumers are naeil.dev and the four owned services (storm/abstorm, estimate, jev and Home); external npm users are outside the support audience. The design must work for settings, forms, lists, and information panels across these products. naeil.dev page composition, project illustrations, hero scenes, and other site content are outside this brief. Existing brand components in the public package require an explicit migration decision before their API changes.
+Supported consumers are naeil.dev and the four owned services (storm/abstorm, estimate, jev and Home); external npm users are outside the support audience. The design must work for settings, forms, lists, and information panels across these products. The [project page rules](#project-pages-on-naeildev) cover the naeil.dev catalog and showcase layout. Other site composition, project illustrations, hero scenes and site content are outside this brief. Existing brand components in the public package require an explicit migration decision before their API changes.
 
 ## Reference and provenance
 
@@ -154,7 +154,7 @@ Use `storm`, `jev test` and `naeil-ui` in every language, including menus, film 
 
 Follow the [naeil-ui page](https://naeil.dev/design) for the top edge and typography. Start a showcase with `PageHeader` (project name, then the catalog promise), status and access badges, then the film. Keep the head in the site theme. The shell owns the 48px top and 96px bottom gaps. Align the film and each section’s contents with both edges of the header at all widths, independent of window height. Bands can extend beyond them. Left-align all showcase section headings at one responsive size, up to 40px. Use semibold subheadings up to 28px and keep them smaller than their section heading. Keep paragraphs readable and images proportional.
 
-Use the [same catalog and cards](docs/showcase/README.md#add-a-project) on home and the project list. Each has a 16:9 picture, name, promise, description, status and access. Only films get a play badge. Menus use the catalog’s short line.
+Use the [same catalog and cards](https://github.com/naeil-dev/naeil-ui/blob/main/docs/showcase/README.md#add-a-project) on home and the project list. Each has a 16:9 picture, name, promise, description, status and access. Only films get a play badge. Menus use the catalog’s short line.
 
 ### Screen frame contract
 

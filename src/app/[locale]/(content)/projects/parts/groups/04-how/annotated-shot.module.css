@@ -42,8 +42,8 @@
 .whole button:hover::after { border-color: var(--border-strong) }
 .whole button[aria-pressed="true"]::after, .part i::after { border-color: var(--info) }
 .part { display: none }
-@container (max-width: 60rem) {
-  .columns dl { gap: 44px }
+@container (max-width: 40rem) {
+  .columns dl { gap: 44px; max-width: 460px }
   .columns dl > div { grid-area: auto; margin: 0; width: auto; padding: 0; border: 0 }
   .whole { display: none }
   .part { display: block; margin-top: 16px }

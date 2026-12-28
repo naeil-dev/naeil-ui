@@ -41,7 +41,7 @@ export async function pictures(locale: Locale) {
  * `word-break: keep-all` every browser breaks there and nowhere else.
  */
 export function withPhrases<T>(value: T): T {
-  if (typeof value === "string") return value.replace(/(?<=[、。・：])(?=[^、。…」）？・：])|(?<=[ぁ-ん])(?<!問い(?=直)|呼び(?=出)|その|どの|前の|なぜ|先に|みんな|もっと|自信の)(?=[^ぁ-ん、。…」）？・：方])/g, "\u200b") as T;
+  if (typeof value === "string") return value.replace(/(?<=[、。・：])(?=[^、。…」）？・：])|(?<=[ぁ-ん])(?<!問い(?=直)|一か(?=所)|呼び(?=出)|その|どの|前の|なぜ|先に|みんな|もっと|自信の)(?=[^ぁ-ん、。…」）？・：方])/g, "\u200b") as T;
   if (Array.isArray(value)) return value.map(withPhrases) as T;
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withPhrases(item)])) as T;
   return value;

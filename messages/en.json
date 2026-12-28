@@ -4,7 +4,6 @@
       "appName": "naeil",
       "home": "Home",
       "projects": "Projects",
-      "design": "Design System",
       "loading": "Loading...",
       "description": "Projects and build notes by Jay",
       "skipToContent": "Skip to content"
@@ -33,7 +32,6 @@
         "description": "Parenting AI agent — LINE-based Q&A, records, reminders"
       },
       "status": {
-        "active": "Active",
         "coming": "Coming Soon"
       },
       "sa": {

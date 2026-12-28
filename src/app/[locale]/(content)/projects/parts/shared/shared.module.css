@@ -70,7 +70,7 @@
 .note b { display: inline-block; margin-inline-end: 8px; padding: 0 8px; border-radius: var(--radius-sm-value); background: color-mix(in srgb, var(--foreground) 16%, var(--background)); color: var(--foreground); font-weight: 600 }
 
 /* Project links below the last section */
-.close { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 32px; margin: clamp(40px, 5cqi, 72px) var(--edge, 0px) 0; padding-top: 20px; border-top: 1px solid var(--border); font-size: 17px }
+.close { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 32px; margin: clamp(40px, 5cqi, 72px) 0 0; padding-top: 20px; border-top: 1px solid var(--border); font-size: 17px }
 .close p { flex: 1 1 20em; color: var(--muted-foreground) }
 .close a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600 }
 .close a:hover { text-decoration: underline; text-underline-offset: 5px }

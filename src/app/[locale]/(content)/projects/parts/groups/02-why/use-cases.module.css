@@ -21,8 +21,8 @@
 .cases ul[data-asks] li { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start }
 .cases ul[data-asks] h3 { margin-top: 0 }
 .cases ul[data-asks] li > div { margin-top: 20px; border-radius: 16px }
-@container (max-width: 56rem) {
-  .cases ul[data-strip="false"] { grid-template-columns: minmax(0, 1fr); gap: 48px }
+@container (max-width: 40rem) {
+  .cases ul[data-strip="false"] { grid-template-columns: minmax(0, 1fr); max-width: 460px; gap: 48px }
   .cases ul[data-asks] { row-gap: 0 }
   .cases ul[data-asks] li:not(:first-child) h3 { margin-top: 64px }
 }

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,7 @@ interface CenterShotProps {
   text: { title: string; body: string; button?: string; caption: string };
   /** `alt` describes the paper beside the screen, `parts` the pictures of `run`. */
   labels: { reportAlt?: string; alt?: string; parts?: { ask: string; picks: string; cost: string } };
-  /** A screen with a second paper over it, or `run`: parts of one run of an app, `ask` above `picks` in one frame, `cost` in the other, with the caption below. All are phone crops at every width. */
+  /** A screen with a second paper over it, or `run`: parts of one run of an app, `ask` then `picks` then `cost`, with the caption below. All are phone crops at every width. */
   media: Wide & { beside: Wide } | { run: Record<"ask" | "picks" | "cost", Pair> };
   href?: string;
   as?: "h1" | "h2";
@@ -23,7 +22,6 @@ interface CenterShotProps {
 
 export function CenterShot({ text, labels, media, href, as, night }: CenterShotProps) {
   const alone = "run" in media;
-  const tall = (key: "ask" | "picks" | "cost") => alone ? media.run[key][0].height / media.run[key][0].width : 0;
   const caption = <figcaption>{keep(text.caption)}</figcaption>;
   return (
     <Section tone={night ? "night" : undefined} flush={alone ? undefined : "bottom"} className={cn(styles.center, alone && styles.alone)}>
@@ -41,11 +39,10 @@ export function CenterShot({ text, labels, media, href, as, night }: CenterShotP
           <div className={styles.sheet}><Shot src={media.beside.phone[0]} dark={media.beside.phone[1]} alt={labels.alt ?? ""} /></div>
         </Frame>
       </figure> : <figure>
-        {/* The width of the first card, beside a second of 1, at which both end at one height. .0164 of the picks is covered, see the styles. */}
-        <div className={styles.run} style={{ "--first": `${(tall("cost") / (tall("ask") + tall("picks") - .0164)).toFixed(3)}fr` } as CSSProperties}>
-          {([["ask", "picks"], ["cost"]] as const).map(card => <Frame key={card[0]}>
-            {card.map(key => <div key={key} className={styles[key]}><Shot src={media.run[key][0]} dark={media.run[key][1]} alt={labels.parts?.[key] ?? ""} /></div>)}
-          </Frame>)}
+        <div className={styles.run}>
+          {(["ask", "picks", "cost"] as const).map(key => (
+            <Frame key={key}><Shot src={media.run[key][0]} dark={media.run[key][1]} alt={labels.parts?.[key] ?? ""} /></Frame>
+          ))}
         </div>
         {caption}
       </figure>}

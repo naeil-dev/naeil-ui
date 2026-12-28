@@ -38,14 +38,11 @@
 .pair li:nth-child(2) { background: var(--deep); color: var(--on-deep) }
 /* With one title shorter than the other, both pictures still end at the card's edge. */
 .pair li > div:first-child { padding-bottom: 32px }
-.pair li:nth-child(n) .sheet { flex: none; margin: auto 0 0; padding: 20px 0 0; aspect-ratio: 1.3 }
-/* These crops end between two lines, so the picture sets the height and no line is cut. */
-.pair li:nth-child(n) .sheet:is(:lang(ja), :lang(en)) { aspect-ratio: auto }
+.pair li:nth-child(n) .sheet { flex: none; margin: auto 0 0; padding: 20px 0 0; max-height: none }
 .pair .sheet img { max-width: 420px; margin-inline: auto }
-@container (max-width: 48rem) {
+@container (max-width: 40rem) {
   .pair > ul { grid-template-columns: minmax(0, 1fr); gap: 16px }
   .pair li:nth-child(n) { padding: 28px 20px 0 }
   .pair li > div:first-child { padding-bottom: 24px }
-  .pair li:nth-child(n) .sheet { margin-top: auto; padding: 12px 0 0; aspect-ratio: 1.04 }
-  .pair li:nth-child(n) .sheet:is(:lang(ja), :lang(en)) { aspect-ratio: auto }
+  .pair li:nth-child(n) .sheet { margin-top: auto; padding: 12px 0 0 }
 }

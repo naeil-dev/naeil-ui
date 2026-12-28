@@ -158,7 +158,7 @@ export function FlowDiagram({ text, labels, table }: FlowDiagramProps) {
   return (
     <Section tone="night" className={styles.flow}>
       <Heading size="large" align="center" title={text.title} body={text.lead} />
-      <svg viewBox="0 0 1200 500" role="img" aria-label={labels.label} className={styles.wide}>
+      <svg viewBox="30 0 1150 500" role="img" aria-label={labels.label} className={styles.wide}>
         <Pipes paths={[...(exchange ? ["M190 92 C230 92 226 216 262 226", "M190 250 H262", "M190 408 C230 408 226 284 262 274", "M870 250 H926"] : ["M190 92 C330 92 320 215 445 232", "M190 250 C300 250 330 250 436 250", "M190 408 C330 408 320 285 445 268", "M754 250 C830 250 850 250 926 250"])]} />
         {kinds.map((kind, i) => <g key={kind} transform={`translate(30 ${40 + i * 158})`}><Sheet kind={kind} /><text x="0" y="130" className={styles.sheetName}>{text.in[kind]}</text></g>)}
         {exchange ? <WideExchange {...exchange} /> : <g transform="translate(600 250)"><Table {...table} /></g>}

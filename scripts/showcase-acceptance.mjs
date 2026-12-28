@@ -526,6 +526,10 @@ for (const name of browsers) {
               footerGap: box(document.querySelector('[data-naeil-footer]')).top - box(sections.at(-1)).bottom,
               title: box(document.querySelector('[data-showcase] h1')),
               film: box(document.querySelector('[data-showcase-video]')),
+              pictures: [...document.querySelectorAll('[data-showcase] section img')].map(img => {
+                const { width, height } = img.getBoundingClientRect();
+                return { width, height, pixels: Number(img.getAttribute('width')) };
+              }).filter(img => img.width > 0),
               sections: sections.slice(1).map(s => ({
                 inner: box(s.firstElementChild), heading: box(s.querySelector('h2')), size: getComputedStyle(s.querySelector('h2')).fontSize,
                 subheads: [...s.querySelectorAll('h3')].map(el => parseFloat(getComputedStyle(el).fontSize)),
@@ -541,6 +545,8 @@ for (const name of browsers) {
           assert.equal(sections.length, target.sections.length - 1);
           assert.ok(sections.every(s => aligned(s.inner) && Math.abs(s.heading.left - left) <= 1 && s.size === sections[0].size), JSON.stringify(sections));
           assert.ok(sections.every(s => s.subheads.every(size => size < parseFloat(s.size))), 'subheading competes with section title');
+          if (width >= 1440) assert.ok(layout.pictures.every(p => p.pixels >= p.width * 1.4), 'app picture enlarged past its resolution');
+          if (width === 1440) assert.ok(layout.pictures.every(p => p.height <= 760), 'app picture taller than 760px');
           first ??= { title, film };
           assert.deepEqual({ title, film }, first, 'height changed the title or film');
         }
@@ -659,9 +665,15 @@ for (const name of browsers) {
       if (width === 390) assert.ok(button.y + button.height <= 844);
     }
     if (target.slug === 'jev') {
-      const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => ({ src: i.getAttribute('src'), end: i.closest('[data-kind]').getBoundingClientRect().bottom })));
+      const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => {
+        const { left, right, top, height } = i.getBoundingClientRect();
+        return { src: i.getAttribute('src'), left, right, middle: top + height / 2, end: i.closest('[data-kind]').getBoundingClientRect().bottom };
+      }));
       assert.ok(app.length === 3 && app.every(({ src }) => src.includes('-dark.')), 'three dark pictures on the night band');
-      if (width !== 390) assert.ok(Math.abs(app[1].end - app[2].end) < 1, 'the shorter column is stretched');
+      if (width !== 390) {
+        assert.ok(app.every(i => Math.abs(i.end - app[0].end) < 1), 'the three frames end together');
+        assert.ok(app.every((i, n) => Math.abs(i.middle - app[0].middle) < 1 && (!n || i.left > app[n - 1].right)), 'three crops side by side');
+      }
       assert.equal(await parts.nth(sections.indexOf('annotated-shot')).locator('img:visible').count(), width === 390 ? 3 : 1, 'a phone shows one picture per note');
       const cards = await parts.nth(sections.indexOf('use-cases')).locator('li').evaluateAll(all => all.map(li => [...li.querySelectorAll('img')].filter(i => i.checkVisibility()).map(i => { const { top, height } = i.getBoundingClientRect(); return { top: Math.round(top), height: Math.round(height) }; })));
       assert.deepEqual(cards.map(shots => shots.length), [2, 2, 2], 'every card shows the text and its judgement');
