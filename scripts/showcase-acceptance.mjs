@@ -612,9 +612,12 @@ for (const name of browsers) {
       } else {
         await link.focus();
         await page.waitForFunction(a => a === document.activeElement && a.checkVisibility({ opacityProperty: true }), await link.elementHandle());
-        await page.keyboard.press('Enter');
+        // Enter activates the link on keydown. Keep keyup out of the navigation
+        // window where WebKit can stall in Input.dispatchKeyEvent.
+        await page.keyboard.down('Enter');
       }
       await page.waitForURL(new URL(href, base).href); // the whole address: /projects/jev also starts with /projects
+      if (way === 'keyboard') await page.keyboard.up('Enter');
       await page.goto(base + prefix(locale) + target.path, { waitUntil: 'load' });
     }
     assert.deepEqual(errors, []);
