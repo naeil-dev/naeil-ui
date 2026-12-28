@@ -24,7 +24,7 @@ pnpm dev
 # http://localhost:3000 (en/ko/ja routes)
 ```
 
-`src/proxy.ts` handles locale routing, session refresh, and protected-route redirects. `src/app/auth/callback/route.ts` handles the OAuth callback. The code shares cookies under `.naeil.dev` for that production domain and uses host-only cookies on localhost. Forks need to review cookie-domain and redirect policies for their own domain before deployment.
+`src/proxy.ts` handles locale routing and protected-route redirects. Public reads skip session refresh in the proxy. When a session cookie is present, the browser calls `/api/session` once after the page appears to validate and refresh the session. Login, protected routes, and server actions still refresh the session in the proxy. `src/app/auth/callback/route.ts` handles the OAuth callback. The code shares cookies under `.naeil.dev` for that production domain and uses host-only cookies on localhost. Forks need to review cookie-domain and redirect policies for their own domain before deployment.
 
 `pnpm build` builds the website, whereas `pnpm build:pkg` builds the shared package. The root layout uses `next/font/google` for JetBrains Mono; a site build may need network access to fetch it. Supabase connectivity/OAuth and production deployment must be checked separately. This guide does not configure a deployment or assert that a fork auto-deploys.
 

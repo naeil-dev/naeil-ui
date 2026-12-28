@@ -159,7 +159,7 @@ describe("final proxy response cookies", () => {
     });
     state.sessionResponse = r;
   }
-  it.each(["/ko", "/login/change-password"])(
+  it.each(["/ko/login", "/login/change-password"])(
     "preserves every refresh cookie option on %s",
     async (path) => {
       refreshed();

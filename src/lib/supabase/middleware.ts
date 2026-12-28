@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import type { CookieOptions } from "@supabase/ssr";
 import { isSiteSessionCookie, isTerminalSessionError, siteCookieOptions } from "../auth/site-session";
 
-export async function updateSession(request: NextRequest) {
+export async function updateSession(request: NextRequest, transport = authFetch) {
   let supabaseResponse = NextResponse.next({ request });
   const pending = new Map<string, { name: string; value: string; options: CookieOptions }>();
 
@@ -12,7 +12,7 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
-      global: { fetch: authFetch },
+      global: { fetch: transport },
       cookieOptions: siteCookieOptions(request.headers.get("host")),
       cookies: {
         getAll() {

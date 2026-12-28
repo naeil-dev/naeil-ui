@@ -48,9 +48,9 @@ beforeEach(() => {
 });
 describe("minimal site must-change gates", () => {
   it.each([
-    "/ko/blog?next=https://jev.naeil.dev/",
+    "/ko/login?next=https://jev.naeil.dev/",
     "/ja/login",
-    "/projects",
+    "/login",
   ])("blocks %s and copies refreshed cookies", async (path) => {
     const r = await proxy(
       new NextRequest("https://naeil.dev" + path, {
@@ -68,7 +68,7 @@ describe("minimal site must-change gates", () => {
   });
   it("keeps unprefixed English authoritative over the old locale cookie", async () => {
     const r = await proxy(
-      new NextRequest("https://naeil.dev/projects", {
+      new NextRequest("https://naeil.dev/login", {
         headers: { cookie: "NEXT_LOCALE=ja" },
       }),
     );
