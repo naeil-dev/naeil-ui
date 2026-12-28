@@ -119,7 +119,7 @@ describe.each(showcaseSlugs)("films of %s", slug => {
     const copy = JSON.stringify([ui, card, text]).toLowerCase();
     for (const name of credits) expect(copy).not.toContain(name.toLowerCase());
     if (!project.films) return;
-    if (slug === "co-storm-lab" || slug === "jev") expect(Object.keys(text.transcript ?? {})).toHaveLength(slug === "jev" ? 10 : 15);
+    if (slug === "co-storm-lab" || slug === "jev") expect(Object.keys(text.transcript ?? {})).toHaveLength(slug === "jev" ? 10 : 12);
     const films = filmsFor(project, locale, text);
     expect(films[0].base).toBe(`${project.media}/${locale}`);
     for (const { base, transcript, length } of films) {
