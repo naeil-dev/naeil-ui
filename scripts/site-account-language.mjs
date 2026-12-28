@@ -36,6 +36,7 @@ const privateConfig = join(privateDir, 'invite.json');
 writeFileSync(privateConfig, JSON.stringify({siteOrigin: origin, supabaseUrl: authOrigin, anonKey:'fixture-anon', serviceRoleKey:'fixture-service'}), {mode:0o600});
 const user = {id:'20000000-0000-4000-8000-000000000002', email:'account@example.test', user_metadata:{full_name:'Integration Account'}, app_metadata:{}, aud:'authenticated', role:'authenticated', created_at:'2026-01-01T00:00:00Z'};
 let stalled = false, stalledRequests = 0, refreshes = 0;
+let holdNextRefresh;
 let outage = false;
 let expired = false;
 let authUser = user;
@@ -44,8 +45,14 @@ const auth = createServer((req, res) => {
   if (stalled) { stalledRequests++; return; } // Accept but never send headers.
   if (req.url.startsWith('/auth/v1/token?grant_type=refresh_token')) {
     refreshes++;
-    res.writeHead(200, {'Content-Type':'application/json'});
-    res.end(JSON.stringify({access_token:'synthetic.fresh.token',refresh_token:'rotated-fixture',token_type:'bearer',expires_in:3600,user:authUser}));
+    const send = () => new Promise(done => {
+      res.writeHead(200, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({access_token:'synthetic.fresh.token',refresh_token:'rotated-fixture',token_type:'bearer',expires_in:3600,user:authUser}), done);
+    });
+    if (holdNextRefresh) {
+      holdNextRefresh(send);
+      holdNextRefresh = undefined; // The logout proxy can refresh independently.
+    } else void send();
     return;
   }
   if (req.url.startsWith('/auth/v1/logout')) {
@@ -75,8 +82,8 @@ const rootPath = locale => locale === 'en' ? '' : '/'+locale;
 function activeSession(cookies) {
   return cookies.find(c=>c.name==='sb-127-auth-token');
 }
-async function addSession(context, lifetime = 3600) {
-  const session = {access_token:'synthetic.access.token', refresh_token:'synthetic-refresh', token_type:'bearer', expires_in:3600, expires_at:Math.floor(Date.now()/1000)+lifetime, user};
+async function addSession(context, lifetime = 3600, sessionUser = user) {
+  const session = {access_token:'synthetic.access.token', refresh_token:'synthetic-refresh', token_type:'bearer', expires_in:3600, expires_at:Math.floor(Date.now()/1000)+lifetime, user:sessionUser};
   await context.addCookies([{name:'sb-127-auth-token',value:'base64-'+Buffer.from(JSON.stringify(session)).toString('base64url'),domain:'localhost',path:'/',sameSite:'Lax'}]);
 }
 async function headerAccount(page, labels) {
@@ -198,6 +205,82 @@ try {
       checks.push({flow:'two tabs share one refresh', status:'passed'});
     } finally {
       authUser = user;
+      await context.close();
+    }
+  }
+  {
+    const context = await browser.newContext({viewport:{width:1440,height:900}});
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await context.newPage();
+    const blog = origin + '/ko/blog';
+    try {
+      await addSession(context);
+      expired = true;
+      await page.route(origin + '/api/session', async route => {
+        await expect(page.locator('[data-naeil-account-state="signed-in"]:visible')).toBeVisible();
+        await route.continue();
+      }, {times:1});
+      await page.goto(blog);
+      await expect(page.locator('[data-naeil-account-state="signed-out"]:visible')).toBeVisible();
+      assert.equal(activeSession(await context.cookies(origin)), undefined);
+      checks.push({flow:'ended session replaces account with login and clears cookie', status:'passed'});
+
+      expired = false;
+      await addSession(context);
+      authUser = {...user, app_metadata:{console_temp:{must_change:true,generation:1,issued_at:new Date().toISOString(),locked:false,operation_id:'20000000-0000-4000-8000-000000000003'}}};
+      await page.goto(blog, {waitUntil:'domcontentloaded'});
+      await expect(page).toHaveURL(origin + '/ko/login/change-password');
+      await expect(page.locator('input[name="password"]')).toBeVisible();
+
+      await addSession(context, 3600, authUser);
+      authUser = {...user, user_metadata:{full_name:'After change'}};
+      await page.goto(blog);
+      await (await headerAccount(page, ui.ko)).click();
+      await expect(page.locator('[data-naeil-account-menu]')).toContainText('After change');
+      await expect(page).toHaveURL(blog);
+      checks.push({flow:'only a fresh password change requirement redirects', status:'passed'});
+    } finally {
+      expired = false;
+      authUser = user;
+      await context.close();
+    }
+  }
+  for (const tabs of [2, 1]) {
+    const context = await browser.newContext({viewport:{width:1440,height:900}});
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const before = logouts.length;
+    try {
+      await addSession(context, -3600);
+      const checking = await context.newPage();
+      let release, home, settled = false;
+      holdNextRefresh = send => { release = send; };
+      for (const event of ['requestfinished','requestfailed']) checking.on(event, request => {
+        if (request.url() === origin + '/api/session') settled = true;
+      });
+      await checking.goto(origin + '/ko/blog');
+      await expect.poll(() => !!release).toBe(true);
+      const page = tabs === 1 ? checking : await context.newPage();
+      if (tabs === 2) await page.goto(origin + '/ko/blog');
+      // Keep the old document alive so navigation cannot cancel the check for us.
+      await page.route(origin + '/ko', route => {
+        if (!route.request().isNavigationRequest()) return route.continue();
+        home = route;
+      });
+      await (await headerAccount(page, ui.ko)).click();
+      await page.getByRole('menuitem',{name:ui.ko.logout,exact:true}).click();
+      await expect.poll(() => !!home).toBe(true);
+      assert.equal(logouts.length, before + 1);
+      assert.ok(!activeSession(await context.cookies(origin)));
+      await release();
+      await expect.poll(() => settled).toBe(true);
+      assert.ok(!activeSession(await context.cookies(origin)), `late check restored session (tabs=${tabs})`);
+      await home.continue();
+      await expect(page).toHaveURL(origin + '/ko');
+      await expect(page.locator('[data-naeil-account-state="signed-out"]:visible')).toBeVisible();
+      checks.push({flow:'logout wins over a pending refresh', tabs, status:'passed'});
+    } finally {
+      holdNextRefresh = undefined;
+      logouts.length = before;
       await context.close();
     }
   }

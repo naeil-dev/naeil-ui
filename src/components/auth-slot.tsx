@@ -17,6 +17,10 @@ interface AuthUser {
   email?: string;
 }
 
+function withSessionLock(run: () => Promise<void>, options: LockOptions = {}) {
+  return navigator.locks ? navigator.locks.request("naeil-session-check", options, run) : run();
+}
+
 /** Call above the header: Navigation renders its auth slot in two locations. */
 export function useHeaderAccount(initialUser: AuthUser | null, sessionPresent = false, checkSession = false): NaeilHeaderAccount {
   const locale = useLocale() as NaeilHeaderLocale;
@@ -30,24 +34,29 @@ export function useHeaderAccount(initialUser: AuthUser | null, sessionPresent = 
     check.set("pending");
     // Start the deadline inside the lock. The route can refresh and then
     // look up the user, each with its own transport timeout.
-    const verify = async () => {
+    const controller = new AbortController();
+    const pending = withSessionLock(async () => {
       if (!check.active) return;
-      const response = await fetch("/api/session", {
-        mode: "same-origin", cache: "no-store", headers: { "x-site-session": "check" },
-        signal: AbortSignal.timeout(2 * AUTH_FETCH_TIMEOUT_MS + 5000),
-      });
-      if (!response.ok) return;
-      const result = await response.json();
-      if (!check.active) return;
-      check.set(result.user);
-      const route = resolveLocaleUrl("main", window.location.pathname);
-      if (result.mustChange && route.kind === "ui" && !route.route.protected) {
-        window.location.replace(localePath("main", "/login/change-password", route.locale));
+      const timer = setTimeout(() => controller.abort(), 2 * AUTH_FETCH_TIMEOUT_MS + 5000);
+      try {
+        const response = await fetch("/api/session", {
+          mode: "same-origin", cache: "no-store", headers: { "x-site-session": "check" },
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (!check.active || controller.signal.aborted) return;
+        check.set(result.user);
+        const route = resolveLocaleUrl("main", window.location.pathname);
+        if (result.mustChange && route.kind === "ui" && !route.route.protected) {
+          window.location.replace(localePath("main", "/login/change-password", route.locale));
+        }
+      } finally {
+        clearTimeout(timer);
       }
-    };
-    // The next tab sends the cookies stored by the preceding response.
-    const pending = navigator.locks ? navigator.locks.request("naeil-session-check", verify) : verify();
-    void pending.catch(() => { /* Keep the displayed account on transport failure. */ });
+    });
+    // Stealing the lock rejects its promise but leaves fetch running unless aborted.
+    void pending.catch(() => controller.abort());
   }, [checkSession, check]);
   const user = checkSession && checked !== undefined && checked !== "pending" ? checked : initialUser;
   useSiteSession(user?.id ?? (user || sessionPresent ? undefined : null));
@@ -56,7 +65,7 @@ export function useHeaderAccount(initialUser: AuthUser | null, sessionPresent = 
     if (!request.active || request.get().busy) return;
     setState({ busy: true, error: null });
     try {
-      if (local) await clearLocalSession(); else await logout();
+      await withSessionLock(() => local ? clearLocalSession() : logout(), { steal: true });
       if (!request.active) return;
       const target = localePath("main", "/", assertLocale(document.documentElement.lang));
       store.resetSession();
