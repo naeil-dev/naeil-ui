@@ -60,6 +60,7 @@ const report = { base, startedAt: new Date().toISOString(), browsers: {}, failur
 const only = new RegExp(process.env.SHOWCASE_ONLY || '');
 const check = async (name, fn) => {
   if (!only.test(name)) return;
+  console.log('START', name);
   try { return await fn(); } catch (error) { report.failures.push({ name, error: String(error.message || error).slice(0, 2000) }); console.error('FAIL', name, error.message); }
 };
 
