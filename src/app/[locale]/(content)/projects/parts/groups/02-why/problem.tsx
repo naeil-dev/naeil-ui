@@ -19,8 +19,8 @@ export function Problem({ text, labels, lead = false, example = true }: ProblemP
   const pile = !corners && (!!text.case || Object.keys(text.worries).length <= 3);
   return (
     <Section tone="soft" width="full" className={cn(styles.problem, pile && styles.pile, corners && styles.corners)}>
-      <ul data-lead={lead}>{Object.entries(text.worries).map(([key, worry]) => <li key={key} data-at={corners ? "abdf"[+key] : key}>{worry}</li>)}</ul>
       <Heading size="large" align="center" title={text.title} body={text.body} />
+      <ul data-lead={lead}>{Object.entries(text.worries).map(([key, worry]) => <li key={key} data-at={corners ? "abdf"[+key] : key}>{worry}</li>)}</ul>
       {text.note && <Note example={example}>{text.note}</Note>}
       {text.case && (
         <div className={styles.case}>

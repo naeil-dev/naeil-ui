@@ -6,7 +6,6 @@
 //   SHOWCASE_ONLY='axe .* ko'  check names to run, to split a run into parallel parts
 //   SHOWCASE_EVIDENCE=test-results/showcase (report and screenshots)
 // Without SHOWCASE_BASE it serves the existing `.next` build with `next start`.
-import { sortFixtureAttributes } from './fixture-html.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { filmsFor, showcases, stamp } from '../src/app/[locale]/(content)/projects/showcases.ts';
+import { filmsFor, projectKeys, projectPath, showcases, stamp } from '../src/app/[locale]/(content)/projects/showcases.ts';
 
 const slug = 'co-storm-lab';
 const locales = ['en', 'ko', 'ja'];
@@ -24,7 +23,6 @@ const evidence = resolve(process.env.SHOWCASE_EVIDENCE || 'test-results/showcase
 const browsers = (process.env.SHOWCASE_BROWSERS || 'chromium,firefox,webkit').split(',');
 const messages = Object.fromEntries(locales.map(l => [l, JSON.parse(readFileSync(`messages/${l}.json`, 'utf8')).site.showcase]));
 const nav = Object.fromEntries(locales.map(l => [l, JSON.parse(readFileSync(`src/naeil-locale/messages/${l}.json`, 'utf8')).naeil.header.nav]));
-const cardBaseline = JSON.parse(readFileSync('scripts/showcase/naeil-ui-card.baseline.json', 'utf8'));
 const prefix = locale => (locale === 'en' ? '' : '/' + locale);
 mkdirSync(join(evidence, 'screens'), { recursive: true });
 
@@ -87,6 +85,8 @@ const check = async (name, fn) => {
 async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference', requests }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion });
   await context.addCookies([{ name: 'naeil_theme_v1', value: theme, url: base }]);
+  // The package references the canonical site artwork. Use the same local file for browser checks.
+  await context.route('https://naeil.dev/images/whale.png', route => route.fulfill({ path: 'public/images/whale.png' }));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -117,11 +117,36 @@ async function loadLazy(page) {
   });
 }
 
+async function checkCards(cards, locale, heading) {
+  assert.equal(await cards.count(), projectKeys.length);
+  const structures = await cards.evaluateAll(links => links.map(link => {
+    const tree = el => [el.tagName, el.getAttribute('class'), [...el.children].map(tree)];
+    const copy = link.cloneNode(true);
+    copy.querySelector('img + span')?.remove(); // Only film posters have a play badge.
+    return tree(copy);
+  }));
+  for (const [i, key] of projectKeys.entries()) {
+    const card = cards.nth(i), project = messages[locale].projects[key], film = showcases[key].films?.[0];
+    assert.deepEqual(structures[i], structures[0], key);
+    assert.equal(await card.locator(heading).innerText(), project.name);
+    const words = card.locator('p');
+    assert.deepEqual((await words.allInnerTexts()).map(flat), [project.promise, project.subline].map(flat));
+    assert.ok(await words.evaluateAll(lines => lines.every(p => p.clientHeight > 0 &&
+      p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1)), 'card text clipped');
+    assert.deepEqual(await card.locator('[data-slot="badge"]').allTextContents(), [project.status, project.access]);
+    const image = card.locator('img');
+    assert.equal(await image.getAttribute('src'), film ? showcases[key].media + '/' + locale + '.jpg' : showcases[key].iconSrc);
+    const box = await image.boundingBox();
+    assert.ok(box.width > 0 && Math.abs(box.height - box.width * 9 / 16) <= 1);
+    assert.deepEqual(await card.locator('img + span').allTextContents(), film ? [stamp(Math.round(film.length))] : []);
+  }
+}
+
 async function checkProjectCatalog(page, locale, width, theme, browser) {
   // Compare each surface to the registry, so two equally incomplete lists cannot pass.
-  const slugs = Object.keys(showcases);
+  const slugs = projectKeys;
   const root = prefix(locale);
-  const expected = [...slugs.map(key => `${root}/projects/${key}`), `${root}/design`];
+  const expected = slugs.map(key => root + projectPath(key));
   const paths = locator => locator.evaluateAll(links => links.map(a => a.getAttribute('href')));
   assert.deepEqual(await paths(page.locator('main a[href]')), expected, '/projects');
   if (width === 1440 && theme === 'light') {
@@ -143,12 +168,15 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   assert.deepEqual(await paths(entries), expected, mobile ? 'mobile menu' : 'desktop menu');
   assert.ok(await entries.evaluateAll(links => links.every((a, i) =>
     !i || a.getBoundingClientRect().top >= links[i - 1].getBoundingClientRect().bottom)), 'project order must be vertical');
-  const copy = messages[locale].projects[slug];
-  assert.equal(await link.locator('.ui-navigation-title').innerText(), copy.name);
-  const description = link.locator('.ui-navigation-description');
-  assert.equal(await description.innerText(), copy.menu);
-  assert.ok(await description.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))), 'showcase description wrapped');
-  await link.locator('img').evaluate(img => img.decode());
+  for (const [i, key] of slugs.entries()) {
+    const entry = entries.nth(i), copy = messages[locale].projects[key];
+    assert.equal(await entry.locator('.ui-navigation-title').innerText(), copy.name);
+    const description = entry.locator('.ui-navigation-description');
+    assert.equal(await description.innerText(), copy.menu ?? copy.promise);
+    assert.ok(await description.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+      el.scrollWidth <= el.clientWidth), key + ' menu description wrapped or clipped');
+    await entry.locator('img').evaluate(img => img.decode());
+  }
   if (browser === 'chromium') {
     await menu.locator('img').evaluateAll(images => Promise.allSettled(images.map(img => img.decode())));
     await page.screenshot({ path: join(evidence, 'screens', `menu-${locale}-${width}-${theme}.png`), animations: 'disabled' });
@@ -168,13 +196,7 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   await page.evaluate(() => document.fonts.ready);
   // On a phone the last picture is still below the window; Firefox cannot decode a lazy picture before it loads.
   await cards.locator('img').evaluateAll(images => Promise.all(images.map(img => { img.loading = 'eager'; return img.decode(); })));
-  for (const [i, key] of slugs.entries()) {
-    const card = cards.nth(i);
-    const project = messages[locale].projects[key];
-    assert.equal(await card.locator('h3').innerText(), project.name);
-    assert.deepEqual(await card.locator('[data-slot="badge"]').allTextContents(), [project.status, project.access]);
-    assert.ok(await card.locator('p').evaluate(p => p.innerText.trim() && p.clientHeight <= Math.ceil(parseFloat(getComputedStyle(p).lineHeight))), 'home description wrapped');
-  }
+  await checkCards(cards, locale, 'h3');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'home overflow');
   await section.screenshot({ path: join(evidence, 'screens', `home-${browser}-${locale}-${width}-${theme}.png`), animations: 'disabled' });
   await section.locator(`a[href="${root}/projects/${slug}"]`).click();
@@ -184,7 +206,11 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
     for (const [i, key] of slugs.entries()) {
       if (key !== slug) await page.goto(base + expected[i]);
       assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://naeil.dev' + expected[i]);
-      assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), messages[locale].projects[key].name + ' — .naeil');
+      const title = messages[locale].projects[key].name + ' — .naeil';
+      assert.equal(title.match(/\.naeil/g).length, 1);
+      assert.equal(await page.title(), title);
+      for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]'])
+        assert.equal(await page.locator(selector).getAttribute('content'), title);
     }
   }
 }
@@ -343,10 +369,8 @@ for (const name of browsers) {
         result.axe[`${label} ${locale} ${width} ${theme}`] = violations.length;
         assert.deepEqual(violations, []);
         if (label === 'projects') {
-          // The naeil-ui card must stay exactly as it was before the showcase was added.
-          const html = await page.locator('main a[href$="/design"]').evaluate(e => e.outerHTML);
-          assert.equal(sortFixtureAttributes(html), sortFixtureAttributes(cardBaseline[locale]));
-          result.card[locale] = 'unchanged';
+          await checkCards(page.locator('main a[href]'), locale, 'h2');
+          result.card[locale] = 'shared structure';
           const showcase = page.locator(`main a[href="${prefix(locale)}/projects/${slug}"]`);
           await showcase.waitFor();
           assert.match((await showcase.innerText()).replaceAll('\u200b', ''), new RegExp(messages[locale].projects[slug].promise.replace(/[.?]/g, '\\$&')));
@@ -479,23 +503,86 @@ for (const name of browsers) {
     });
   }
 
+  result.layout = {};
+  for (const target of pages) for (const locale of locales) await check(`${name} ${target.slug} ${locale} layout`, async () => {
+    const { context, page } = await open(browser, { locale, width: 1440, theme: 'dark', path: target.path, reducedMotion: 'reduce' });
+    try {
+      for (const width of [390, 768, 1440, 1920]) {
+        let first;
+        for (const height of [700, 900, 1100]) {
+          await page.setViewportSize({ width, height });
+          const layout = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const box = el => {
+              const { left, right, top, bottom } = el.getBoundingClientRect();
+              return { left, right, top, bottom };
+            };
+            const frame = document.querySelector('.ui-navigation-frame');
+            const sections = [...document.querySelectorAll('[data-showcase] > section')];
+            return {
+              left: box(document.querySelector('[data-app-brand]')).left,
+              right: box(frame).right - parseFloat(getComputedStyle(frame).paddingRight),
+              header: box(document.querySelector('[data-naeil-header]')).bottom,
+              footerGap: box(document.querySelector('[data-naeil-footer]')).top - box(sections.at(-1)).bottom,
+              title: box(document.querySelector('[data-showcase] h1')),
+              film: box(document.querySelector('[data-showcase-video]')),
+              sections: sections.slice(1).map(s => ({
+                inner: box(s.firstElementChild), heading: box(s.querySelector('h2')), size: getComputedStyle(s.querySelector('h2')).fontSize,
+                subheads: [...s.querySelectorAll('h3')].map(el => parseFloat(getComputedStyle(el).fontSize)),
+              })),
+            };
+          });
+          result.layout[`${target.slug} ${locale} ${width}x${height}`] = layout;
+          const { left, right, header, title, film, sections } = layout;
+          const aligned = box => Math.abs(box.left - left) <= 1 && Math.abs(box.right - right) <= 1;
+          assert.ok(aligned(title) && aligned(film), JSON.stringify({ width, height, left, right, title, film }));
+          assert.ok(Math.abs(title.top - header - 48) <= 1 && title.bottom <= film.top && film.top < height);
+          assert.ok(Math.abs(layout.footerGap - 96) <= 1, 'shell footer gap');
+          assert.equal(sections.length, target.sections.length - 1);
+          assert.ok(sections.every(s => aligned(s.inner) && Math.abs(s.heading.left - left) <= 1 && s.size === sections[0].size), JSON.stringify(sections));
+          assert.ok(sections.every(s => s.subheads.every(size => size < parseFloat(s.size))), 'subheading competes with section title');
+          first ??= { title, film };
+          assert.deepEqual({ title, film }, first, 'height changed the title or film');
+        }
+      }
+    } finally { await context.close(); }
+  });
+
   result.text = {};
   for (const { target, locale, width } of perPage) await check(`${name} ${target.tag}${locale} text ${width}`, async () => {
     const { page: pageText, labels: pageLabels } = read(target.slug, locale), { sections } = target;
     const { context, page } = await open(browser, { locale, width, theme: 'light', path: target.path, reducedMotion: 'reduce' });
     assert.doesNotMatch(await page.content(), /Co-STORM-Lab|이중 청구|통관|재시도 버튼|출시 사흘|3번 중 1번|6번 모두|release-report/);
-    // Every sentence of the page file is on the page, in its own section, in the agreed order.
+    // The catalog supplies the first section. The storm body is metadata, checked below.
     const parts = page.locator('[data-showcase] > section');
     assert.equal(await parts.count(), sections.length);
     const seen = (await parts.evaluateAll(all => all.map(section => section.textContent))).map(flat);
     result.text[`${target.tag}${locale} ${width}`] = Object.fromEntries(sections.map((id, i) => [id, seen[i].length]));
     for (const [i, id] of sections.entries()) {
+      if (id === 'definition') assert.equal(flat(await parts.nth(i).locator('h2').innerText()), flat(pageText[id].lead));
       const { paper, source } = pageLabels[id] ?? {};
       const extra = paper ? [paper.question, paper.open, source.name, source.text, ...Object.values(paper.rows).flatMap(row => [row.name, row.verdict, row.reason])] : [];
-      const missing = [...leaves(pageText[id]), ...extra].filter(text => !text.startsWith('https://') && !seen[i].includes(flat(text)));
+      const copy = messages[locale].projects[target.slug];
+      const sectionText = i ? pageText[id] : [copy.name, copy.promise, copy.status, copy.access, pageText[id]?.caption ?? ''];
+      const missing = [...leaves(sectionText), ...extra].filter(text => !text.startsWith('https://') && !seen[i].includes(flat(text)));
       assert.deepEqual(missing, [], id);
       assert.ok(await parts.nth(i).getByRole('heading', { level: i ? 2 : 1 }).first().isVisible(), id + ' heading');
     }
+    const copy = messages[locale].projects[target.slug];
+    assert.equal(await parts.first().locator('h1').innerText(), copy.name);
+    assert.deepEqual(await parts.first().locator('h1').evaluate(el => {
+      const { fontSize, lineHeight, fontWeight } = getComputedStyle(el);
+      return [fontSize, lineHeight, fontWeight];
+    }), ['32px', '42px', '600']);
+    assert.deepEqual(await parts.first().locator('.ui-page-description').evaluate(el => {
+      const { fontSize, lineHeight } = getComputedStyle(el);
+      return [fontSize, lineHeight];
+    }), ['16px', '25px']);
+    const caption = pageText['hero-video']?.caption;
+    assert.deepEqual((await parts.first().locator(':scope > p').allInnerTexts()).map(flat), caption ? [flat(caption)] : []);
+    assert.equal(flat(await parts.first().locator('.ui-page-description').innerText()), flat(copy.promise));
+    assert.deepEqual(await parts.first().locator('[data-slot="badge"]').allTextContents(), [copy.status, copy.access]);
+    assert.equal(await page.locator('[data-showcase-video]').getAttribute('aria-label'), messages[locale].ui.video.replace('{name}', copy.name));
     if (target.slug === slug) assert.deepEqual((await parts.nth(sections.indexOf('hero-result')).getByRole('button', { expanded: false }).allInnerTexts()).map(flat), [pageText['hero-result'].sourceOpen, pageText['hero-result'].more].map(flat));
     // A part without its note leaves nothing behind.
     assert.equal(await page.locator('[data-showcase] :is(p, figcaption):empty').count(), 0, 'empty line');
@@ -564,12 +651,12 @@ for (const name of browsers) {
     }).map(item => item.textContent));
     assert.deepEqual(covered, [], 'covered words');
     await page.evaluate(() => scrollTo(0, 0));
-    const title = await page.locator('[data-showcase] h1').boundingBox();
-    const film = await page.locator('[data-showcase-video]').boundingBox();
-    assert.ok(title.y >= 0 && title.y + title.height <= film.y && film.y + film.height * 0.9 <= 900);
+    // The controls follow the film even when its bottom is below the fold.
     if (films.length > 1) {
+      const film = await page.locator('[data-showcase-video]').boundingBox();
       const button = await choice.boundingBox();
-      assert.ok(button.y >= film.y + film.height - 1 && button.y + button.height <= (width === 390 ? 844 : 900));
+      assert.ok(button.y >= film.y + film.height - 1 && button.y + button.height <= film.y + film.height + 120);
+      if (width === 390) assert.ok(button.y + button.height <= 844);
     }
     if (target.slug === 'jev') {
       const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => ({ src: i.getAttribute('src'), end: i.closest('[data-kind]').getBoundingClientRect().bottom })));

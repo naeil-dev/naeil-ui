@@ -67,3 +67,53 @@
   .corners ul[data-lead="true"] li[data-at="f"] { right: 10%; bottom: 21% }
   .corners ul[data-lead="true"] li:not([data-at="a"]) { padding: 20px 28px; font-size: clamp(18px, 1.7cqi, 24px); max-width: none }
 }
+
+/* A conversation across the frame below the project section title. */
+:global([data-showcase]) .problem:is(.pile, .corners) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(36px, 4cqi, 64px);
+  min-height: 0;
+  padding-block: clamp(72px, 9cqi, 136px);
+}
+:global([data-showcase]) .problem.pile > div:not(.case) { padding-bottom: 0 }
+:global([data-showcase]) .problem ul {
+  position: static;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  padding-inline: 0;
+  gap: 24px;
+}
+:global([data-showcase]) .problem ul[data-lead] li:nth-child(n) {
+  position: static;
+  width: fit-content;
+  max-width: min(100%, 30em);
+  rotate: none;
+}
+:global([data-showcase]) .problem ul[data-lead="true"] li[data-at="a"] {
+  font-size: clamp(var(--text-xl), 2.4cqi, var(--text-3xl));
+  margin: 0;
+}
+@container (max-width: 40rem) {
+  :global([data-showcase]) .problem li:nth-child(even) { justify-self: end }
+}
+@container (min-width: 40.01rem) {
+  :global([data-showcase]) .problem ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2cqi, 32px);
+  }
+  :global([data-showcase]) .problem ul[data-lead] li:nth-child(n) {
+    min-width: 0;
+    flex-grow: 1;
+    text-align: center;
+    padding: clamp(16px, 1.6cqi, 24px);
+    text-wrap: balance;
+  }
+}
+@container (40rem < width <= 68rem) {
+  :global([data-showcase]) .corners ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  :global([data-showcase]) .corners ul li { justify-self: start }
+}

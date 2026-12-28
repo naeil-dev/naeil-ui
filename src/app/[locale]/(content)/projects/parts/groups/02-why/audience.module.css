@@ -14,13 +14,9 @@
 .sides [data-side="team"] { background: var(--info-bg); color: var(--foreground) }
 .sides [data-side="team"] circle { fill: var(--info); mix-blend-mode: screen; opacity: .62 }
 /* Closing a page: real heading above, quiet link below */
-.head { padding: clamp(72px, 9cqi, 136px) max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) clamp(32px, 4.4cqi, 64px) }
-.sides[data-closing="true"] > div { min-height: clamp(400px, 34cqi, 540px); padding-top: clamp(40px, 4.4cqi, 64px) }
+.head { padding: clamp(72px, 9cqi, 136px) 0 clamp(32px, 4.4cqi, 64px) }
+.sides[data-closing="true"] > div { padding-inline: clamp(20px, 4cqi, 56px); min-height: clamp(400px, 34cqi, 540px); padding-top: clamp(40px, 4.4cqi, 64px) }
 .sides[data-closing="true"] h3 { font-size: clamp(28px, 3.3cqi, 46px) }
-.more { padding: 28px max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
-.more a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; color: var(--muted-foreground); text-underline-offset: 4px }
-.more a:hover { color: var(--foreground); text-decoration: underline }
-.more svg { width: 18px; height: 18px }
 @container (max-width: 48rem) {
   .sides { grid-template-columns: 1fr }
   .sides > div { min-height: 0; padding: 44px 20px 48px !important }

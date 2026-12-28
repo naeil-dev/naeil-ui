@@ -148,6 +148,14 @@ naeil.dev and every owned service share the same frame, theme, base text and pag
 
 Horizontal content widths remain purpose-specific (reading/settings 640px, forms 480px, lists 1600px). Verify with screenshots of matching routes, not only DOM attributes.
 
+### Project pages on naeil.dev
+
+Use `storm`, `jev test` and `naeil-ui` in every language, including menus, film labels and metadata. Add ` — .naeil` once to tab and share titles. Jev names TypeSafe AI’s model in prose. Service headers keep their own branding.
+
+Follow the [naeil-ui page](https://naeil.dev/design) for the top edge and typography. Start a showcase with `PageHeader` (project name, then the catalog promise), status and access badges, then the film. Keep the head in the site theme. The shell owns the 48px top and 96px bottom gaps. Align the film and each section’s contents with both edges of the header at all widths, independent of window height. Bands can extend beyond them. Left-align all showcase section headings at one responsive size, up to 40px. Use semibold subheadings up to 28px and keep them smaller than their section heading. Keep paragraphs readable and images proportional.
+
+Use the [same catalog and cards](docs/showcase/README.md#add-a-project) on home and the project list. Each has a 16:9 picture, name, promise, description, status and access. Only films get a play badge. Menus use the catalog’s short line.
+
 ### Screen frame contract
 
 This section is authoritative where an earlier paragraph or a dated specification disagrees. It applies to naeil.dev and every owned service alike; naeil.dev is rendered through the same shell.

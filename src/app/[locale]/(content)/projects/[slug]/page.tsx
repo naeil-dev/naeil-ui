@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
@@ -6,8 +6,11 @@ import { Link } from "@/i18n/site-link";
 import { locales, type Locale } from "@/i18n/config";
 import { siteMetadata } from "@/lib/site-metadata";
 import { filmsFor, showcaseCatalog, showcaseSlugs, type FilmText } from "../showcases";
+import { PageHeader } from "@/components/typography";
+import { ProjectTags } from "../project-cards";
+import { Note } from "../parts/shared/section";
 import { ShowcaseVideo } from "./showcase-video";
-import { stories as stormStories } from "../co-storm-lab";
+import { stories as stormStories, withPhrases } from "../co-storm-lab";
 import { stories as jevStories } from "../jev";
 import { CoStormPage } from "./co-storm-page";
 import { JevPage } from "./jev-page";
@@ -23,18 +26,24 @@ interface OwnPage {
   /** For search results and shared links, instead of the subline of the card. */
   description?: string;
   film: FilmText;
-  sections: (film: ReactNode) => ReactNode;
+  caption?: string;
+  sections: ReactNode;
 }
 
 /** The projects with a page of their own. The others show their catalog copy. */
 function ownPage(slug: string, locale: Locale): OwnPage | undefined {
   if (slug === "co-storm-lab") {
     const story = stormStories[locale];
-    return { description: story.page["hero-video"].body, film: story, sections: film => <CoStormPage locale={locale} story={story} film={film} /> };
+    return {
+      description: story.page["hero-video"].body,
+      caption: story.page["hero-video"].caption,
+      film: story,
+      sections: <CoStormPage locale={locale} story={story} />,
+    };
   }
   if (slug === "jev") {
     const story = jevStories[locale];
-    return { film: story, sections: film => <JevPage locale={locale} story={story} film={film} /> };
+    return { film: story, sections: <JevPage locale={locale} story={story} /> };
   }
 }
 
@@ -49,13 +58,6 @@ async function load(params: Params) {
 export async function generateMetadata({ params }: { params: Params }) {
   const { locale, slug, showcase: { copy }, own } = await load(params);
   return siteMetadata({ locale, path: `/projects/${slug}`, title: copy.name, description: own?.description ?? copy.subline });
-}
-
-/** Keep each comma-separated phrase of the promise on one line where it fits. */
-function phrases(text: string) {
-  return (text.match(/[^,、]+[,、]?/g) ?? [text]).map((part, i) => (
-    <Fragment key={i}>{part.startsWith(" ") ? " " : ""}<span className={styles.phrase}>{part.trimStart()}</span></Fragment>
-  ));
 }
 
 export default async function ShowcasePage({ params }: { params: Params }) {
@@ -79,23 +81,19 @@ export default async function ShowcasePage({ params }: { params: Params }) {
     />
   );
 
-  if (own) return <article className={styles.story} data-showcase="">{own.sections(film)}</article>;
-
-  // A project without its own page: the film if it has one, and its catalog copy.
   return (
-    <article className={styles.page} data-showcase="">
-      <section className={`${styles.beat} ${styles.hero}`} aria-labelledby="showcase-title">
+    <article className={styles.story} data-showcase="">
+      <section className={styles.intro} aria-labelledby="showcase-title">
+        <PageHeader className={styles.head} titleId="showcase-title" title={copy.name} description={withPhrases(copy.promise)} />
+        <ProjectTags copy={copy} />
         {film}
-        <div className={styles.heroCopy}>
-          <h1 id="showcase-title">{phrases(copy.promise)}</h1>
-          <p className={styles.sub}>{copy.subline}</p>
-          <p className={styles.status}>({copy.status} · {copy.access})</p>
-        </div>
+        {own?.caption && <Note>{own.caption}</Note>}
       </section>
-
-      <nav className={styles.back} aria-label={t("ui.backLabel")}>
-        <Link href="/projects" className="ui-focus"><ArrowLeft size={16} aria-hidden />{t("ui.back")}</Link>
-      </nav>
+      {own ? own.sections : (
+        <nav className={styles.back} aria-label={t("ui.backLabel")}>
+          <Link href="/projects" className="ui-focus"><ArrowLeft size={16} aria-hidden />{t("ui.back")}</Link>
+        </nav>
+      )}
     </article>
   );
 }

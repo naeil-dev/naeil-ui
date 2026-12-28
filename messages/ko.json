@@ -28,10 +28,6 @@
         "name": "PKM",
         "description": "개인 지식 관리 — 문서 파싱, 임베딩, 시맨틱 검색"
       },
-      "naeilUi": {
-        "name": "naeil-ui",
-        "description": "미니멀 디자인 시스템 — OKLCH 토큰, Tailwind v4, shadcn"
-      },
       "babyAgent": {
         "name": "Baby Agent",
         "description": "육아 AI 에이전트 — LINE 기반 Q&A, 기록, 리마인더"
@@ -232,7 +228,7 @@
       },
       "projects": {
         "co-storm-lab": {
-          "name": ".naeil storm",
+          "name": "storm",
           "promise": "결정한 뒤에 알면 늦을 조건, 미리 알게 돼요",
           "subline": "질문하면 AI가 법무·영업·품질 같은 역할을 나눠 맡아 토론하고, 부족한 정보는 물어본 뒤 판단과 근거를 한 장으로 정리해 줍니다.",
           "status": "실험 중",
@@ -240,12 +236,20 @@
           "menu": "AI가 역할을 나눠 토론합니다"
         },
         "jev": {
-          "name": "Jev 테스트",
+          "name": "jev test",
           "promise": "판단만 맡길 땐 더\u00a0가벼운 AI가 있어요",
           "subline": "내 글을 넣으면 Jev와 다른 두 AI의 답, 응답 시간, 예상 비용을 나란히 보여 줍니다.",
           "status": "운영 중",
           "access": "초대 전용",
           "menu": "세 AI의 판단을 비교합니다"
+        },
+        "naeil-ui": {
+          "name": "naeil-ui",
+          "promise": "새 화면도 처음부터 같은 모양으로 만들어요",
+          "subline": "색, 글자, 버튼 같은 부품을 한곳에 모아 naeil의 서비스들이 함께 씁니다.",
+          "status": "운영 중",
+          "access": "공개",
+          "menu": "화면을 만드는 공통 부품 모음"
         }
       }
     }

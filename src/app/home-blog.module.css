@@ -35,12 +35,6 @@
   line-height: var(--leading-normal);
 }
 
-.projectGrid {
-  display: grid;
-  gap: var(--spacing-4-value);
-}
-
-.projectLink,
 .postLink,
 .adjacentLink {
   min-width: 0;
@@ -49,22 +43,12 @@
   transition: background-color var(--ui-motion-standard), border-color var(--ui-motion-fast);
 }
 
-.projectLink {
-  position: relative;
-  display: block;
-  padding: var(--spacing-6-value);
-  color: var(--foreground);
-  background: var(--card);
-}
-
-.projectLink:hover,
 .postLink:hover,
 .adjacentLink:hover {
   background: var(--muted);
   border-color: var(--border-subtle-hover);
 }
 
-.projectLink:focus-visible,
 .postLink:focus-visible,
 .adjacentLink:focus-visible,
 .textLink:focus-visible,
@@ -74,58 +58,6 @@
 .tableScroll:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: var(--spacing-1-value);
-}
-
-.projectIcon {
-  display: flex;
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--spacing-6-value);
-  border-radius: var(--radius-lg-value);
-}
-
-.projectCopy {
-  min-width: 0;
-  flex: 1;
-}
-
-.projectHeading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-2-value);
-  margin-bottom: var(--spacing-2-value);
-  padding-right: var(--spacing-4-value);
-}
-
-.projectHeading h3 {
-  font-size: var(--text-base);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-normal);
-}
-
-.projectDescription {
-  margin-bottom: var(--spacing-4-value);
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-  overflow-wrap: anywhere;
-}
-
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2-value);
-}
-
-.projectArrow {
-  position: absolute;
-  top: var(--spacing-6-value);
-  right: var(--spacing-6-value);
-  color: var(--muted-foreground);
 }
 
 .blogIntro {
@@ -502,25 +434,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-@media (min-width: 640px) {
-  .projectGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .featuredProject {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8-value);
-  }
-
-  .featuredProject .projectIcon {
-    width: 80px;
-    height: 80px;
-    margin-bottom: 0;
-  }
-}
-
 @media (max-width: 560px) {
   .blogIntro {
     gap: var(--spacing-4-value);
@@ -536,7 +449,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .projectLink,
   .postLink,
   .adjacentLink,
   .textLink,

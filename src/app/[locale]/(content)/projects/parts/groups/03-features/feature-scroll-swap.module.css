@@ -41,7 +41,6 @@
 .top li { min-height: clamp(240px, 38svh, 340px) }
 .top > p { grid-column: 2; padding-inline-start: 44px }
 @container (max-width: 56rem) {
-  .top h2 { font-size: clamp(32px, 6.4cqi, 56px) !important }
   .top h2 > span { text-wrap: wrap }
   .top > p { grid-column: 1; padding: 0 }
   .top ol { gap: 56px; padding-block: 24px }
@@ -54,23 +53,23 @@
 .told { display: grid; gap: 8px; text-align: start }
 .told p { font-size: 16px; line-height: 1.6; color: var(--muted-foreground) }
 @container (min-width: 56.01rem) {
-  .withExample { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) }
+  .withExample { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 3.4cqi, 56px) }
   .withExample ol { grid-area: 2 / 1 }
   /* Read aloud only; wide enough that its words stay whole. */
   .withExample .inline { width: 300px }
   .withExample li { min-height: clamp(260px, 42svh, 380px) }
-  .withExample .pinned { grid-area: 2 / 2; justify-self: end; width: 100%; max-width: 440px; top: max(88px, calc((100svh - 470px) / 2 + 32px)); gap: 18px; justify-items: stretch; padding: 22px 28px 0; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--border); overflow: hidden }
+  .withExample .pinned { grid-area: 2 / 2; justify-self: end; width: 100%; top: max(88px, calc((100svh - 610px) / 2 + 32px)); gap: 18px; justify-items: stretch; padding: 22px 28px 0; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--border); overflow: hidden }
   /* The card stays in view to the end of the section, so it stops above the note. */
   .withExample .pinned { margin-bottom: 38px }
-  .withExample .pinned > div:last-child { justify-self: center; max-width: 384px !important; box-shadow: none; mask-image: none }
+  .withExample .pinned > div:last-child { justify-self: center; max-width: 670px !important; box-shadow: none; mask-image: none }
   .withExample .pinned > .told { max-width: none !important; border-radius: 0; mask-image: none }
   .withExample .told p { grid-area: 2 / 1; opacity: 0; transition: opacity 180ms }
   .withExample .told p[data-on="true"] { opacity: 1 }
-  .withExample > p { grid-column: 2; justify-self: end; width: 100%; max-width: 440px; padding: 0 }
+  .withExample > p { grid-column: 2; justify-self: end; width: 100%; padding: 0 }
 }
 @container (max-width: 56rem) {
   .withExample .inline { mask-image: none; overflow: hidden; margin-top: 20px; padding: 18px 18px 0; border: 0; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--border) }
-  .withExample .picture { margin-top: 14px; border: 6px solid var(--bezel); border-bottom: 0; border-radius: 28px 28px 0 0; overflow: hidden }
+  .withExample .picture { max-width: 662px; margin: 14px auto 0; border: 6px solid var(--bezel); border-bottom: 0; border-radius: 28px 28px 0 0; overflow: hidden }
 }
 @media (prefers-reduced-motion: reduce) { .told p { transition: none !important } .pinned > div > div > div, .swap li h3 { transition: none } }
 

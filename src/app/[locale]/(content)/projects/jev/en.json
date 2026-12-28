@@ -1,9 +1,5 @@
 {
   "page": {
-    "hero-video": {
-      "title": "A lighter AI for when you just need a decision",
-      "body": "That’s Jev. We compared it with two other AIs."
-    },
     "problem": {
       "title": "Sorting feedback takes longer than it should",
       "worries": [

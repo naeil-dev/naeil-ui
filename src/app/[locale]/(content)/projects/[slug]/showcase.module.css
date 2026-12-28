@@ -1,17 +1,9 @@
-/* The project film, the list card and the page of a project without its own page. Site-only styles. */
-.page { container-type: inline-size; word-break: normal; overflow-wrap: break-word; margin-top: -16px }
-/* Korean words never split at a line end; Japanese and English keep normal breaking. */
-.page:lang(ko) { word-break: keep-all }
-/* Japanese has no spaces: break between phrases where the browser supports it. */
-.page:lang(ja) { word-break: auto-phrase }
-.page :is(h1, h2, h3) { text-wrap: balance }
-.page :is(p, li, figcaption) { text-wrap: pretty }
-.phrase { display: inline-block }
-
-.beat { padding-block: clamp(64px, 9cqi, 128px); margin-inline: auto; max-width: 1200px }
-
-/* A page of its own: the sections bring their own space, so the first and last ones touch the header and footer. */
-.story { margin-top: calc(-1 * var(--ui-page-top)); margin-bottom: calc(-1 * var(--ui-page-bottom)) }
+/* The shell owns the page gaps. Keep the catalog head in the current theme. */
+.story { --project-heading-size: clamp(28px, 2.8cqi, 40px) }
+.intro { container-type: inline-size; padding-bottom: clamp(48px, 5cqi, 72px) }
+.intro .head { margin-bottom: var(--spacing-6-value); word-break: keep-all; text-wrap: pretty }
+.story .chips { margin: 0 0 var(--ui-page-header-gap) }
+.story .film + p { margin-top: 8px }
 
 /* Video */
 .film { min-width: 0 }
@@ -27,7 +19,7 @@
 .film .strip { display: grid; place-content: center; height: calc(2lh + 16px); padding: 8px 20px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius-lg-value) var(--radius-lg-value); background: var(--background); color: var(--foreground); font-size: 17px; line-height: 1.45; text-align: center; text-wrap: balance }
 /* Keep enough space for every version of a film while switching with captions on. */
 @container (40rem < width <= 52rem) { .film:has(.maker) .strip { height: calc(3lh + 16px) } }
-@container (max-width: 40rem) { .film[data-captions-below] .screen { border-radius: 0 } .film .strip { height: calc(3lh + 12px); padding: 6px 12px; border-inline: 0; border-radius: 0; font-size: 15px } }
+@container (max-width: 40rem) { .film .strip { height: calc(3lh + 12px); padding: 6px 12px; font-size: 15px } }
 @container (max-width: 30rem) { .film:has(.maker) .strip { height: calc(4lh + 12px) } }
 @container (max-width: 22rem) { .film:has(.maker) .strip { height: calc(5lh + 12px) } }
 .start { position: absolute; inset: 0; cursor: pointer; text-align: left; display: flex; align-items: end; padding: 0 0 6% 8%; color: var(--foreground) }
@@ -60,26 +52,16 @@
 .maker + .transcript .lines p { max-width: var(--ui-width-reading) }
 .transcript p { display: grid; grid-template-columns: 3em 1fr; gap: 8px; padding-block: 8px }
 .identifier { white-space: nowrap }
+:is(.transcript, .strip):lang(ko) { word-break: keep-all }
 :is(.transcript, .strip):lang(ja) { word-break: normal; word-break: auto-phrase }
 /* Firefox has neither auto-phrase nor pretty: balance keeps one character from ending up alone there. */
 .transcript p:lang(ja) { text-wrap: balance; text-wrap: pretty }
 .transcript time { font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--muted-foreground) }
-.status { font-size: var(--text-sm); color: var(--muted-foreground) }
-
-/* The page of a project without its own page */
-.hero { padding-top: 0 }
-.heroCopy { text-align: center; display: grid; justify-items: center; gap: 16px; margin-top: clamp(40px, 5cqi, 64px) }
-.hero h1 { font-size: clamp(36px, 5.6cqi, 68px); line-height: 1.18; font-weight: 600; letter-spacing: -.01em; max-width: 14em }
-.sub { font-size: clamp(17px, 1.6cqi, 20px); line-height: 1.65; color: var(--muted-foreground); max-width: 34em }
-
-.back { max-width: 1200px; margin: clamp(32px, 5cqi, 64px) auto 0 }
+.back { margin-top: var(--ui-page-header-gap) }
 .back a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground) }
 .back a:hover { color: var(--foreground); text-decoration: underline }
 
 @container (max-width: 48rem) {
-  .beat { padding-block: 56px }
-  .hero { padding-top: 0 }
-  .heroCopy { text-align: left; justify-items: start; margin-top: 32px }
   .tools { gap: 0 }
   .tools:has(.maker) .mediaButtons { flex-basis: 100% }
   .maker { order: 1; margin-inline-end: 0 }
@@ -112,6 +94,8 @@
 .thumb { isolation: isolate; position: relative; aspect-ratio: 16/9; border-radius: var(--radius-lg-value); background: var(--primary); overflow: hidden; width: 100%; grid-column: 1/-1 }
 .thumb::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: inherit; pointer-events: none }
 .thumb img { width: 100%; height: 100%; display: block }
+.thumb:has(img:only-child) { background: var(--surface-subtle) }
+.thumb img:only-child { object-fit: contain; padding: 6% }
 .thumb span { position: absolute; left: 6%; bottom: 8%; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--radius-sm-value); background: var(--card); color: var(--card-foreground); font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 500 }
 :global(.dark) .thumb span { background: var(--foreground); color: var(--background) }
 .info p { color: var(--muted-foreground); max-width: var(--ui-width-reading) }
@@ -120,5 +104,5 @@
 .info .promise { font-size: clamp(20px, 2.4cqi, 24px); line-height: 1.4; font-weight: 600; color: var(--foreground); margin-top: 4px; text-wrap: balance }
 .info .promise + p { margin-top: 8px }
 .chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px }
-@container (min-width: 44rem) { .card:has(.thumb) { grid-template-columns: 40% 1fr auto } .thumb { grid-column: auto } }
+@container (min-width: 44rem) { .card { grid-template-columns: 40% 1fr auto } .thumb { grid-column: auto } }
 @container (max-width: 38rem) { .card { padding-inline: 16px; gap: 16px } }

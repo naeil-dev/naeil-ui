@@ -1,5 +1,6 @@
 /* 18 A strip of scenes that runs off the page */
 .cases { --edge: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
+:global([data-showcase]) .cases { --edge: 0px }
 .casesHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-inline: var(--edge) }
 .casesHead > div + div { display: flex; gap: 8px }
 .casesHead button { width: 52px; height: 52px; border-radius: 50% }
@@ -20,15 +21,8 @@
 .cases ul[data-asks] li { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start }
 .cases ul[data-asks] h3 { margin-top: 0 }
 .cases ul[data-asks] li > div { margin-top: 20px; border-radius: 16px }
-.close { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; margin: clamp(40px, 5cqi, 72px) var(--edge) 0; padding-top: 20px; border-top: 1px solid var(--border); font-size: 17px }
-.close p { flex: 1 1 20em; color: var(--muted-foreground) }
-.close a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600 }
-.close a:hover { text-decoration: underline; text-underline-offset: 5px }
-.close svg { width: 18px; height: 18px }
 @container (max-width: 56rem) {
   .cases ul[data-strip="false"] { grid-template-columns: minmax(0, 1fr); gap: 48px }
-  .cases ul[data-asks] { row-gap: 0; max-width: 460px; box-sizing: content-box }
+  .cases ul[data-asks] { row-gap: 0 }
   .cases ul[data-asks] li:not(:first-child) h3 { margin-top: 64px }
-  .close { flex-direction: column; align-items: flex-start }
-  .close p { flex: none }
 }

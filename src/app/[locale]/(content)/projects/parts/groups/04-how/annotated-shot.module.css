@@ -28,7 +28,7 @@
 }
 
 /* Fields side by side: every note stands above its own column. A phone shows one picture per note instead, and nothing lies over it. */
-.columns { max-width: 1088px; margin: clamp(32px, 4cqi, 56px) auto 0 }
+.columns { margin: clamp(32px, 4cqi, 56px) auto 0 }
 .columns dl { display: grid }
 .columns dl > div { grid-area: 1 / 1; margin-left: var(--left); width: var(--width); padding: 0 0 18px 16px; border-left: 3px solid var(--border-strong); transition: border-color .18s }
 .columns dl > [data-on="true"] { border-color: var(--info) }
@@ -43,7 +43,6 @@
 .whole button[aria-pressed="true"]::after, .part i::after { border-color: var(--info) }
 .part { display: none }
 @container (max-width: 60rem) {
-  .columns { max-width: 460px }
   .columns dl { gap: 44px }
   .columns dl > div { grid-area: auto; margin: 0; width: auto; padding: 0; border: 0 }
   .whole { display: none }

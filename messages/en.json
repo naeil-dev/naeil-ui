@@ -28,10 +28,6 @@
         "name": "PKM",
         "description": "Personal knowledge management — document parsing, embeddings, semantic search"
       },
-      "naeilUi": {
-        "name": "naeil-ui",
-        "description": "Minimal design system — OKLCH tokens, Tailwind v4, shadcn"
-      },
       "babyAgent": {
         "name": "Baby Agent",
         "description": "Parenting AI agent — LINE-based Q&A, records, reminders"
@@ -232,7 +228,7 @@
       },
       "projects": {
         "co-storm-lab": {
-          "name": ".naeil storm",
+          "name": "storm",
           "promise": "Catch what's missing before you decide",
           "subline": "Ask a question and AI takes on roles such as legal, sales and quality to debate it. It asks for any missing details, then gives you its conclusion and reasoning in a one-page report.",
           "status": "Experimental",
@@ -240,12 +236,20 @@
           "menu": "AI debates in multiple roles"
         },
         "jev": {
-          "name": "Jev test",
+          "name": "jev test",
           "promise": "A lighter AI for when you just need a decision",
           "subline": "Enter your text to compare Jev and two other AIs side by side: answers, response times, and estimated costs.",
           "status": "Live",
           "access": "Invite only",
           "menu": "Compare how three AIs decide"
+        },
+        "naeil-ui": {
+          "name": "naeil-ui",
+          "promise": "Start every new screen with the same look",
+          "subline": "Colors, type and buttons in one place, shared by naeil services.",
+          "status": "Live",
+          "access": "Public",
+          "menu": "Shared parts for our screens"
         }
       }
     }

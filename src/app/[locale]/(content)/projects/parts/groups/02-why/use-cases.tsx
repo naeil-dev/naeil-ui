@@ -1,11 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Shot, type Pair } from "../../shared/media";
-import { Heading, keep, Note, Section } from "../../shared/section";
+import { Closing, Heading, keep, Note, Section } from "../../shared/section";
 import styles from "./use-cases.module.css";
 
 interface UseCasesProps {
@@ -58,11 +57,10 @@ export function UseCases({ text, labels, media, asks, href = "" }: UseCasesProps
         })}
       </ul>
       {text.caption && <Note>{text.caption}</Note>}
-      {text.links && <div className={styles.close}>
+      {text.links && <Closing href={href} label={text.links.projects}>
         <p>{text.invite}</p>
         <a href={text.links.maker.href} className="ui-focus">{text.links.maker.text}<ArrowUpRight aria-hidden /></a>
-        <Link href={href} className="ui-focus">{text.links.projects}<ArrowRight aria-hidden /></Link>
-      </div>}
+      </Closing>}
     </Section>
   );
 }

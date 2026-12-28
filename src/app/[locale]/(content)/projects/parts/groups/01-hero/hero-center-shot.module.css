@@ -19,9 +19,9 @@
 
 /* Parts of one run instead of a whole screen: what was asked with the picks below it, time and cost beside them. */
 .alone figure { margin: clamp(28px, 3.2cqi, 48px) auto 0 }
-.alone figcaption { margin: 24px 0 0 }
-.run { display: grid; grid-template-columns: minmax(0, var(--first)) minmax(0, 1fr); gap: 20px; max-width: 1000px; margin-inline: auto }
+.alone figcaption { margin: 24px 0 0; text-align: start }
+.run { display: grid; grid-template-columns: minmax(0, var(--first)) minmax(0, 1fr); gap: 20px }
 .run > div { background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 32px 64px -36px rgb(0 0 0 / .4) }
 /* Leaves out the round corners the picks bring along, so that the two pictures join in a straight line. */
 .picks { margin-top: -1.64%; clip-path: inset(1.8% 0 0) }
-@container (max-width: 44rem) { .run { grid-template-columns: minmax(0, 1fr); max-width: 400px; gap: 16px } }
+@container (max-width: 44rem) { .run { grid-template-columns: minmax(0, 1fr); gap: 16px } }

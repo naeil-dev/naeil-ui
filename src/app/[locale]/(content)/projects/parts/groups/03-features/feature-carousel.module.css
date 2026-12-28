@@ -29,7 +29,7 @@
   .carousel li:nth-child(n) .sheet { margin-top: 24px; flex: 1; max-height: none; padding-inline: 0 }
   .carousel > ul[data-close-up="true"] .sheet { margin-inline: -14px; padding-top: 12px }
 }
-.carousel > .also { margin-top: 28px; font-size: clamp(16px, 1.25cqi, 18px); line-height: 1.6; text-wrap: balance }
+.carousel > .also { justify-self: start; text-align: start; padding-inline: 0; margin-top: 28px; font-size: clamp(16px, 1.25cqi, 18px); line-height: 1.6; text-wrap: balance }
 .carousel > .also + p { margin-top: 8px }
 
 /* Two cards: both in full, no strip. The picture keeps its own size, so its words stay sharp. */

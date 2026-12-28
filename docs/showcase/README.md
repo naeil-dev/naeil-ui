@@ -2,9 +2,15 @@
 
 The numbered gallery of product-page sections, for choosing the template of future project pages, is described in [parts.md](parts.md).
 
-## .naeil storm page
+## Shared page and catalog
 
-`/projects/co-storm-lab`, `/ko/…` and `/ja/…` are one page in three languages. It gives one message with 7 parts of the gallery, inside the existing site shell: you learn the conditions that would be too late to learn after deciding. In order: the promise (film), the reader's worry, several viewpoints and the question again, noticing what is missing, the report split by condition, making it yours, and the close. The car case appears only as an example ([the rule](parts.md#the-effect-first-the-case-only-as-an-example)). Give a new section one job in that message before adding it; a part that only repeats another stays in the gallery. All files are in `src/app/[locale]/(content)/projects/`.
+Follow [Project pages on naeil.dev](../../DESIGN.md#project-pages-on-naeildev). Use `storm`, `jev test` and `naeil-ui` in all languages. Jev in running text is the model made by TypeSafe AI. Tab and share titles end in ` — .naeil` once. Keep list metadata on the list page so child pages inherit the site title template.
+
+`[slug]/page.tsx` supplies the themed `PageHeader` with the name as h1, the promise below it, then the same status and access badges as the cards, and the film. Keep the existing search description separate. Add the story sections after the film. The shell sets the outer spacing. In `parts/shared/shared.module.css`, each band’s contents and left-aligned h2 follow the header edges. Use one heading size (`--project-heading-size`, up to 40px), semibold subheadings up to 28px, readable lines and proportional media. Keep both film edges in the frame even on phones and short screens.
+
+## storm page
+
+`/projects/co-storm-lab`, `/ko/…` and `/ja/…` are one page in three languages. It gives one message with 7 sections, inside the existing site shell: you learn the conditions that would be too late to learn after deciding. The sections start with the project head and film, then the reader's worry, several viewpoints and the question again, noticing what is missing, the report split by condition, making it yours, and the close. The car case appears only as an example ([the rule](parts.md#the-effect-first-the-case-only-as-an-example)). Give a new section one job in that message before adding it; a part that only repeats another stays in the gallery. All files are in `src/app/[locale]/(content)/projects/`.
 
 | File | Content |
 | --- | --- |
@@ -30,9 +36,9 @@ The page has no side notes. Only the case is named: “가상 사례” under th
 
 Japanese has no spaces, and only some browsers find its phrases. `withPhrases` in `co-storm-lab/index.ts` therefore adds invisible break points when the page is rendered; write the JSON without them. If a new sentence breaks inside a phrase, add the exception there.
 
-## Jev page
+## jev test page
 
-`/projects/jev`, `/ko/…` and `/ja/…` are one page in three languages. It introduces an AI made by another company, and then the app that compares it on your own text. In order: the promise (film), the worry, what Jev is, its strengths with sources, outside voices, the app, making it yours, and the close. The rules for its words are in [parts.md](parts.md#jev-material).
+`/projects/jev`, `/ko/…` and `/ja/…` are one page in three languages. It introduces an AI made by another company, and then the app that compares it on your own text. The sections start with the project head and film, then the worry, what Jev is, its strengths with sources, outside voices, the app, making it yours, and the close. The rules for its words are in [parts.md](parts.md#jev-material).
 
 | File | Content |
 | --- | --- |
@@ -87,8 +93,8 @@ Titles: one sentence with an effect that is true for anyone, 15 to 25 characters
 - Catalog copy: `messages/{en,ko,ja}.json` → `site.showcase.projects.<slug>`: `name`, `promise`, `subline`, `status`, `access`. This and an optional film are enough for a page.
 - Media: `src/app/[locale]/(content)/projects/showcases.ts`. Put films in `public/images/projects/<slug>/`: `<locale>.mp4`, `<locale>.jpg` (poster) and `<locale>.vtt`, and the `transcript` in the messages, keyed by `m:ss` start time (`toVtt` makes the captions from it).
 - For a full page, choose parts from the gallery and make a folder and a page component like the two above. Select it in `ownPage` in `[slug]/page.tsx`, which also brings the page frame, and add it to `pages` in `scripts/showcase-acceptance.mjs`.
-- The home Projects section, desktop and mobile menus, `/projects` and the sitemap list every showcase in registry order before naeil-ui. The footer links to `/projects`.
-- Home and the menus use the project's `name`, `promise` and a fish icon by default. To keep the description on one line, set `menu.descriptionKey` to a shorter existing message key relative to the project. Set `menu.iconSrc` to use a site image. Home tags use the same `status` and `access` as the list card.
+- Keep the registry in display order, with the existing `/design` entry last. Home and `/projects` render `ProjectCards` with a 16:9 poster or illustration, name, promise, subline, status and access. Only a film gets a duration and play badge. The sitemap uses the same paths. The footer links to `/projects`.
+- Supply a short `menu` line that fits desktop and 390px navigation in all languages. It defaults to the promise. Set `iconSrc` for artwork other than the fish. The site supplies the built-in naeil-ui entry’s words from this same catalog without changing the package dictionaries.
 
 ## Add another film
 
@@ -98,4 +104,4 @@ For another film, copy the same three files into `public/images/projects/<slug>/
 ## Checks
 
 - `pnpm exec vitest run showcases`: in each language the page text has all its labels, keeps the wording rules and uses only that language; captions match transcripts; the catalog copy has one shape.
-- `make ci-showcase` after `pnpm build`: axe on the project pages and `/projects` (ko/en/ja, 1440/390, light/dark), video behaviour (including mouse and keyboard selection and media requests where there is a choice), and for each language every text and section in order, its metadata, words from another language, line breaks and controls by mouse and keyboard. Also the naeil-ui card DOM baseline (`scripts/showcase/naeil-ui-card.baseline.json`), registry order across home, menus, list and sitemap, localized navigation and showcase Open Graph titles and URLs, screenshots in `test-results/showcase/`. Set `SHOWCASE_BROWSERS` to limit browsers and `SHOWCASE_ONLY` to run some checks.
+- `make ci-showcase` after `pnpm build`: axe on the project pages and `/projects` (ko/en/ja, 1440/390, light/dark), video behaviour (including mouse and keyboard selection and media requests where there is a choice), and for each language every text and section in order, its metadata, words from another language, line breaks and controls by mouse and keyboard. Also the shared card structure, heading and film geometry at four widths and three heights, registry order across home, menus, list and sitemap, localized navigation and showcase Open Graph titles and URLs, screenshots in `test-results/showcase/`. Set `SHOWCASE_BROWSERS` to limit browsers and `SHOWCASE_ONLY` to run some checks.

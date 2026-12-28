@@ -1,12 +1,8 @@
 import { setRequestLocale } from "next-intl/server";
+import { ProjectCards } from "../(content)/projects/project-cards";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/site-link";
-import { Badge } from "@/components/ui/badge";
 import { HeroSection } from "@/components/hero-section";
-import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 import { SectionTitle } from "@/components/typography";
-import { showcaseLinks } from "../(content)/projects/showcases";
 import styles from "@/app/home-blog.module.css";
 
 export default async function HubPage({
@@ -22,19 +18,6 @@ export default async function HubPage({
 
 function HubContent() {
   const t = useTranslations("site");
-  const projectCopy = useTranslations("site.showcase.projects");
-  const projects = [
-    ...showcaseLinks(projectCopy),
-    {
-      key: "naeilUi",
-      name: t("projects.naeilUi.name"),
-      description: t("projects.naeilUi.description"),
-      href: "/design",
-      iconSrc: "/images/whale.png",
-      accent: "var(--project-naeilUi)",
-      tags: ["React", "Tailwind", "OKLCH"],
-    },
-  ];
 
   return (
     <>
@@ -50,52 +33,8 @@ function HubContent() {
           {t("projects.subtitle")}
         </p>
 
-        <div className={styles.projectGrid}>
-          {projects.map((project) => (
-            <Link
-              key={project.key}
-              href={project.href}
-              className={`${styles.projectLink} ${styles.featuredProject}`}
-            >
-              {/* Icon */}
-              <div
-                className={styles.projectIcon}
-                style={{
-                  background: `color-mix(in oklch, ${project.accent} 8%, transparent)`,
-                  border: `1px solid color-mix(in oklch, ${project.accent} 20%, transparent)`,
-                }}
-              >
-                <Image
-                  src={project.iconSrc}
-                  alt=""
-                  width={52}
-                  height={52}
-                  className="object-contain"
-                />
-              </div>
-
-              {/* Text */}
-              <div className={styles.projectCopy}>
-                <div className={styles.projectHeading}>
-                  <h3>{project.name}</h3>
-                </div>
-                <p className={styles.projectDescription}>{project.description}</p>
-                <div className={styles.badges}>
-                  {project.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              {/* Arrow */}
-              <ArrowUpRight className={styles.projectArrow} size={16} aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
+        <ProjectCards heading="h3" />
       </section>
-
     </>
   );
 }

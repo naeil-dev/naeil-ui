@@ -9,7 +9,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import matter from 'gray-matter';
-import { showcases } from '../src/app/[locale]/(content)/projects/showcases.ts';
+import { projectKeys, projectPath } from '../src/app/[locale]/(content)/projects/showcases.ts';
 
 // Acceptance of the actual built Site and packed common preference reader.
 // All server/business transport stays local. The HTTPS cases use browser request
@@ -17,10 +17,15 @@ import { showcases } from '../src/app/[locale]/(content)/projects/showcases.ts';
 const locales = ['en', 'ko', 'ja'];
 const names = { en: 'English', ko: '한국어', ja: '日本語' };
 const paths = { en: '', ko: '/ko', ja: '/ja' };
+const projectTitles = {
+  '/projects/co-storm-lab': 'storm — .naeil',
+  '/projects/jev': 'jev test — .naeil',
+  '/design': 'naeil-ui — .naeil',
+};
 const titles = {
-  en: { '/': '.naeil', '/projects': 'Projects — .naeil', '/design': 'Design System — .naeil', '/blog': 'Blog — .naeil', '/login': 'Sign in — .naeil', '/login/change-password': 'Change password — .naeil' },
-  ko: { '/': '.naeil', '/projects': '프로젝트 — .naeil', '/design': '디자인 시스템 — .naeil', '/blog': '블로그 — .naeil', '/login': '로그인 — .naeil', '/login/change-password': '비밀번호 변경 — .naeil' },
-  ja: { '/': '.naeil', '/projects': 'プロジェクト — .naeil', '/design': 'デザインシステム — .naeil', '/blog': 'ブログ — .naeil', '/login': 'ログイン — .naeil', '/login/change-password': 'パスワードを変更 — .naeil' },
+  en: { '/': '.naeil', '/projects': 'Projects — .naeil', ...projectTitles, '/blog': 'Blog — .naeil', '/login': 'Sign in — .naeil', '/login/change-password': 'Change password — .naeil' },
+  ko: { '/': '.naeil', '/projects': '프로젝트 — .naeil', ...projectTitles, '/blog': '블로그 — .naeil', '/login': '로그인 — .naeil', '/login/change-password': '비밀번호 변경 — .naeil' },
+  ja: { '/': '.naeil', '/projects': 'プロジェクト — .naeil', ...projectTitles, '/blog': 'ブログ — .naeil', '/login': 'ログイン — .naeil', '/login/change-password': 'パスワードを変更 — .naeil' },
 };
 const inviteTitles = { en: 'Confirm invitation — .naeil', ko: '초대 확인 — .naeil', ja: '招待の確認 — .naeil' };
 const currentCookie = 'naeil_locale_dev_v1';
@@ -194,7 +199,7 @@ export async function runSiteLanguageAcceptance({ browser, origin, authOrigin, i
   }
   const preference = async context => (await context.cookies(origin)).filter(cookie => cookie.name === currentCookie);
 
-  for (const locale of locales) for (const route of ['/', '/projects', '/design', '/blog', '/blog/2026-03-30']) {
+  for (const locale of locales) for (const route of ['/', '/projects', ...projectKeys.map(projectPath), '/blog', '/blog/2026-03-30']) {
     await check('public HTTP and exact metadata', { locale, route }, async () => {
       const observations = [];
       for (const conflictingHints of [false, true]) {
@@ -239,7 +244,7 @@ export async function runSiteLanguageAcceptance({ browser, origin, authOrigin, i
         if (document.querySelector('parsererror')) throw new Error('Invalid sitemap XML');
         return [...document.getElementsByTagName('url')].map(node => ({ url: node.getElementsByTagName('loc')[0].textContent, alternates: [...node.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')].map(link => [link.getAttribute('hreflang'), link.getAttribute('href')]).sort() }));
       }, xml);
-      const routes = ['/', '/projects', ...Object.keys(showcases).map(slug => '/projects/' + slug), '/design', '/blog', ...new Set(fixture.originalPosts.map(post => '/blog/' + post.slug))];
+      const routes = ['/', '/projects', ...projectKeys.map(projectPath), '/blog', ...new Set(fixture.originalPosts.map(post => '/blog/' + post.slug))];
       const expected = routes.flatMap(route => {
         const available = route.startsWith('/blog/') ? locales.filter(locale => fixture.originalPosts.some(post => post.locale === locale && '/blog/' + post.slug === route)) : locales;
         const alternates = available.map(locale => [locale, 'https://naeil.dev' + pathFor(locale, route)]);
