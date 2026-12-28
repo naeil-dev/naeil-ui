@@ -10,7 +10,7 @@ const image = JSON.parse(await readFile('/ms-playwright/.docker-info', 'utf8'));
 assert.equal(
   image.driverVersion,
   version,
-  `Playwright ${version} requires matching images in both verify.yml jobs (currently ${image.driverVersion}).`,
+  `Playwright ${version} requires matching images in all verify.yml browser jobs (currently ${image.driverVersion}).`,
 );
 
 const browsers = process.argv.slice(2);
