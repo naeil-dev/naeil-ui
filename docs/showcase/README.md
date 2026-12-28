@@ -6,6 +6,8 @@ The numbered gallery of product-page sections, for choosing the template of futu
 
 Follow [Project pages on naeil.dev](../../DESIGN.md#project-pages-on-naeildev). Use `storm`, `jev test` and `naeil-ui` in all languages. Jev in running text is the model made by TypeSafe AI. Tab and share titles end in ` — .naeil` once. Keep list metadata on the list page so child pages inherit the site title template.
 
+Film logos read `.naeil <name>` (`.naeil storm` and `.naeil jev test`). The site uses the bare project name.
+
 `[slug]/page.tsx` supplies the themed `PageHeader` with the name as h1, the promise below it, then the same status and access badges as the cards, and the film. Keep the existing search description separate. Add the story sections after the film. The shell sets the outer spacing. In `parts/shared/shared.module.css`, each band’s contents and left-aligned h2 follow the header edges. Use one heading size (`--project-heading-size`, up to 40px), semibold subheadings up to 28px, readable lines and proportional media. Keep both film edges in the frame even on phones and short screens.
 
 ## storm page
