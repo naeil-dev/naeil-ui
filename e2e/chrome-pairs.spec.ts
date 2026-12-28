@@ -3,6 +3,7 @@ import { test, expect, type Page, type TestInfo } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { frameState, scrollbarLaunch } from "../scripts/page-frame-browser";
+import { sortFixtureAttributes } from "../scripts/fixture-html.mjs";
 import { frameComparisonPolicy } from "../scripts/frame-comparison-policy";
 
 test.beforeEach(async ({ page, browser, browserName }, info) => {
@@ -64,13 +65,25 @@ async function snapshot(page: Page, home = false) {
     const roots = [...document.querySelectorAll('header, footer, [data-slot="navigation-popover"], [data-slot="navigation-sheet"], [data-naeil-account-menu], [data-slot="select-content"]')].filter(visible);
     if (!home) {
       const nodes = roots.flatMap(root => [root, ...root.querySelectorAll("*")].filter(visible).map(e => ({ tag: e.tagName, slot: e.getAttribute("data-slot"), text: [...e.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join(""), rect: rect(e, root), style: style(e) })));
-      const html = roots.map(root => { const clone = root.cloneNode(true) as Element; for (const e of [clone, ...clone.querySelectorAll("*")]) { const marked = e.hasAttribute("data-naeil-chrome"); for (const a of [...e.attributes]) {
-        if ((["data-naeil-chrome", "data-naeil-locale-menu", "data-naeil-ui-version"].includes(a.name) || (a.name === "lang" && marked)
-          || (a.name === "data-naeil-focus-id" && a.value === "locale-control" && e.matches('.naeil-header-controls [role="combobox"][data-slot="select-trigger"]')))) e.removeAttribute(a.name);
-        // Accepted 2026-11-12 (UIX-03-A1): Button carries aria-pressed:* utilities that are inert on chrome
-        // buttons (none set aria-pressed); computed styles below still catch any rendered change.
-        else e.setAttribute(a.name, (a.name === "class" ? a.value.replace(/\s+aria-pressed:\S+/g, "") : a.value).replace(/radix-(?:_r_[\w]+_|_R_[\w]+_)/g, "GENERATED_ID"));
-      } } return clone.outerHTML; });
+      const html = roots.map(root => {
+        const clone = root.cloneNode(true) as Element;
+        for (const e of [clone, ...clone.querySelectorAll("*")]) {
+          const marked = e.hasAttribute("data-naeil-chrome");
+          for (const a of [...e.attributes]) {
+            if ((["data-naeil-chrome", "data-naeil-locale-menu", "data-naeil-ui-version"].includes(a.name) || (a.name === "lang" && marked)
+              || (a.name === "data-naeil-focus-id" && a.value === "locale-control" && e.matches('.naeil-header-controls [role="combobox"][data-slot="select-trigger"]')))) e.removeAttribute(a.name);
+            // Accepted 2026-11-12 (UIX-03-A1): Button carries aria-pressed:* utilities that are inert on chrome
+            // buttons (none set aria-pressed); computed styles below still catch any rendered change.
+            else e.setAttribute(a.name, (a.name === "class" ? a.value.replace(/\s+aria-pressed:\S+/g, "") : a.value).replace(/radix-(?:_r_[\w]+_|_R_[\w]+_)/g, "GENERATED_ID"));
+          }
+          // Reattach on the clone so outerHTML compares attribute values verbatim in name order.
+          for (const attr of [...e.attributes].sort((a, b) => a.name.localeCompare(b.name))) {
+            e.removeAttributeNode(attr);
+            e.setAttributeNode(attr);
+          }
+        }
+        return clone.outerHTML;
+      });
       return { nodes, html, common: common() };
     }
     function common() {
@@ -173,6 +186,21 @@ async function record(info: TestInfo, name: string, measurements: unknown) {
 }
 
 test("P1 locale focus marker comparison rejects a changed value or misplaced marker", async ({ page }) => {
+  await test.step("Ignore attribute order but detect changed or missing attributes", async () => {
+    const capture = async (attributes: string) => {
+      const html = `<header><span ${attributes}>Menu</span></header>`;
+      await page.setContent(html);
+      return { paired: (await snapshot(page)).html, fixture: sortFixtureAttributes(html) };
+    };
+    const before = await capture('id="menu" aria-label="Open"');
+    expect(await capture('aria-label="Open" id="menu"')).toEqual(before);
+    for (const attributes of ['id="menu" aria-label="Close"', 'id="menu"']) {
+      const after = await capture(attributes);
+      expect(after.paired).not.toEqual(before.paired);
+      expect(after.fixture).not.toEqual(before.fixture);
+    }
+  });
+
   await prepare(page, "candidate", "locale=ja&theme=light&auth=in", "closed");
   const before = await snapshot(page);
   const control = page.locator('.naeil-header-controls [role="combobox"]').first();

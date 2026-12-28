@@ -6,6 +6,7 @@
 //   SHOWCASE_ONLY='axe .* ko'  check names to run, to split a run into parallel parts
 //   SHOWCASE_EVIDENCE=test-results/showcase (report and screenshots)
 // Without SHOWCASE_BASE it serves the existing `.next` build with `next start`.
+import { sortFixtureAttributes } from './fixture-html.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -59,6 +60,7 @@ const report = { base, startedAt: new Date().toISOString(), browsers: {}, failur
 const only = new RegExp(process.env.SHOWCASE_ONLY || '');
 const check = async (name, fn) => {
   if (!only.test(name)) return;
+  console.log('START', name);
   try { return await fn(); } catch (error) { report.failures.push({ name, error: String(error.message || error).slice(0, 2000) }); console.error('FAIL', name, error.message); }
 };
 
@@ -323,7 +325,7 @@ for (const name of browsers) {
         if (label === 'projects') {
           // The naeil-ui card must stay exactly as it was before the showcase was added.
           const html = await page.locator('main a[href$="/design"]').evaluate(e => e.outerHTML);
-          assert.equal(html, cardBaseline[locale]);
+          assert.equal(sortFixtureAttributes(html), sortFixtureAttributes(cardBaseline[locale]));
           result.card[locale] = 'unchanged';
           const showcase = page.locator(`main a[href="${prefix(locale)}/projects/${slug}"]`);
           await showcase.waitFor();
