@@ -27,6 +27,10 @@
         "name": "PKM",
         "description": "個人ナレッジ管理 — ドキュメント解析、埋め込み、セマンティック検索"
       },
+      "naeilUi": {
+        "name": "naeil-ui",
+        "description": "ミニマルデザインシステム — OKLCHトークン、Tailwind v4、shadcn"
+      },
       "babyAgent": {
         "name": "Baby Agent",
         "description": "育児AIエージェント — LINE Q&A、記録、リマインダー"

@@ -27,6 +27,10 @@
         "name": "PKM",
         "description": "개인 지식 관리 — 문서 파싱, 임베딩, 시맨틱 검색"
       },
+      "naeilUi": {
+        "name": "naeil-ui",
+        "description": "미니멀 디자인 시스템 — OKLCH 토큰, Tailwind v4, shadcn"
+      },
       "babyAgent": {
         "name": "Baby Agent",
         "description": "육아 AI 에이전트 — LINE 기반 Q&A, 기록, 리마인더"

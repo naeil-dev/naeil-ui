@@ -149,7 +149,7 @@ async function checkProjectHead(page, key, locale, width) {
   assert.ok(Math.abs((await title.boundingBox()).y - header.y - header.height - 48) <= 1);
 }
 
-async function checkCards(cards, locale, heading) {
+async function checkCards(cards, locale) {
   assert.equal(await cards.count(), projectKeys.length);
   const structures = await cards.evaluateAll(links => links.map(link => {
     const tree = el => [el.tagName, el.getAttribute('class'), [...el.children].map(tree)];
@@ -160,7 +160,7 @@ async function checkCards(cards, locale, heading) {
   for (const [i, key] of projectKeys.entries()) {
     const card = cards.nth(i), project = messages[locale].projects[key], film = showcases[key].films?.[0];
     assert.deepEqual(structures[i], structures[0], key);
-    assert.equal(await card.locator(heading).innerText(), project.name);
+    assert.equal(await card.locator('h2').innerText(), project.name);
     const words = card.locator('p');
     assert.deepEqual((await words.allInnerTexts()).map(flat), [project.promise, project.subline].map(flat));
     assert.ok(await words.evaluateAll(lines => lines.every(p => p.clientHeight > 0 &&
@@ -228,7 +228,17 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   await page.evaluate(() => document.fonts.ready);
   // On a phone the last picture is still below the window; Firefox cannot decode a lazy picture before it loads.
   await cards.locator('img').evaluateAll(images => Promise.all(images.map(img => { img.loading = 'eager'; return img.decode(); })));
-  await checkCards(cards, locale, 'h3');
+  for (const [i, key] of slugs.entries()) {
+    const card = cards.nth(i), project = messages[locale].projects[key];
+    assert.equal(await card.locator('h3').innerText(), project.name);
+    const tags = key === 'naeil-ui' ? ['React', 'Tailwind', 'OKLCH'] : [project.status, project.access];
+    assert.deepEqual(await card.locator('[data-slot="badge"]').allTextContents(), tags);
+    if (key !== 'naeil-ui') {
+      const description = card.locator('p');
+      assert.equal(await description.innerText(), project.menu ?? project.promise);
+      assert.ok(await description.evaluate(p => p.innerText.trim() && p.clientHeight <= Math.ceil(parseFloat(getComputedStyle(p).lineHeight))), 'home description wrapped');
+    }
+  }
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'home overflow');
   await section.screenshot({ path: join(evidence, 'screens', `home-${browser}-${locale}-${width}-${theme}.png`), animations: 'disabled' });
   await section.locator(`a[href="${root}/projects/${slug}"]`).click();
@@ -402,7 +412,7 @@ for (const name of browsers) {
         result.axe[`${label} ${locale} ${width} ${theme}`] = violations.length;
         assert.deepEqual(violations, []);
         if (label === 'projects') {
-          await checkCards(page.locator('main a[href]'), locale, 'h2');
+          await checkCards(page.locator('main a[href]'), locale);
           result.card[locale] = 'shared structure';
           const showcase = page.locator(`main a[href="${prefix(locale)}/projects/${slug}"]`);
           await showcase.waitFor();

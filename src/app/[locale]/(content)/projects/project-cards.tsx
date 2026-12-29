@@ -15,7 +15,7 @@ function ProjectTags({ copy }: { copy: ShowcaseCopy }) {
   </div>;
 }
 
-export function ProjectCards({ heading: Heading = "h2" }: { heading?: "h2" | "h3" }) {
+export function ProjectCards() {
   const projects = useTranslations("site.showcase.projects");
   const locale = useLocale();
   return (
@@ -29,7 +29,7 @@ export function ProjectCards({ heading: Heading = "h2" }: { heading?: "h2" | "h3
                 {films && <span><Play size={14} fill="currentColor" aria-hidden />{stamp(Math.round(films[0].length))}</span>}
               </div>
               <div className={styles.info}>
-                <Heading className={styles.cardName}>{copy.name}</Heading>
+                <h2 className={styles.cardName}>{copy.name}</h2>
                 <p className={styles.promise}>{withPhrases(copy.promise)}</p>
                 <p>{withPhrases(copy.subline)}</p>
                 <ProjectTags copy={copy} />

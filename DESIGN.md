@@ -156,7 +156,7 @@ Align the name (h1) and one-line introduction with the [naeil-ui page](https://n
 
 The film follows the header edges at every width. On wide layouts, content that fills a section follows those edges too. Keep full-width bands, compact layouts and narrower or centred content as the parts define them. Each part owns its headings, images, captions and spacing.
 
-Use the [same catalog and cards](https://github.com/naeil-dev/naeil-ui/blob/main/docs/showcase/README.md#add-a-project) on home and the project list. Each has a 16:9 picture, name, promise, description, status and access. Only films get a play badge. Menus use the catalog’s short line.
+Keep the compact project rows on home. On the [project list](https://github.com/naeil-dev/naeil-ui/blob/main/docs/showcase/README.md#add-a-project), each card has a 16:9 picture, name, promise, description, status and access. Only films get a play badge. Menus use the catalog’s short line.
 
 ### Screen frame contract
 

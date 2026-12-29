@@ -27,6 +27,10 @@
         "name": "PKM",
         "description": "Personal knowledge management — document parsing, embeddings, semantic search"
       },
+      "naeilUi": {
+        "name": "naeil-ui",
+        "description": "Minimal design system — OKLCH tokens, Tailwind v4, shadcn"
+      },
       "babyAgent": {
         "name": "Baby Agent",
         "description": "Parenting AI agent — LINE-based Q&A, records, reminders"

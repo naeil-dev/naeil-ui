@@ -15,7 +15,7 @@ export interface ShowcaseCopy extends Partial<FilmText> {
   subline: string;
   status: string;
   access: string;
-  /** Short line for the site menus. */
+  /** One short line for the home cards and the site menus. */
   menu?: string;
 }
 
@@ -73,6 +73,7 @@ export function showcaseCatalog(projects: { raw: (slug: string) => unknown }) {
 export function showcaseLinks(projects: { raw: (slug: string) => unknown }) {
   return showcaseCatalog(projects).map(({ slug, href, iconSrc, copy }) => ({
     key: slug, href, name: copy.name, description: copy.menu ?? copy.promise,
+    tags: [copy.status, copy.access],
     iconSrc: iconSrc ?? "/images/fish.png", accent: "var(--primary)",
   }));
 }

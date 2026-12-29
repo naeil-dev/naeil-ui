@@ -408,6 +408,6 @@ Stage 2 (2026-12-24): part 63 needed something live that is not repository activ
 
 ## 2026-12-29 — naeil.dev project pages
 
-The project pages used different title positions and widths. The existing `/design` head, [page rhythm and frame](../../DESIGN.md#project-pages-on-naeildev) and catalog card supplied the reference. The site reuses this repository’s `PageHeader`, `Badge`, `Card`, shell tokens, parts and whale. Home and the list share `project-cards.tsx`. The film follows the shell width. The existing sections keep their own layouts and share the outer edges on wide screens. No external design references or generators were needed.
+The project pages used different title positions and widths. The existing `/design` head, [page rhythm and frame](../../DESIGN.md#project-pages-on-naeildev) and catalog card supplied the reference. The site reuses this repository’s `PageHeader`, `Badge`, `Card`, shell tokens, parts and whale. The list uses `project-cards.tsx`. Home retains its compact rows. The film follows the shell width. The existing sections keep their own layouts and share the outer edges on wide screens. No external design references or generators were needed.
 
 The [showcase checks](../showcase/README.md#checks) compare ko, ja and en on desktop and phone in both themes, plus frame coordinates at 390, 768, 1440 and 1920px across three heights. The local comparison uses a production build of the previous site and scroll captures of the same routes. The package and service chrome stay unchanged.

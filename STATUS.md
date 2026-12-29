@@ -2,7 +2,7 @@
 
 ## Current state
 
-2026-12-29 — On naeil.dev, `storm`, `jev test` and `naeil-ui` share one catalog, home and list cards, and a consistent name in menus and metadata. The two film pages share the larger name and introduction sizes with `/design`, show their own picture beside the text and place the film below. Status and access stay on cards. Wide section content follows the header edges while each part keeps its own layout. See [Project pages on naeil.dev](DESIGN.md#project-pages-on-naeildev). Site changes only. Deployment is separate.
+2026-12-29 — On naeil.dev, `storm`, `jev test` and `naeil-ui` share one catalog and a common card on the project list. Home keeps its compact rows and uses the same project names as the menus and metadata. The two film pages share the larger name and introduction sizes with `/design`, show their own picture beside the text and place the film below. Status and access stay on cards. Wide section content follows the header edges while each part keeps its own layout. See [Project pages on naeil.dev](DESIGN.md#project-pages-on-naeildev). Site changes only. Deployment is separate.
 
 [#122](https://github.com/naeil-dev/naeil-ui/pull/122) removed the wait for the auth provider on public pages and set the site functions to run in `hnd1`.
 
