@@ -152,7 +152,9 @@ Horizontal content widths remain purpose-specific (reading/settings 640px, forms
 
 Use `storm`, `jev test` and `naeil-ui` in every language, including menus, film labels and metadata. Add ` — .naeil` once to tab and share titles. Jev names TypeSafe AI’s model in prose. Service headers keep their own branding.
 
-Follow the [naeil-ui page](https://naeil.dev/design) for the top edge and typography. Start a showcase with `PageHeader` (project name, then the catalog promise), status and access badges, then the film. Keep the head in the site theme. The shell owns the 48px top and 96px bottom gaps. Align the film and each section’s contents with both edges of the header at all widths, independent of window height. Bands can extend beyond them. Left-align all showcase section headings at one responsive size, up to 40px. Use semibold subheadings up to 28px and keep them smaller than their section heading. Keep paragraphs readable and images proportional.
+Align the name (h1) and one-line introduction with the [naeil-ui page](https://naeil.dev/design). At 1440px they are 60px and 22px. On phones the name is 32px (Japanese 30px) and the introduction is 18px. Film pages use the catalog promise, a decorative project image on the right and the film below. Keep status and access badges on cards. The design guide keeps its whale, technology tags and buttons.
+
+The film follows the header edges at every width. On wide layouts, content that fills a section follows those edges too. Keep full-width bands, compact layouts and narrower or centred content as the parts define them. Each part owns its headings, images, captions and spacing.
 
 Use the [same catalog and cards](https://github.com/naeil-dev/naeil-ui/blob/main/docs/showcase/README.md#add-a-project) on home and the project list. Each has a 16:9 picture, name, promise, description, status and access. Only films get a play badge. Menus use the catalog’s short line.
 

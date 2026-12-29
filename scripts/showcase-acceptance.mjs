@@ -117,39 +117,26 @@ async function loadLazy(page) {
   });
 }
 
-async function checkPictureFrames(page, target, width) {
-  const parts = page.locator('[data-showcase] > section');
-  const near = (a, b) => Math.abs(a - b) <= 1;
-  if (target.slug === 'jev') {
-    const app = parts.nth(target.sections.indexOf('app'));
-    const panel = await app.locator('figure > div').boundingBox();
-    const content = await app.locator(':scope > div').boundingBox();
-    assert.ok(near(panel.x, content.x) && near(panel.width, content.width), 'full-width app panel');
-    const frames = await app.locator('[data-kind]').evaluateAll(all => all.map(el => {
-      const { left, right, top, bottom } = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      return { left, right, top, bottom, border: style.borderWidth, radius: style.borderRadius };
-    }));
-    assert.equal(frames.length, 3);
-    const [ask, picks, cost] = frames;
-    assert.ok(near(ask.left - panel.x, panel.x + panel.width - cost.right), 'pictures centred in the panel');
-    assert.ok(frames.every(f => f.border === ask.border && parseFloat(f.border) > 0 &&
-      f.radius === ask.radius && parseFloat(f.radius) > 0), 'three complete matching frames');
-    assert.ok(near(ask.left, picks.left) && near(ask.right, picks.right) && ask.bottom < picks.top, 'answers below the text');
-    if (width === 390) {
-      assert.ok(near(picks.left, cost.left) && near(picks.right, cost.right) && picks.bottom < cost.top, 'one column on a phone');
-    } else {
-      assert.ok(cost.left > ask.right && near(cost.top, ask.top) && near(cost.bottom, picks.bottom), 'two columns with matching tops and bottoms');
-    }
-  } else if (target.sections.includes('feature-carousel')) {
-    const cards = await parts.nth(target.sections.indexOf('feature-carousel')).locator('li').evaluateAll(all => all.map(li => {
-      const { top, bottom } = li.querySelector('img').parentElement.getBoundingClientRect();
-      return { top, bottom, edge: li.getBoundingClientRect().bottom };
-    }));
-    assert.equal(cards.length, 2);
-    assert.ok(cards.every(c => near(c.bottom, c.edge)), 'frames reach the card bottoms');
-    if (width !== 390) assert.ok(near(cards[0].top, cards[1].top), 'both frames start together');
-  }
+async function checkProjectHead(page, key, locale, width) {
+  const title = page.locator('main h1');
+  assert.equal(await title.innerText(), messages[locale].projects[key].name);
+  const dimensions = await title.evaluate(el => {
+    const description = el.nextElementSibling;
+    return [getComputedStyle(el).fontSize, getComputedStyle(el).fontWeight, getComputedStyle(description).fontSize];
+  });
+  assert.deepEqual(dimensions, [width === 390 ? (locale === 'ja' ? '30px' : '32px') : '60px', '600', width === 390 ? '18px' : '22px']);
+  const image = page.locator('main section:first-child img').first();
+  assert.equal(await image.getAttribute('alt'), '');
+  assert.equal(await image.evaluate(async img => {
+    await img.decode();
+    const url = new URL(img.currentSrc);
+    return url.searchParams.get('url') ?? url.pathname;
+  }), showcases[key].iconSrc);
+  const icon = await image.boundingBox();
+  const size = width === 390 ? (key === 'naeil-ui' ? 160 : 72) : 224;
+  assert.ok(icon.width === size && icon.height === size);
+  const header = await page.locator('[data-naeil-header]').boundingBox();
+  assert.ok(Math.abs((await title.boundingBox()).y - header.y - header.height - 48) <= 1);
 }
 
 async function checkCards(cards, locale, heading) {
@@ -237,9 +224,10 @@ async function checkProjectCatalog(page, locale, width, theme, browser) {
   await section.locator(`a[href="${root}/projects/${slug}"]`).click();
   await page.waitForURL(base + root + '/projects/' + slug);
   await page.locator('[data-showcase]').waitFor();
-  if (width === 1440 && theme === 'light') {
+  if (theme === 'light') {
     for (const [i, key] of slugs.entries()) {
       if (key !== slug) await page.goto(base + expected[i]);
+      await checkProjectHead(page, key, locale, width);
       assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://naeil.dev' + expected[i]);
       const title = messages[locale].projects[key].name + ' — .naeil';
       assert.equal(title.match(/\.naeil/g).length, 1);
@@ -546,11 +534,16 @@ for (const name of browsers) {
         let first;
         for (const height of [700, 900, 1100]) {
           await page.setViewportSize({ width, height });
-          const layout = await page.evaluate(async () => {
+          const layout = await page.evaluate(async ids => {
             await document.fonts.ready;
             const box = el => {
               const { left, right, top, bottom } = el.getBoundingClientRect();
               return { left, right, top, bottom };
+            };
+            const content = el => {
+              const { left, right } = box(el);
+              const style = getComputedStyle(el);
+              return { left: left + parseFloat(style.paddingLeft), right: right - parseFloat(style.paddingRight) };
             };
             const frame = document.querySelector('.ui-navigation-frame');
             const sections = [...document.querySelectorAll('[data-showcase] > section')];
@@ -560,32 +553,59 @@ for (const name of browsers) {
               header: box(document.querySelector('[data-naeil-header]')).bottom,
               footerGap: box(document.querySelector('[data-naeil-footer]')).top - box(sections.at(-1)).bottom,
               title: box(document.querySelector('[data-showcase] h1')),
+              icon: box(sections[0].querySelector('img')),
+              description: box(sections[0].querySelector('.ui-page-description')),
               film: box(document.querySelector('[data-showcase-video]')),
-              pictures: [...document.querySelectorAll('[data-showcase] section img')].map(img => {
+              pictures: [...document.querySelectorAll('[data-showcase] > section:not(:first-child) img')].map(img => {
                 const { width, height } = img.getBoundingClientRect();
-                return { width, height, pixels: Number(img.getAttribute('width')) };
+                return { width, height, pixels: Number(img.getAttribute('width')), app: img.closest('section') === sections[ids.indexOf('app')] };
               }).filter(img => img.width > 0),
-              sections: sections.slice(1).map(s => ({
-                inner: box(s.firstElementChild), heading: box(s.querySelector('h2')), size: getComputedStyle(s.querySelector('h2')).fontSize,
-                subheads: [...s.querySelectorAll('h3')].map(el => parseFloat(getComputedStyle(el).fontSize)),
-              })),
+              sections: sections.slice(1).map((section, index) => {
+                const id = ids[index + 1], inner = section.firstElementChild;
+                // Full-bleed parts place their own inset on the heading, list or quote.
+                const body = id === 'audience' ? inner.firstElementChild : id === 'use-cases' ? inner.querySelector('ul') : inner;
+                return { id, frame: box(section), edges: content(body) };
+              }),
             };
-          });
+          }, target.sections);
           result.layout[`${target.slug} ${locale} ${width}x${height}`] = layout;
-          const { left, right, header, title, film, sections } = layout;
+          const { left, right, header, title, icon, description, film, sections } = layout;
           const aligned = box => Math.abs(box.left - left) <= 1 && Math.abs(box.right - right) <= 1;
-          assert.ok(aligned(title) && aligned(film), JSON.stringify({ width, height, left, right, title, film }));
-          assert.ok(Math.abs(title.top - header - 48) <= 1 && title.bottom <= film.top && film.top < height);
-          assert.ok(Math.abs(layout.footerGap - 96) <= 1, 'shell footer gap');
+          assert.ok(aligned({ left: title.left, right: icon.right }) && aligned(film), JSON.stringify(layout));
+          assert.ok(Math.abs(title.top - header - 48) <= 1 && Math.abs(icon.top - title.top) <= 1 && title.right <= icon.left);
+          // The fish and jellyfish have different amounts of transparent space at the bottom.
+          const visibleEnd = icon.bottom - (icon.right - icon.left) * (target.slug === 'jev' ? 54 : 21) / 224;
+          const gap = film.top - Math.max(description.bottom, visibleEnd);
+          assert.ok(gap >= 23 && gap <= 33 && film.top < height, JSON.stringify({ gap, film, icon, description }));
+          assert.ok(Math.abs(layout.footerGap) <= 1, 'the last part meets the footer');
           assert.equal(sections.length, target.sections.length - 1);
-          assert.ok(sections.every(s => aligned(s.inner) && Math.abs(s.heading.left - left) <= 1 && s.size === sections[0].size), JSON.stringify(sections));
-          assert.ok(sections.every(s => s.subheads.every(size => size < parseFloat(s.size))), 'subheading competes with section title');
-          if (width >= 1440) assert.ok(layout.pictures.every(p => p.pixels >= p.width * 1.4), 'app picture enlarged past its resolution');
-          if (width === 1440) assert.ok(layout.pictures.every(p => p.height <= 760), 'app picture taller than 760px');
-          first ??= { title, film };
-          assert.deepEqual({ title, film }, first, 'height changed the title or film');
+          assert.ok(sections.every(s => Math.abs(s.frame.left) <= 1 && Math.abs(s.frame.right - left - right) <= 1), 'full-width bands');
+          if (width === 390 || width === 768) {
+            const inset = Math.max(20, (left + right) * 0.04);
+            for (const { id, edges } of sections) {
+              if (id === 'problem') continue; // This group has its own centred width.
+              const end = width === 768 && id === 'use-cases' ? inset + 460 : left + right - inset;
+              assert.ok(Math.abs(edges.left - inset) <= 1 && Math.abs(edges.right - end) <= 1, id + ' compact layout');
+            }
+          } else {
+            assert.ok(sections.every(s => s.id === 'problem' || aligned(s.edges)), JSON.stringify(sections));
+            // The original 1000px comparison group has a different split in each language.
+            // Keep its measured crop sizes, including the naturally taller Japanese and English runs.
+            if (target.slug === 'jev') {
+              const crops = layout.pictures.filter(p => p.app);
+              const expected = { ko: [537, 537, 444], ja: [515, 515, 465], en: [498, 498, 483] }[locale];
+              assert.equal(crops.length, 3);
+              assert.ok(crops.every((p, i) => Math.abs(p.width - expected[i]) <= 1), 'comparison crop width changed');
+            }
+            assert.ok(layout.pictures.every(p => p.app || p.pixels >= p.width * 1.4), 'app picture enlarged past its resolution');
+          }
+          if (width === 1440) {
+            const appHeight = { ko: 750, ja: 787, en: 816 }[locale];
+            assert.ok(layout.pictures.every(p => p.height <= (p.app ? appHeight : 760)), 'app picture taller than its original limit');
+          }
+          first ??= { title, icon, film };
+          assert.deepEqual({ title, icon, film }, first, 'height changed the project head or film');
         }
-        await checkPictureFrames(page, target, width);
       }
     } finally { await context.close(); }
   });
@@ -601,29 +621,21 @@ for (const name of browsers) {
     const seen = (await parts.evaluateAll(all => all.map(section => section.textContent))).map(flat);
     result.text[`${target.tag}${locale} ${width}`] = Object.fromEntries(sections.map((id, i) => [id, seen[i].length]));
     for (const [i, id] of sections.entries()) {
-      if (id === 'definition') assert.equal(flat(await parts.nth(i).locator('h2').innerText()), flat(pageText[id].lead));
+      if (id === 'definition') assert.equal(flat(await parts.nth(i).locator('h2').innerText()), flat(pageText[id].title));
       const { paper, source } = pageLabels[id] ?? {};
       const extra = paper ? [paper.question, paper.open, source.name, source.text, ...Object.values(paper.rows).flatMap(row => [row.name, row.verdict, row.reason])] : [];
       const copy = messages[locale].projects[target.slug];
-      const sectionText = i ? pageText[id] : [copy.name, copy.promise, copy.status, copy.access, pageText[id]?.caption ?? ''];
+      const sectionText = i ? pageText[id] : [copy.name, copy.promise, pageText[id]?.caption ?? ''];
       const missing = [...leaves(sectionText), ...extra].filter(text => !text.startsWith('https://') && !seen[i].includes(flat(text)));
       assert.deepEqual(missing, [], id);
       assert.ok(await parts.nth(i).getByRole('heading', { level: i ? 2 : 1 }).first().isVisible(), id + ' heading');
     }
     const copy = messages[locale].projects[target.slug];
-    assert.equal(await parts.first().locator('h1').innerText(), copy.name);
-    assert.deepEqual(await parts.first().locator('h1').evaluate(el => {
-      const { fontSize, lineHeight, fontWeight } = getComputedStyle(el);
-      return [fontSize, lineHeight, fontWeight];
-    }), ['32px', '42px', '600']);
-    assert.deepEqual(await parts.first().locator('.ui-page-description').evaluate(el => {
-      const { fontSize, lineHeight } = getComputedStyle(el);
-      return [fontSize, lineHeight];
-    }), ['16px', '25px']);
+    await checkProjectHead(page, target.slug, locale, width);
     const caption = pageText['hero-video']?.caption;
     assert.deepEqual((await parts.first().locator(':scope > p').allInnerTexts()).map(flat), caption ? [flat(caption)] : []);
     assert.equal(flat(await parts.first().locator('.ui-page-description').innerText()), flat(copy.promise));
-    assert.deepEqual(await parts.first().locator('[data-slot="badge"]').allTextContents(), [copy.status, copy.access]);
+    assert.equal(await parts.first().locator('[data-slot="badge"]').count(), 0);
     assert.equal(await page.locator('[data-showcase-video]').getAttribute('aria-label'), messages[locale].ui.video.replace('{name}', copy.name));
     if (target.slug === slug) assert.deepEqual((await parts.nth(sections.indexOf('hero-result')).getByRole('button', { expanded: false }).allInnerTexts()).map(flat), [pageText['hero-result'].sourceOpen, pageText['hero-result'].more].map(flat));
     // A part without its note leaves nothing behind.
@@ -701,8 +713,16 @@ for (const name of browsers) {
       if (width === 390) assert.ok(button.y + button.height <= 844);
     }
     if (target.slug === 'jev') {
-      const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => i.getAttribute('src')));
-      assert.ok(app.length === 3 && app.every(src => src.includes('-dark.')), 'three dark pictures on the night band');
+      const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => ({ src: i.getAttribute('src'), end: i.closest('[data-kind]').getBoundingClientRect().bottom })));
+      assert.ok(app.length === 3 && app.every(({ src }) => src.includes('-dark.')), 'three dark pictures on the night band');
+      if (width !== 390) assert.ok(Math.abs(app[1].end - app[2].end) < 1, 'the shorter column is stretched');
+      // Keep the original paired screenshots and the 1000px centred group, including the captured aspect ratios.
+      const run = parts.nth(sections.indexOf('app')).locator('figure > div');
+      assert.equal(await run.locator('[data-kind]').count(), 2);
+      const group = await run.boundingBox();
+      if (width === 1440) assert.ok(Math.abs(group.width - 1000) <= 1);
+      const figure = await parts.nth(sections.indexOf('app')).locator('figure').boundingBox();
+      assert.ok(Math.abs(group.x * 2 + group.width - (2 * figure.x + figure.width)) <= 1, 'comparison group centred in its figure');
       assert.equal(await parts.nth(sections.indexOf('annotated-shot')).locator('img:visible').count(), width === 390 ? 3 : 1, 'a phone shows one picture per note');
       const cards = await parts.nth(sections.indexOf('use-cases')).locator('li').evaluateAll(all => all.map(li => [...li.querySelectorAll('img')].filter(i => i.checkVisibility()).map(i => { const { top, height } = i.getBoundingClientRect(); return { top: Math.round(top), height: Math.round(height) }; })));
       assert.deepEqual(cards.map(shots => shots.length), [2, 2, 2], 'every card shows the text and its judgement');

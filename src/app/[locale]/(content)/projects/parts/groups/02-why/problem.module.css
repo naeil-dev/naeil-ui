@@ -11,66 +11,59 @@
 .problem li[data-at="d"] { left: 4%; bottom: 20%; rotate: 3deg }
 .problem li[data-at="e"] { left: 38%; bottom: 13%; rotate: -2deg; background: var(--primary); color: var(--primary-foreground) }
 .problem li[data-at="f"] { right: 6%; bottom: 20%; rotate: -3deg; border-radius: 24px 24px 4px 24px }
-@container (max-width: 60rem) {
-  .problem { display: flex; flex-direction: column; min-height: 0; gap: 40px }
-  .problem > div { order: -1 }
-  .problem ul { position: static; display: grid; gap: 10px; width: 100%; max-width: 480px; padding-inline: 20px }
-  .problem li { position: static; width: fit-content; max-width: 88% }
-  .problem li:is([data-at="b"], [data-at="c"], [data-at="f"]) { justify-self: end }
-  .problem > p { position: static }
-}
-
-/* One worry leads, the others follow in reading order. */
-.lead {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(36px, 4cqi, 64px);
-  padding-block: clamp(72px, 9cqi, 136px);
-}
-.lead ul { display: flex; align-items: center; gap: clamp(16px, 2cqi, 32px) }
-.lead li {
-  flex-grow: 1;
-  min-width: 0;
-  padding: clamp(16px, 1.6cqi, 24px);
-  border-radius: 24px 24px 24px 4px;
-  background: var(--card);
-  color: var(--muted-foreground);
-  box-shadow: 0 0 0 1px var(--border);
-  font-size: clamp(18px, 1.7cqi, 24px);
-  line-height: 1.5;
-  font-weight: 500;
-  text-align: center;
-  text-wrap: balance;
-}
-.lead li:is([data-at="b"], [data-at="f"]) { border-radius: 24px 24px 4px 24px }
-.lead li[data-at="e"] { border-radius: 4px 24px 24px 24px }
-.lead li[data-at="a"] {
-  border-radius: 34px 34px 34px 6px;
-  background: var(--info);
-  color: var(--background);
-  box-shadow: 0 32px 56px -28px rgb(0 0 0 / .45);
-  font-size: clamp(var(--text-xl), 2.4cqi, var(--text-3xl));
-  line-height: 1.35;
-  letter-spacing: -.02em;
-  font-weight: 650;
-}
-@container (min-width: 60.01rem) {
-  .four li[data-at="a"] { border-radius: 34px 34px 6px 34px }
-  .four li[data-at="b"] { border-radius: 24px 24px 24px 4px }
-}
-@container (max-width: 60rem) { .lead li { font-size: 17px } }
-@container (40rem < width <= 68rem) {
-  .four ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
-}
-@container (max-width: 40rem) {
-  .lead ul { display: grid; gap: 24px }
-  .lead li { width: fit-content; max-width: 100%; padding: 16px 20px; text-align: start }
-  .lead li[data-at="a"] { padding-block: 18px }
-  .lead li:nth-child(even) { justify-self: end }
-}
-
-.case { width: min(1040px, 100% - 2 * clamp(20px, 4cqi, 56px)); max-width: none; padding: clamp(28px, 3.4cqi, 48px) clamp(22px, 4cqi, 56px); border-radius: 28px; background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 32px 64px -40px rgb(0 0 0 / .4) }
+/* One worry leads: the others step back. */
+.problem ul[data-lead="true"] li:not([data-at="a"]) { background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px var(--border) }
+.problem ul[data-lead="true"] li[data-at="a"] { left: 6%; top: 11%; z-index: 1; max-width: none; padding: 26px 36px; border-radius: 34px 34px 34px 6px; background: var(--info); color: var(--background); font-size: clamp(24px, 2.7cqi, 40px); line-height: 1.35; letter-spacing: -.02em; font-weight: 650; rotate: -3deg; box-shadow: 0 32px 56px -28px rgb(0 0 0 / .45) }
+.problem ul[data-lead="true"] li[data-at="b"] { right: 7%; top: 22% }
+.problem ul[data-lead="true"] li[data-at="c"] { left: auto; right: 13%; top: 9% }
+/* A pile of worries above the title. A case, if there is one, takes the floor below them. */
+.problem.pile { grid-template: clamp(620px, 48cqi, 740px) auto auto / 100%; min-height: 0; place-content: stretch; align-items: center; padding-block: 0 clamp(64px, 7cqi, 104px) }
+.pile ul { position: relative; inset: auto; grid-area: 1 / 1; width: 100%; height: 100% }
+.pile > div:not(.case) { grid-area: 1 / 1 }
+.pile > p { position: static; margin-bottom: 36px }
+.pile > .case { width: min(1040px, 100% - 2 * clamp(20px, 4cqi, 56px)); max-width: none; padding: clamp(28px, 3.4cqi, 48px) clamp(22px, 4cqi, 56px); border-radius: 28px; background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 32px 64px -40px rgb(0 0 0 / .4) }
 .case p { font-size: clamp(17px, 1.45cqi, 20px); line-height: 1.65; color: var(--muted-foreground); text-wrap: balance }
 .case span { display: inline-block }
 .case .caseLabel { margin-bottom: 14px; font-size: var(--text-sm); font-weight: 600; color: var(--foreground) }
 .case .question { margin-top: 14px; font-size: clamp(24px, 2.8cqi, 40px); line-height: 1.35; letter-spacing: -.025em; font-weight: 650; color: var(--info) }
+@container (max-width: 60rem) {
+  .problem { display: flex; flex-direction: column; min-height: 0; gap: 40px }
+  .problem > div { order: -1 }
+  .problem ul { position: static; display: grid; gap: 10px; width: 100%; max-width: 480px; padding-inline: 20px }
+  .problem.pile { padding-block: clamp(72px, 9cqi, 136px) 56px; gap: 32px }
+  /* Without a note the last worry keeps the usual distance to the edge. */
+  .problem.pile:not(:has(> p)) { padding-bottom: clamp(72px, 9cqi, 136px) }
+  .pile ul { height: auto }
+  .pile > .case { order: 1 }
+  .pile > p { width: 100%; max-width: 480px; margin: -16px auto 0 }
+  .problem li { position: static; width: fit-content; max-width: 88% }
+  .problem li:is([data-at="b"], [data-at="c"], [data-at="f"]) { justify-self: end }
+  .problem > p { position: static }
+  .problem ul[data-lead="true"] li[data-at="a"] { max-width: 100%; padding: 18px 20px; margin-bottom: 10px; font-size: clamp(20px, 5.8cqi, 32px); text-wrap: balance }
+}
+.problem ul[data-lead="true"] li:lang(en) { text-wrap: balance }
+/* Three worries (a, b, e): one leads and two answer it, in one loose pile that ends in the title. */
+.problem ul[data-lead="true"] li[data-at="e"] { border-radius: 4px 24px 24px 24px }
+@container (min-width: 60.01rem) {
+  .problem ul[data-lead="true"] li[data-at="a"] { left: 14%; top: 13% }
+  .problem ul[data-lead="true"] li[data-at="b"] { right: 17%; top: 25% }
+  .problem ul[data-lead="true"] li[data-at="e"] { left: 35%; top: 41%; bottom: auto }
+  .problem ul[data-lead="true"] li:not([data-at="a"]) { padding: 20px 28px; font-size: clamp(18px, 1.7cqi, 24px) }
+  .problem.pile { grid-template-rows: clamp(520px, 41cqi, 620px) auto auto }
+  .problem.pile > div:not(.case) { align-self: end; padding-bottom: 36px }
+  /* Longer words and a title of two lines: each worry on one line, further apart, in a taller pile. */
+  .problem.pile:is(:lang(ja), :lang(en)) { grid-template-rows: clamp(600px, 46cqi, 700px) auto auto }
+  .problem ul[data-lead="true"] li:not([data-at="a"]):is(:lang(ja), :lang(en)) { max-width: none }
+  .pile ul[data-lead="true"] li[data-at="b"]:is(:lang(ja), :lang(en)) { right: 15%; top: 32% }
+  .pile ul[data-lead="true"] li[data-at="e"]:is(:lang(ja), :lang(en)) { left: 22%; top: 45% }
+}
+@container (max-width: 60rem) { .problem ul[data-lead="true"] li:not([data-at="a"]) { padding: 16px 20px; font-size: 17px } }
+/* Four worries, one in each corner, and the first is the loud one. */
+@container (min-width: 60.01rem) {
+  .problem.corners { min-height: clamp(520px, 41cqi, 600px) }
+  .corners ul[data-lead="true"] li[data-at="a"] { left: auto; right: 7%; top: 12%; border-radius: 34px 34px 6px 34px; rotate: 3deg }
+  .corners ul[data-lead="true"] li[data-at="b"] { left: 8%; right: auto; top: 19%; border-radius: 24px 24px 24px 4px; rotate: -4deg }
+  .corners ul[data-lead="true"] li[data-at="d"] { left: 11%; bottom: 17% }
+  .corners ul[data-lead="true"] li[data-at="f"] { right: 10%; bottom: 21% }
+  .corners ul[data-lead="true"] li:not([data-at="a"]) { padding: 20px 28px; font-size: clamp(18px, 1.7cqi, 24px); max-width: none }
+}

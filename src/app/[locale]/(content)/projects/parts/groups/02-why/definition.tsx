@@ -1,9 +1,8 @@
-import { Heading, keep, phrases, Section } from "../../shared/section";
-import shared from "../../shared/shared.module.css";
+import { keep, phrases, Section } from "../../shared/section";
 import styles from "./definition.module.css";
 
 interface DefinitionProps {
-  /** `title` asks and `lead` answers. With a `maker` the answer leads and the name and maker form the credit. `shapes` draws the three ways to answer. */
+  /** `title` asks and `lead` answers. With a `maker` the title is a name, as large as the answer, and the maker stands under it. `shapes` draws the three ways to answer. */
   text: { title: string; maker?: string; lead: string; body?: string; terms?: Record<string, string>; shapes?: Record<Shape, { name: string; ask: string }> };
   /** Words inside the drawings, and what each drawing shows. */
   labels?: { shapes: Record<Shape, { alt: string; words: string[] }> };
@@ -25,15 +24,13 @@ function Answer({ shape, alt, words }: { shape: Shape; alt: string; words: strin
 export function Definition({ text, labels }: DefinitionProps) {
   return (
     <Section className={styles.definition}>
-      {!text.maker && <h2>{keep(text.title)}</h2>}
-      <div className={text.maker ? styles.named : undefined}>
-        {text.maker ? (
-          <Heading title={text.lead} body={`${text.title} · ${text.maker}`} />
-        ) : <p className={styles.lead}>{phrases(text.lead)}</p>}
+      {text.maker ? <div className={styles.named}><h2>{keep(text.title)}</h2><p>{text.maker}</p></div> : <h2>{keep(text.title)}</h2>}
+      <div>
+        <p className={styles.lead}>{phrases(text.lead)}</p>
         {text.body && <p className={styles.definitionBody}>{text.body}</p>}
         {text.terms && <dl>{Object.entries(text.terms).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
       </div>
-      {text.shapes && labels && <ul className={`${shared.mediaPanel} ${styles.shapes}`}>
+      {text.shapes && labels && <ul className={styles.shapes}>
         {(Object.keys(text.shapes) as Shape[]).map(shape => {
           const { name, ask } = text.shapes![shape];
           return <li key={shape}>

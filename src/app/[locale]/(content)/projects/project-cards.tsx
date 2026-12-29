@@ -8,7 +8,7 @@ import { withPhrases } from "./co-storm-lab";
 import { showcaseCatalog, stamp, type ShowcaseCopy } from "./showcases";
 import styles from "./[slug]/showcase.module.css";
 
-export function ProjectTags({ copy }: { copy: ShowcaseCopy }) {
+function ProjectTags({ copy }: { copy: ShowcaseCopy }) {
   return <div className={styles.chips}>
     <Badge variant="info">{copy.status}</Badge>
     <Badge variant="outline">{copy.access}</Badge>

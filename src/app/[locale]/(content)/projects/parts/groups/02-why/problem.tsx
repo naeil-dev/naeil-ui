@@ -3,7 +3,7 @@ import { Heading, Note, Section } from "../../shared/section";
 import styles from "./problem.module.css";
 
 interface ProblemProps {
-  /** Up to six worries around the title, or one row below it when a worry leads. `case` opens the story of the page; its last sentence is the question. */
+  /** Up to six worries, keyed a to f by their place around the title; three of them (a, b, e) make one pile above it. A list of four stands in the four corners, the first one top right. `case` opens the story of the page; its last sentence is the question. */
   text: { title: string; body?: string; worries: Record<string, string> | string[]; note?: string; case?: string };
   /** Says what kind of case it is, beside the case. */
   labels?: { case: string };
@@ -15,11 +15,12 @@ interface ProblemProps {
 
 export function Problem({ text, labels, lead = false, example = true }: ProblemProps) {
   const story = text.case?.split(/(?<=[.?!]) /) ?? [];
-  const four = Array.isArray(text.worries);
+  const corners = Array.isArray(text.worries);
+  const pile = !corners && (!!text.case || Object.keys(text.worries).length <= 3);
   return (
-    <Section tone="soft" width="full" className={cn(lead ? styles.lead : styles.problem, four && styles.four)}>
+    <Section tone="soft" width="full" className={cn(styles.problem, pile && styles.pile, corners && styles.corners)}>
+      <ul data-lead={lead}>{Object.entries(text.worries).map(([key, worry]) => <li key={key} data-at={corners ? "abdf"[+key] : key}>{worry}</li>)}</ul>
       <Heading size="large" align="center" title={text.title} body={text.body} />
-      <ul>{Object.entries(text.worries).map(([key, worry]) => <li key={key} data-at={four ? "abdf"[+key] : key}>{worry}</li>)}</ul>
       {text.note && <Note example={example}>{text.note}</Note>}
       {text.case && (
         <div className={styles.case}>

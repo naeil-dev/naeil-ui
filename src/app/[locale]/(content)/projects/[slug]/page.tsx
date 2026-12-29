@@ -7,7 +7,8 @@ import { locales, type Locale } from "@/i18n/config";
 import { siteMetadata } from "@/lib/site-metadata";
 import { filmsFor, showcaseCatalog, showcaseSlugs, type FilmText } from "../showcases";
 import { PageHeader } from "@/components/typography";
-import { ProjectTags } from "../project-cards";
+import Image from "next/image";
+import project from "../../project-head.module.css";
 import { Note } from "../parts/shared/section";
 import { ShowcaseVideo } from "./showcase-video";
 import { stories as stormStories, withPhrases } from "../co-storm-lab";
@@ -84,8 +85,11 @@ export default async function ShowcasePage({ params }: { params: Params }) {
   return (
     <article className={styles.story} data-showcase="">
       <section className={styles.intro} aria-labelledby="showcase-title">
-        <PageHeader className={styles.head} titleId="showcase-title" title={copy.name} description={withPhrases(copy.promise)} />
-        <ProjectTags copy={copy} />
+        <div className={project.head} data-project={showcase.slug}>
+          <PageHeader className={styles.head} titleId="showcase-title" title={copy.name} description={withPhrases(copy.promise)} />
+          <Image src={showcase.iconSrc ?? "/images/fish.png"} alt="" width={220} height={220}
+            sizes="(max-width: 639px) 72px, 224px" className={styles.icon} />
+        </div>
         {film}
         {own?.caption && <Note>{own.caption}</Note>}
       </section>

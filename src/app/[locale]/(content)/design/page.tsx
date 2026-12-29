@@ -61,6 +61,7 @@ import colorTokens from "@/tokens/color.json";
 import radiusTokens from "@/tokens/radius.json";
 import spacingTokens from "@/tokens/spacing.json";
 import typeTokens from "@/tokens/typography.json";
+import project from "../project-head.module.css";
 
 // The token source owns numeric values; the website only supplies presentation.
 function valuesFrom(tokens: Record<string, unknown>) {
@@ -274,7 +275,7 @@ export default function DesignPage() {
   const t = useTranslations("site.design");
   return (
     <div className="space-y-16">
-      <section className="flex flex-col items-start gap-8 pb-4 sm:flex-row sm:justify-between">
+      <section className={`${project.head} flex flex-col items-start gap-8 pb-4 sm:flex-row sm:justify-between`}>
         <div className="min-w-0 flex-1">
           <PageTitle className="mb-3">{t("title")}</PageTitle>
           <Description>{t("subtitle")}</Description>

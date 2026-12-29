@@ -33,9 +33,9 @@
 .flowCaptions h3 { font-size: 21px; font-weight: 650 }
 .flowCaptions p { margin-top: 4px; font-size: 17px; line-height: 1.6; color: var(--muted-foreground) }
 .flow > p { margin-top: 40px; text-align: center }
-@container (max-width: 40rem) {
+@container (max-width: 56rem) {
   .flow .wide { display: none }
-  .flow .tall { display: block; max-width: 420px }
+  .flow .tall { display: block; max-width: 420px; margin-inline: auto }
   .sheetName { font-size: 23px }
   .rowName { font-size: 18px }
   .who { font-size: 16px }

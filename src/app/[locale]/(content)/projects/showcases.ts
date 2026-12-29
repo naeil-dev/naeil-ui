@@ -40,6 +40,7 @@ export const showcases: Record<string, Showcase> = {
   },
   jev: {
     media: "/images/projects/jev",
+    iconSrc: "/images/fish.png",
     films: [
       { model: "Opus 5.6", length: 47.67 },
       { id: "gpt-6-3-astra", model: "GPT 6.3 Astra", length: 56.467 },

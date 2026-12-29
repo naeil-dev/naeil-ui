@@ -22,33 +22,16 @@
 .section:is([data-flush="top"], [data-flush="both"]) > .inner { padding-top: 0 }
 .section:is([data-flush="bottom"], [data-flush="both"]) > .inner { padding-bottom: 0 }
 
-/* On naeil.dev the band can bleed. Its contents always match the shell frame. */
-:global([data-showcase]) .section > .inner {
-  width: calc(100% - 2 * var(--ui-frame-gutter));
-  max-width: calc(var(--ui-width-frame) - 2 * var(--ui-frame-gutter));
-  padding-inline: 0;
-}
-:global([data-showcase]) .section:last-child > .inner { padding-bottom: 0 }
-:global([data-showcase]) .section .heading {
-  width: 100%;
-  max-width: none;
-  padding-inline: 0;
-  justify-items: start;
-  text-align: start;
-}
-:global([data-showcase]) .section > .inner[data-width] h2 {
-  font-size: var(--project-heading-size);
-  line-height: 1.24;
-  text-align: start;
-}
-
-/* Let the last band continue through the shell's existing footer gap. */
-:global([data-showcase]) .section[data-tone="soft"]:last-child {
-  box-shadow: 0 var(--ui-page-bottom) 0 var(--surface-subtle);
-}
-:global([data-showcase]) .section .inner :is(li, [data-closing]) h3 {
-  font-size: clamp(var(--text-xl), 2cqi, 28px);
-  font-weight: var(--font-weight-semibold);
+/* Wide showcase content follows the shell. Preserve the parts' compact layouts and local width limits. */
+.inner { --part-edge: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
+@container (width > 48rem) {
+  :global([data-showcase]) .section > .inner {
+    --part-edge: calc(var(--ui-frame-gutter) + max(0px, (100cqi - var(--ui-width-frame)) / 2));
+  }
+  :global([data-showcase]) .section > .inner[data-width="wide"] {
+    max-width: none;
+    padding-inline: var(--part-edge);
+  }
 }
 
 /* Heading */
@@ -69,22 +52,7 @@
 .note { font-size: var(--text-sm); line-height: 1.6; color: var(--muted-foreground) }
 .note b { display: inline-block; margin-inline-end: 8px; padding: 0 8px; border-radius: var(--radius-sm-value); background: color-mix(in srgb, var(--foreground) 16%, var(--background)); color: var(--foreground); font-weight: 600 }
 
-/* Project links below the last section */
-.close { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 32px; margin: clamp(40px, 5cqi, 72px) 0 0; padding-top: 20px; border-top: 1px solid var(--border); font-size: 17px }
-.close p { flex: 1 1 20em; color: var(--muted-foreground) }
-.close a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600 }
-.close a:hover { text-decoration: underline; text-underline-offset: 5px }
-.close svg { width: 18px; height: 18px }
-@container (max-width: 56rem) {
-  .close { flex-direction: column; align-items: flex-start }
-  .close p { flex: none }
-}
-
 /* Media */
-.mediaPanel { padding: clamp(28px, 3.6cqi, 52px); border-radius: 32px; background: var(--surface-subtle) }
-@container (max-width: 60rem) {
-  .mediaPanel { padding: 28px 22px 32px; border-radius: 26px }
-}
 .shot { display: block; width: 100%; height: auto }
 .onDark, :global(.dark) .onLight { display: none }
 :global(.dark) .onDark { display: block }

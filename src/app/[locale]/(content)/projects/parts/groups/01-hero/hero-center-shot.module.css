@@ -17,15 +17,11 @@
   .sheet { position: absolute; inset: 58% 0 auto; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px var(--border-strong), 0 -12px 40px rgb(0 0 0 / .3) }
 }
 
-/* Three crops of one run, in reading order. Keep each at its native aspect ratio. */
+/* Parts of one run instead of a whole screen: what was asked with the picks below it, time and cost beside them. */
 .alone figure { margin: clamp(28px, 3.2cqi, 48px) auto 0 }
-.alone figcaption { margin: 24px 0 0; text-align: start }
-.run { display: flex; justify-content: center; gap: 20px }
-.run > div { min-width: 0; display: grid; align-content: space-between }
-/* Clip the captured corners and replace the outermost pixel with one continuous border. */
-.run [data-kind] { border: 1px solid var(--border-strong) }
-.run [data-kind] > div { margin: -1px }
-@container (max-width: 40rem) {
-  .run { display: grid; grid-template-columns: minmax(0, 440px); gap: 16px }
-  .run > div { gap: 16px }
-}
+.alone figcaption { margin: 24px 0 0 }
+.run { display: grid; grid-template-columns: minmax(0, var(--first)) minmax(0, 1fr); gap: 20px; max-width: 1000px; margin-inline: auto }
+.run > div { background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 32px 64px -36px rgb(0 0 0 / .4) }
+/* Leaves out the round corners the picks bring along, so that the two pictures join in a straight line. */
+.picks { margin-top: -1.64%; clip-path: inset(1.8% 0 0) }
+@container (max-width: 44rem) { .run { grid-template-columns: minmax(0, 1fr); max-width: 400px; gap: 16px } }

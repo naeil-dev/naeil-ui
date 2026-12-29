@@ -1,6 +1,6 @@
 /* 70 One sentence on the accent colour */
 .quote { background: var(--info); color: var(--background) }
-.quote figure { display: grid; align-content: space-between; gap: clamp(64px, 8cqi, 120px); min-height: clamp(520px, 50cqi, 760px); padding: clamp(64px, 7cqi, 104px) max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) clamp(40px, 4cqi, 56px) }
+.quote figure { display: grid; align-content: space-between; gap: clamp(64px, 8cqi, 120px); min-height: clamp(520px, 50cqi, 760px); padding: clamp(64px, 7cqi, 104px) var(--part-edge) clamp(40px, 4cqi, 56px) }
 .quote blockquote { font-size: clamp(44px, 8.2cqi, 124px); line-height: 1.18; letter-spacing: -.045em; font-weight: 700 }
 .quote blockquote span { text-wrap: wrap }
 @container (max-width: 44rem) { .quote blockquote { font-size: 40px } .quote blockquote span { text-wrap: balance } }
@@ -8,10 +8,10 @@
 .quote figcaption b { font-weight: 650 }
 
 /* Several voices under one title: a loud one, then the others, on the plain page. */
-.quote.voices { padding-block: clamp(72px, 8cqi, 120px) !important; padding-inline: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)); background: var(--background); color: var(--foreground) }
+.quote.voices { padding: clamp(72px, 8cqi, 120px) var(--part-edge) !important; background: var(--background); color: var(--foreground) }
 .voices figure { display: block; min-height: 0; padding: 0 }
 .voices .lead { margin-top: clamp(48px, 6cqi, 88px) }
-.voices .lead blockquote { max-width: 32em; font-size: clamp(var(--text-2xl), 2.3cqi, var(--text-3xl)); line-height: 1.4; letter-spacing: -.02em; text-wrap: balance }
+.voices .lead blockquote { max-width: 17em; font-size: clamp(30px, 4.9cqi, 70px); line-height: 1.26; letter-spacing: -.035em; text-wrap: balance }
 .voices figcaption { display: grid; gap: 2px; margin-top: 20px; padding: 0; border: 0; font-size: 16px; line-height: 1.6 }
 .voices figcaption a { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 18px; font-weight: 650; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px }
 .voices figcaption a:hover { text-decoration-thickness: 2px }

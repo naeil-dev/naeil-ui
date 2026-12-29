@@ -1,12 +1,11 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Frame, Shot, type Pair } from "../../shared/media";
 import { Heading, keep, Section } from "../../shared/section";
-import shared from "../../shared/shared.module.css";
 import styles from "./hero-center-shot.module.css";
 
-type Run = Record<"ask" | "picks" | "cost", Pair>;
 type Wide = { wide: Pair; phone: Pair };
 
 interface CenterShotProps {
@@ -14,8 +13,8 @@ interface CenterShotProps {
   text: { title: string; body: string; button?: string; caption: string };
   /** `alt` describes the paper beside the screen, `parts` the pictures of `run`. */
   labels: { reportAlt?: string; alt?: string; parts?: { ask: string; picks: string; cost: string } };
-  /** A screen with a second paper over it, or `run`: parts of one run of an app, `ask` then `picks` then `cost`, with the caption below. All are phone crops at every width. */
-  media: Wide & { beside: Wide } | { run: Run };
+  /** A screen with a second paper over it, or `run`: parts of one run of an app, `ask` above `picks` in one frame, `cost` in the other, with the caption below. All are phone crops at every width. */
+  media: Wide & { beside: Wide } | { run: Record<"ask" | "picks" | "cost", Pair> };
   href?: string;
   as?: "h1" | "h2";
   /** Further down a page: the dark pictures on a night band, under a smaller title. */
@@ -24,6 +23,7 @@ interface CenterShotProps {
 
 export function CenterShot({ text, labels, media, href, as, night }: CenterShotProps) {
   const alone = "run" in media;
+  const tall = (key: "ask" | "picks" | "cost") => alone ? media.run[key][0].height / media.run[key][0].width : 0;
   const caption = <figcaption>{keep(text.caption)}</figcaption>;
   return (
     <Section tone={night ? "night" : undefined} flush={alone ? undefined : "bottom"} className={cn(styles.center, alone && styles.alone)}>
@@ -41,28 +41,14 @@ export function CenterShot({ text, labels, media, href, as, night }: CenterShotP
           <div className={styles.sheet}><Shot src={media.beside.phone[0]} dark={media.beside.phone[1]} alt={labels.alt ?? ""} /></div>
         </Frame>
       </figure> : <figure>
-        <RunPictures run={media.run} labels={labels.parts} />
+        {/* The width of the first card, beside a second of 1, at which both end at one height. .0164 of the picks is covered, see the styles. */}
+        <div className={styles.run} style={{ "--first": `${(tall("cost") / (tall("ask") + tall("picks") - .0164)).toFixed(3)}fr` } as CSSProperties}>
+          {([["ask", "picks"], ["cost"]] as const).map(card => <Frame key={card[0]}>
+            {card.map(key => <div key={key} className={styles[key]}><Shot src={media.run[key][0]} dark={media.run[key][1]} alt={labels.parts?.[key] ?? ""} /></div>)}
+          </Frame>)}
+        </div>
         {caption}
       </figure>}
     </Section>
-  );
-}
-
-function RunPictures({ run, labels }: { run: Run; labels: CenterShotProps["labels"]["parts"] }) {
-  // The answers vary in height by language. Size both columns to 640px, then shrink them together.
-  const height = 640;
-  const gap = 20;
-  const ratio = ([image]: Pair) => image.height / image.width;
-  const picture = (key: keyof Run) => (
-    <Frame><Shot src={run[key][0]} dark={run[key][1]} alt={labels?.[key] ?? ""} /></Frame>
-  );
-  return (
-    <div className={cn(shared.mediaPanel, styles.run)}>
-      <div style={{ flexBasis: (height - gap) / (ratio(run.ask) + ratio(run.picks)) }}>
-        {picture("ask")}
-        {picture("picks")}
-      </div>
-      <div style={{ flexBasis: height / ratio(run.cost) }}>{picture("cost")}</div>
-    </div>
   );
 }

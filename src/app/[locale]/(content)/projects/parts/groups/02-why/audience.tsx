@@ -1,4 +1,6 @@
-import { Closing, Heading, Section } from "../../shared/section";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Heading, Section } from "../../shared/section";
 import styles from "./audience.module.css";
 
 type Reader = { who: string; body: string };
@@ -24,7 +26,7 @@ export function Audience({ text, href }: AudienceProps) {
           <h3>{text.team.who}</h3><p>{text.team.body}</p>
         </div>
       </div>
-      {href && text.link && <Closing href={href} label={text.link} />}
+      {href && <p className={styles.more}><Link href={href} className="ui-focus">{text.link}<ArrowRight aria-hidden /></Link></p>}
     </Section>
   );
 }
