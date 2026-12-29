@@ -24,7 +24,7 @@ function HubContent() {
   const t = useTranslations("site");
   const projectCopy = useTranslations("site.showcase.projects");
   const projects = [
-    ...showcaseLinks(projectCopy),
+    ...showcaseLinks(projectCopy).filter(link => link.href !== "/design"),
     {
       key: "naeilUi",
       name: t("projects.naeilUi.name"),

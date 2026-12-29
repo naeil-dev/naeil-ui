@@ -4,7 +4,6 @@
       "appName": "naeil",
       "home": "ホーム",
       "projects": "プロジェクト",
-      "design": "デザインシステム",
       "loading": "読み込み中...",
       "description": "Jayのプロジェクトと開発記録",
       "skipToContent": "本文へ移動"
@@ -37,7 +36,6 @@
         "description": "育児AIエージェント — LINE Q&A、記録、リマインダー"
       },
       "status": {
-        "active": "アクティブ",
         "coming": "準備中"
       },
       "sa": {
@@ -232,7 +230,7 @@
       },
       "projects": {
         "co-storm-lab": {
-          "name": ".naeil storm",
+          "name": "storm",
           "promise": "決めたあとでは遅い条件を、先に確かめられます",
           "subline": "質問を入力すると、AIが法務・営業・品質などの役割を分担して議論します。足りない情報があれば質問し、判断と根拠を1枚のレポートにまとめます。",
           "status": "実験中",
@@ -240,12 +238,20 @@
           "menu": "AIが役割を分担して議論"
         },
         "jev": {
-          "name": "Jev テスト",
+          "name": "jev test",
           "promise": "判断だけなら、もっと軽いAIがあります",
           "subline": "文章を入れると、Jevと他の2つのAIの答え・応答時間・想定費用が並びます。",
           "status": "運用中",
           "access": "招待制",
           "menu": "3つのAIの判断を比べます"
+        },
+        "naeil-ui": {
+          "name": "naeil-ui",
+          "promise": "新しい画面も、最初から同じデザインで作れます",
+          "subline": "色・文字・ボタンなどの部品を一か所にまとめ、naeilの各サービスで使っています。",
+          "status": "運用中",
+          "access": "公開",
+          "menu": "画面づくりの共通部品集"
         }
       }
     }

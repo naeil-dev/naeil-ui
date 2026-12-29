@@ -1,6 +1,6 @@
 /* 70 One sentence on the accent colour */
 .quote { background: var(--info); color: var(--background) }
-.quote figure { display: grid; align-content: space-between; gap: clamp(64px, 8cqi, 120px); min-height: clamp(520px, 50cqi, 760px); padding: clamp(64px, 7cqi, 104px) max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) clamp(40px, 4cqi, 56px) }
+.quote figure { display: grid; align-content: space-between; gap: clamp(64px, 8cqi, 120px); min-height: clamp(520px, 50cqi, 760px); padding: clamp(64px, 7cqi, 104px) var(--part-edge) clamp(40px, 4cqi, 56px) }
 .quote blockquote { font-size: clamp(44px, 8.2cqi, 124px); line-height: 1.18; letter-spacing: -.045em; font-weight: 700 }
 .quote blockquote span { text-wrap: wrap }
 @container (max-width: 44rem) { .quote blockquote { font-size: 40px } .quote blockquote span { text-wrap: balance } }
@@ -8,7 +8,7 @@
 .quote figcaption b { font-weight: 650 }
 
 /* Several voices under one title: a loud one, then the others, on the plain page. */
-.quote.voices { padding: clamp(72px, 8cqi, 120px) max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) !important; background: var(--background); color: var(--foreground) }
+.quote.voices { padding: clamp(72px, 8cqi, 120px) var(--part-edge) !important; background: var(--background); color: var(--foreground) }
 .voices figure { display: block; min-height: 0; padding: 0 }
 .voices .lead { margin-top: clamp(48px, 6cqi, 88px) }
 .voices .lead blockquote { max-width: 17em; font-size: clamp(30px, 4.9cqi, 70px); line-height: 1.26; letter-spacing: -.035em; text-wrap: balance }

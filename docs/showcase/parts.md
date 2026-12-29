@@ -69,18 +69,18 @@ Every project page follows this. A case shows how the product works; it is never
 1. **Look.** Each part should pass as a finished section of a confident brand's site. Give it one strong idea and a composition unlike its neighbours. Avoid the reflexes: small label above every title, three equal cards, everything boxed, everything centred.
 2. **Width.** Use `cqi` and `@container`, never `vw` or `@media (width)`: thumbnails render at 1440px and are scaled.
 3. **Phone.** Design 390px on its own. No sideways page scroll; touch targets at least 44px.
-4. **Headings.** Part title `h2` (from `Heading`), then `h3`. A real page passes `as="h1"`.
-5. **Colour.** A part gets the system's colours when it moves to a page: only tokens, `color-mix()` of tokens, `currentColor` and `transparent`, in light and dark. Exceptions: black shadows and masks, and the app's own colours for the .naeil storm roles. Where light and dark need different roles, set one local property twice, each time from a token. `tone="night"` puts the `dark` scope on the section, so the same tokens stay dark in both themes. Success, warning and error colours stand only where a status or verdict is shown, never as decoration or for the example tag. The dark theme gets no near-white areas, and a new page is looked at in dark too. `showcases.test.ts` checks every file the pages import. Parts that are only in the gallery may keep colours of their own until then.
+4. **Headings.** Part title `h2` (from `Heading`), then `h3`. The project page supplies its own h1 above the film.
+5. **Colour.** A part gets the system's colours when it moves to a page: only tokens, `color-mix()` of tokens, `currentColor` and `transparent`, in light and dark. Exceptions: black shadows and masks, and the app's own colours for the storm roles. Where light and dark need different roles, set one local property twice, each time from a token. `tone="night"` puts the `dark` scope on the section, so the same tokens stay dark in both themes. Success, warning and error colours stand only where a status or verdict is shown, never as decoration or for the example tag. The dark theme gets no near-white areas, and a new page is looked at in dark too. `showcases.test.ts` checks every file the pages import. Parts that are only in the gallery may keep colours of their own until then.
 6. **Behaviour.** Things that look operable work, with a keyboard too. Reduced motion shows the finished state.
-7. **Truth.** Facts and quotes come from the material below or from this package. Never invent customers, reviews, numbers, prices or features. If a type needs something that does not exist, build it with content clearly marked 예시 and list it in your report. The worries on the .naeil storm page are the one exception ([recorded here](README.md#naeil-storm-page)).
+7. **Truth.** Facts and quotes come from the material below or from this package. Never invent customers, reviews, numbers, prices or features. If a type needs something that does not exist, build it with content clearly marked 예시 and list it in your report. The worries on the storm page are the one exception ([recorded here](README.md#storm-page)).
 8. **Sources.** Take layout ideas from the survey, never another site's text, images, logos or code.
 9. **Text.** Short, plain 해요체. Say what the reader gets.
 10. **Names.** On every project page: no names of other companies or of their models. Write “모델 A”, “모델 B” with a short hint of the kind (“GPT 계열 경량 모델”). The only model names allowed are the makers of the available films, only in the [maker menu](README.md#add-another-film) beside the transcript. No story about how another product did. The company that makes what the page introduces is named. Where a quote or a number comes from stays named and linked (a person's company, the site or the study), because the reader must be able to check it. `showcases.test.ts` checks the texts. Every name in the Jev texts must be in its list, so add a new source there. The showcase browser check matches the choices to the project’s list and rejects those names elsewhere.
 11. **No side notes.** On every project page and in its film: no measuring date, number of runs, version, method, “actual screen”, “names changed” or “shortened translation”, and no sentence that repeats its title or the picture beside it. Our own values carry only “우리 측정 결과”. A made-up case keeps its two words “가상 사례”. Conditions and originals are kept in this file and in the [showcase guide](README.md).
 
-## .naeil storm material
+## storm material
 
-The app screens and facts come from a prepared kit outside the repository. The [storm film guide](README.md#naeil-storm-page) lists the films, their source kit and the older Korean cut used by the gallery's chapter demo. The films, posters and captions live in `public/images/projects/co-storm-lab/`.
+The app screens and facts come from a prepared kit outside the repository. The [storm film guide](README.md#storm-page) lists the films, their source kit and the older Korean cut used by the gallery's chapter demo. The films, posters and captions live in `public/images/projects/co-storm-lab/`.
 
 - Show the real app where a part calls for a product screen. Match the theme, use the 390 screens on phones, and crop until the words are readable. Leave out the app header, account names and addresses.
 - Label sample text “예시 화면”.
@@ -88,7 +88,7 @@ The app screens and facts come from a prepared kit outside the repository. The [
 - No “가입하세요” or “써 보세요”: only allowed accounts can enter.
 - One AI model plays every role: write “AI가 역할을 나눠 토론해요”, never “서로 다른 AI” or “여러 AI가 더 낫다”.
 - Give a number only with its condition. A single-run value is never “보통” or “평균”.
-- Car case: “가상 사례”, without a remark about translation. Report excerpts also keep “법률 자문이 아니에요”. The gallery's older drafts still carry the translation remark. The company's turns are “가상 회사의 답”; the .naeil storm page only quotes the sentence, under “예를 들면”.
+- Car case: “가상 사례”, without a remark about translation. Report excerpts also keep “법률 자문이 아니에요”. The gallery's older drafts still carry the translation remark. The company's turns are “가상 회사의 답”; the storm page only quotes the sentence, under “예를 들면”.
 
 ## Jev material
 

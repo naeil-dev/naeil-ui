@@ -42,6 +42,10 @@
 /* These crops end between two lines, so the picture sets the height and no line is cut. */
 .pair li:nth-child(n) .sheet:is(:lang(ja), :lang(en)) { aspect-ratio: auto }
 .pair .sheet img { max-width: 420px; margin-inline: auto }
+@container (width > 48rem) {
+  /* Keep the crop height of the original 530px frame while the sheet fills the card. */
+  .pair li .sheet:lang(ko) { width: 100%; max-height: calc(530px / 1.3) }
+}
 @container (max-width: 48rem) {
   .pair > ul { grid-template-columns: minmax(0, 1fr); gap: 16px }
   .pair li:nth-child(n) { padding: 28px 20px 0 }

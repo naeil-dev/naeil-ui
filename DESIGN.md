@@ -6,7 +6,7 @@ Use a neutral palette, Pretendard, larger text, purpose-specific widths, comfort
 
 Build a shared design system that gives naeil products a precise, calm, coherent interface. The deliverables are design rules, tokens, reusable React components, composition examples, and instructions for consumers and coding agents.
 
-Supported consumers are naeil.dev and the four owned services (storm/abstorm, estimate, jev and Home); external npm users are outside the support audience. The design must work for settings, forms, lists, and information panels across these products. naeil.dev page composition, project illustrations, hero scenes, and other site content are outside this brief. Existing brand components in the public package require an explicit migration decision before their API changes.
+Supported consumers are naeil.dev and the four owned services (storm/abstorm, estimate, jev and Home); external npm users are outside the support audience. The design must work for settings, forms, lists, and information panels across these products. The [project page rules](#project-pages-on-naeildev) cover the naeil.dev catalog and showcase layout. Other site composition, project illustrations, hero scenes and site content are outside this brief. Existing brand components in the public package require an explicit migration decision before their API changes.
 
 ## Reference and provenance
 
@@ -147,6 +147,16 @@ naeil.dev and every owned service share the same frame, theme, base text and pag
 - Shared CSS supplies 16px Pretendard base text. The root provider supplies the dark default, remembered theme and system option. Generated `naeilIcons` supplies the exact brand-file digests and naeil.dev icon declarations; the conformance CLI rejects divergence.
 
 Horizontal content widths remain purpose-specific (reading/settings 640px, forms 480px, lists 1600px). Verify with screenshots of matching routes, not only DOM attributes.
+
+### Project pages on naeil.dev
+
+Use `storm`, `jev test` and `naeil-ui` in every language, including menus, film labels and metadata. Add ` — .naeil` once to tab and share titles. Jev names TypeSafe AI’s model in prose. Service headers keep their own branding.
+
+Align the name (h1) and one-line introduction with the [naeil-ui page](https://naeil.dev/design). At 1440px they are 60px and 22px. On phones the name is 32px (Japanese 30px) and the introduction is 18px. On film pages, follow the name with the catalog promise and the film. Use the standard page header gap before the film. Keep status and access badges on cards. The design guide keeps its whale, technology tags and buttons.
+
+The film follows the header edges at every width. On wide layouts, content that fills a section follows those edges too. Keep full-width bands, compact layouts and narrower or centred content as the parts define them. Each part owns its headings, images, captions and spacing.
+
+Keep the compact project rows on home. On the [project list](https://github.com/naeil-dev/naeil-ui/blob/main/docs/showcase/README.md#add-a-project), each card has a 16:9 picture, name, promise, description, status and access. Only films get a play badge. Menus use the catalog’s short line.
 
 ### Screen frame contract
 

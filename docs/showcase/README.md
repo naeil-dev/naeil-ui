@@ -2,9 +2,19 @@
 
 The numbered gallery of product-page sections, for choosing the template of future project pages, is described in [parts.md](parts.md).
 
-## .naeil storm page
+## Shared page and catalog
 
-`/projects/co-storm-lab`, `/ko/…` and `/ja/…` are one page in three languages. It gives one message with 7 parts of the gallery, inside the existing site shell: you learn the conditions that would be too late to learn after deciding. In order: the promise (film), the reader's worry, several viewpoints and the question again, noticing what is missing, the report split by condition, making it yours, and the close. The car case appears only as an example ([the rule](parts.md#the-effect-first-the-case-only-as-an-example)). Give a new section one job in that message before adding it; a part that only repeats another stays in the gallery. All files are in `src/app/[locale]/(content)/projects/`.
+Follow [Project pages on naeil.dev](../../DESIGN.md#project-pages-on-naeildev). Use `storm`, `jev test` and `naeil-ui` in all languages. Jev in running text is the model made by TypeSafe AI. Tab and share titles end in ` — .naeil` once. Keep list metadata on the list page so child pages inherit the site title template.
+
+Film logos read `.naeil <name>` (`.naeil storm` and `.naeil jev test`). The site uses the bare project name.
+
+The shared head in `[slug]/page.tsx` uses `PageHeader` for the project name and the catalog promise. The film follows the introduction after the standard `--ui-page-header-gap`. Only `/design` has a picture in the head. Keep the search description separate. Status and access appear on cards. The design guide shares the two type sizes and keeps its own controls.
+
+The film spans the shell at every width, independent of window height. On wide layouts `parts/shared/shared.module.css` supplies the same outer edges to full-width content. The parts own the section design, including narrower pictures, centred groups, typography, captions and compact layouts. Changing the head does not change those sections.
+
+## storm page
+
+`/projects/co-storm-lab`, `/ko/…` and `/ja/…` are one page in three languages. It gives one message with 7 sections, inside the existing site shell: you learn the conditions that would be too late to learn after deciding. The sections start with the project head and film, then the reader's worry, several viewpoints and the question again, noticing what is missing, the report split by condition, making it yours, and the close. The car case appears only as an example ([the rule](parts.md#the-effect-first-the-case-only-as-an-example)). Give a new section one job in that message before adding it; a part that only repeats another stays in the gallery. All files are in `src/app/[locale]/(content)/projects/`.
 
 | File | Content |
 | --- | --- |
@@ -30,9 +40,9 @@ The page has no side notes. Only the case is named: “가상 사례” under th
 
 Japanese has no spaces, and only some browsers find its phrases. `withPhrases` in `co-storm-lab/index.ts` therefore adds invisible break points when the page is rendered; write the JSON without them. If a new sentence breaks inside a phrase, add the exception there.
 
-## Jev page
+## jev test page
 
-`/projects/jev`, `/ko/…` and `/ja/…` are one page in three languages. It introduces an AI made by another company, and then the app that compares it on your own text. In order: the promise (film), the worry, what Jev is, its strengths with sources, outside voices, the app, making it yours, and the close. The rules for its words are in [parts.md](parts.md#jev-material).
+`/projects/jev`, `/ko/…` and `/ja/…` are one page in three languages. It introduces an AI made by another company, and then the app that compares it on your own text. The sections start with the project head and film, then the worry, what Jev is, its strengths with sources, outside voices, the app, making it yours, and the close. The rules for its words are in [parts.md](parts.md#jev-material).
 
 | File | Content |
 | --- | --- |
@@ -40,7 +50,7 @@ Japanese has no spaces, and only some browsers find its phrases. `withPhrases` i
 | `jev/{ko,ja,en}.json` | One language: `page` (visible text), `labels` (picture descriptions, words in the drawings), `transcript` (first film) and `transcripts` (other films). All three languages have the same slots. `\n` in a title forces a break, `\u00a0` forbids one, `\u200b` in a Japanese text allows one, and `\u2060` keeps a range such as 5〜18 on one line. |
 | `jev/media/{ko,ja,en}/` | Crops of the app, `<name>-<light\|dark>.webp`, and `fields.json`: where the three spots are on the `criteria` pictures (left, top, width, height in percent). [parts.md](parts.md#jev-material) says how they were made. |
 | `jev/index.ts` | The languages and the list of picture names. |
-| `messages/{ko,ja,en}.json` | The card for home, the list and the menus: `site.showcase.projects.jev`. |
+| `messages/{ko,ja,en}.json` | Copy for the home row, the list card and the menus: `site.showcase.projects.jev`. |
 
 Every picture is a crop at a block or line boundary; nothing inside it is covered. Two exceptions: `hero-cost` leaves out the rows for tokens, output format and tries, and the rows that stay are joined; the Japanese `card-review` has a little more plain ground above its label, so that the rows of the three cards stand level. The app drew the pictures with neutral names, such as 모델 A and 모델 B, for the two models it compares with Jev. Every language has its own run, so its values differ: never copy one from another language. The third card shows the judgement on which the AIs disagree: the score in Korean, the urgency in Japanese and English. The English `card-review` leaves out the options below the answers, because they take two rows. `hero-*` and `criteria-*` come from one example. `card-*-ask` is the text that `card-*` judges; each of the two sorts has one size.
 
@@ -60,7 +70,7 @@ Keep the order of the reader's questions and change the part that answers each. 
 
 | The reader asks | The title says | Parts |
 | --- | --- | --- |
-| What gets better for me? | The effect, in one sentence | 3 with a film, 1 with a screen, 8 with a result, 4 for the moment of use, 10 with nothing to show |
+| What gets better for me? | The effect, in one sentence | Shared page head with the catalog promise and optional film |
 | Is this about me? | What the reader says inwardly | 14, 15 for one clear worry, 71 for before and after |
 | How does it do that? (optional) | What is different from other ways | 37, 35 for a short procedure, 38 for a loop, 43 for many sources |
 | Does it really? | The one action that is the reason to choose it | 31, 21 for one screen, 50 for a conversation, 60 for on and off |
@@ -68,15 +78,15 @@ Keep the order of the reader's questions and change the part that answers each. 
 | Does it fit my case? (optional) | What can be changed | 29, 42 for one form, 23 for several features, 61 for ideas to start from, 33 for AI tools |
 | So, is it for me? | The one thought to keep | 17, 18 for several uses, 105 for the next work, 106 for related products |
 
-Starting sets, from promise to close:
+After the shared head, choose a starting set for the rest of the story.
 
 | Kind of product | Parts |
 | --- | --- |
-| An app where things happen on screen | 3 (or 1) → 14 → 37 → 31 → 8 → 29 → 17 |
-| A tool that leaves a result | 8 → 14 → 35 → 21 → 52 → 23 → 18 |
-| A bot you talk to | 4 → 14 → 50 → 34 → 61 → 105 |
-| A tool that works in the background | 10 → 15 → 43 → 50 → 51 → 33 → 106 |
-| Our app built around someone else's product | 3 (or 1) promise → 14 worry → 13 what it is → 31 strengths → 70 outside voices → 1 our app → 42 making it yours → 18 close |
+| An app where things happen on screen | 14 → 37 → 31 → 8 → 29 → 17 |
+| A tool that leaves a result | 14 → 35 → 21 → 52 → 23 → 18 |
+| A bot you talk to | 14 → 50 → 34 → 61 → 105 |
+| A tool that works in the background | 15 → 43 → 50 → 51 → 33 → 106 |
+| Our app built around someone else's product | 14 worry → 13 what it is → 31 strengths → 70 outside voices → 1 our app → 42 making it yours → 18 close |
 
 In the last set the first half belongs to the other product: say who makes it, and give each strength and voice its source. Let the look change where our app begins.
 
@@ -87,8 +97,8 @@ Titles: one sentence with an effect that is true for anyone, 15 to 25 characters
 - Catalog copy: `messages/{en,ko,ja}.json` → `site.showcase.projects.<slug>`: `name`, `promise`, `subline`, `status`, `access`. This and an optional film are enough for a page.
 - Media: `src/app/[locale]/(content)/projects/showcases.ts`. Put films in `public/images/projects/<slug>/`: `<locale>.mp4`, `<locale>.jpg` (poster) and `<locale>.vtt`, and the `transcript` in the messages, keyed by `m:ss` start time (`toVtt` makes the captions from it).
 - For a full page, choose parts from the gallery and make a folder and a page component like the two above. Select it in `ownPage` in `[slug]/page.tsx`, which also brings the page frame, and add it to `pages` in `scripts/showcase-acceptance.mjs`.
-- The home Projects section, desktop and mobile menus, `/projects` and the sitemap list every showcase in registry order before naeil-ui. The footer links to `/projects`.
-- Home and the menus use the project's `name`, `promise` and a fish icon by default. To keep the description on one line, set `menu.descriptionKey` to a shorter existing message key relative to the project. Set `menu.iconSrc` to use a site image. Home tags use the same `status` and `access` as the list card.
+- Keep the registry in display order, with the existing `/design` entry last. Home keeps its compact rows and the original naeil-ui description and technology tags. `/projects` renders `ProjectCards` with a 16:9 poster or illustration, name, promise, subline, status and access. Only a film gets a duration and play badge. The sitemap uses the same paths. The footer links to `/projects`.
+- Supply a short `menu` line that fits desktop and 390px navigation in all languages. It defaults to the promise. Set `iconSrc` for artwork other than the fish. The site supplies the built-in naeil-ui entry’s words from this same catalog without changing the package dictionaries.
 
 ## Add another film
 
@@ -98,4 +108,4 @@ For another film, copy the same three files into `public/images/projects/<slug>/
 ## Checks
 
 - `pnpm exec vitest run showcases`: in each language the page text has all its labels, keeps the wording rules and uses only that language; captions match transcripts; the catalog copy has one shape.
-- `make ci-showcase` after `pnpm build`: axe on the project pages and `/projects` (ko/en/ja, 1440/390, light/dark), video behaviour (including mouse and keyboard selection and media requests where there is a choice), and for each language every text and section in order, its metadata, words from another language, line breaks and controls by mouse and keyboard. Also the naeil-ui card DOM baseline (`scripts/showcase/naeil-ui-card.baseline.json`), registry order across home, menus, list and sitemap, localized navigation and showcase Open Graph titles and URLs, screenshots in `test-results/showcase/`. Set `SHOWCASE_BROWSERS` to limit browsers and `SHOWCASE_ONLY` to run some checks.
+- `make ci-showcase` after `pnpm build`: axe on the project pages and `/projects` (ko/en/ja, 1440/390, light/dark), video behaviour (including mouse and keyboard selection and media requests where there is a choice), and for each language every text and section in order, its metadata, words from another language, line breaks and controls by mouse and keyboard. Also the list card structure, short home descriptions, heading and film geometry at four widths and three heights, registry order across home, menus, list and sitemap, localized navigation and showcase Open Graph titles and URLs, screenshots in `test-results/showcase/`. Set `SHOWCASE_BROWSERS` to limit browsers and `SHOWCASE_ONLY` to run some checks.

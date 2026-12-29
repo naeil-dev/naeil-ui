@@ -1,7 +1,6 @@
 {
   "page": {
     "hero-video": {
-      "title": "Catch what's missing before you decide",
       "body": "With storm, AI takes on expert roles to examine your topic. It asks you for missing details, then gives you one report with a judgment for each condition and its sources.",
       "caption": "Fictional case"
     },
@@ -177,7 +176,7 @@
     }
   },
   "transcript": {
-    "0:00.000": "A question mark made of blue glass plates turns slowly. storm. Find your blind spots before you commit.",
+    "0:00.000": "A question mark made of blue glass plates turns slowly. .naeil storm. Find your blind spots before you commit.",
     "0:04.400": "One question. One AI, many roles. Five expert roles surround one moderator.",
     "0:08.367": "The moderator asks. Expert roles answer. Key details emerge.",
     "0:13.233": "It doesn’t guess. It asks you. The app shows a box for your answer.",

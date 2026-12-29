@@ -1,9 +1,5 @@
 {
   "page": {
-    "hero-video": {
-      "title": "判断だけなら、もっと軽いAIがあります",
-      "body": "それがJevです。他のAIと比べてみました。"
-    },
     "problem": {
       "title": "レビューや問い合わせの仕分けは意外と手間です",
       "worries": [

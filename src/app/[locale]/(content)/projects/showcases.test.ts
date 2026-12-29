@@ -6,11 +6,11 @@ import ja from "../../../../../messages/ja.json";
 import ko from "../../../../../messages/ko.json";
 import { stories, withPhrases } from "./co-storm-lab";
 import { stories as jevStories } from "./jev";
-import { filmsFor, showcaseLinks, showcases, showcaseSlugs, toVtt, type FilmText, type Showcase, type ShowcaseCopy } from "./showcases";
+import { filmsFor, projectKeys, showcaseLinks, showcases, showcaseSlugs, toVtt, type FilmText, type Showcase, type ShowcaseCopy } from "./showcases";
 
 const dictionaries = { en, ko, ja };
 
-describe(".naeil storm showcase copy", () => {
+describe("storm showcase copy", () => {
   // The texts are replaced as a file, so check what a new file could break.
   describe.each(Object.entries(stories))("page text in %s", (locale, { page, labels, transcript }) => {
     const text = JSON.stringify([page, labels, transcript]);
@@ -53,6 +53,7 @@ describe(".naeil storm showcase copy", () => {
 
   it("marks where a Japanese line may break without changing its text", () => {
     expect(withPhrases("専門家役が、前の回答を踏まえて問い直します。進め方")).toBe("専門家役が、\u200b前の回答を\u200b踏まえて\u200b問い直します。\u200b進め方");
+    expect(withPhrases("部品を一か所にまとめる")).toBe("部品を\u200b一か所にまとめる");
     expect(withPhrases("賛成なのに、なぜ不安なのでしょう？")).toBe("賛成なのに、\u200bなぜ不安なのでしょう？");
   });
 
@@ -84,7 +85,9 @@ describe("names of other companies and their models", () => {
 
   it.each(Object.entries(jevStories))("stay out of the Jev texts in %s", (locale, story) => {
     const texts: string[] = [];
-    JSON.stringify([story, dictionaries[locale as "ko"].site.showcase.projects.jev], (key, value) => { if (typeof value === "string" && key !== "href") texts.push(value); return value; });
+    const { name, ...copy } = dictionaries[locale as "ko"].site.showcase.projects.jev;
+    expect(name).toBe("jev test");
+    JSON.stringify([story, copy], (key, value) => { if (typeof value === "string" && key !== "href") texts.push(value); return value; });
     expect(texts.flatMap(text => names(text, locale))).toEqual([]);
     expect(texts.join("\n")).not.toMatch(bare);
   });
@@ -198,8 +201,9 @@ describe("Jev showcase copy", () => {
   it.each(Object.entries(dictionaries))("stands with every project in the %s catalog", (locale, messages) => {
     expect(showcaseSlugs).toEqual(["co-storm-lab", "jev"]);
     const { projects } = messages.site.showcase;
-    expect(Object.keys(projects)).toEqual(showcaseSlugs);
-    expect(showcaseLinks({ raw: slug => projects[slug as "jev"] }).map(link => link.name)).toEqual(showcaseSlugs.map(slug => projects[slug as "jev"].name));
+    expect(projectKeys).toEqual(["co-storm-lab", "jev", "naeil-ui"]);
+    expect(Object.keys(projects)).toEqual(projectKeys);
+    expect(showcaseLinks({ raw: slug => projects[slug as "jev"] }).map(link => link.name)).toEqual(["storm", "jev test", "naeil-ui"]);
     expect(jevStories).toHaveProperty(locale);
   });
 

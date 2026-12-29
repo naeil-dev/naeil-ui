@@ -8,12 +8,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "site.common" });
+  const t = await getTranslations({ locale, namespace: "site.showcase.projects.naeil-ui" });
   const description = await getTranslations({ locale, namespace: "site.design" });
   return siteMetadata({
     locale: locale as Locale,
     path: "/design",
-    title: t("design"),
+    title: t("name"),
     description: description("subtitle"),
   });
 }

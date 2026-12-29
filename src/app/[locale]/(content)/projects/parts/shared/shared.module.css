@@ -22,6 +22,18 @@
 .section:is([data-flush="top"], [data-flush="both"]) > .inner { padding-top: 0 }
 .section:is([data-flush="bottom"], [data-flush="both"]) > .inner { padding-bottom: 0 }
 
+/* Wide showcase content follows the shell. Preserve the parts' compact layouts and local width limits. */
+.inner { --part-edge: max(clamp(20px, 4cqi, 56px), calc((100cqi - 1280px) / 2)) }
+@container (width > 48rem) {
+  :global([data-showcase]) .section > .inner {
+    --part-edge: calc(var(--ui-frame-gutter) + max(0px, (100cqi - var(--ui-width-frame)) / 2));
+  }
+  :global([data-showcase]) .section > .inner[data-width="wide"] {
+    max-width: none;
+    padding-inline: var(--part-edge);
+  }
+}
+
 /* Heading */
 .heading { display: grid; gap: 16px; justify-items: start }
 .heading[data-align="center"] { justify-items: center; text-align: center }
