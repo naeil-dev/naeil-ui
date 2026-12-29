@@ -1,4 +1,5 @@
 import { Heading, keep, phrases, Section } from "../../shared/section";
+import shared from "../../shared/shared.module.css";
 import styles from "./definition.module.css";
 
 interface DefinitionProps {
@@ -32,7 +33,7 @@ export function Definition({ text, labels }: DefinitionProps) {
         {text.body && <p className={styles.definitionBody}>{text.body}</p>}
         {text.terms && <dl>{Object.entries(text.terms).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
       </div>
-      {text.shapes && labels && <ul className={styles.shapes}>
+      {text.shapes && labels && <ul className={`${shared.mediaPanel} ${styles.shapes}`}>
         {(Object.keys(text.shapes) as Shape[]).map(shape => {
           const { name, ask } = text.shapes![shape];
           return <li key={shape}>

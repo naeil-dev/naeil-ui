@@ -81,6 +81,10 @@
 }
 
 /* Media */
+.mediaPanel { padding: clamp(28px, 3.6cqi, 52px); border-radius: 32px; background: var(--surface-subtle) }
+@container (max-width: 60rem) {
+  .mediaPanel { padding: 28px 22px 32px; border-radius: 26px }
+}
 .shot { display: block; width: 100%; height: auto }
 .onDark, :global(.dark) .onLight { display: none }
 :global(.dark) .onDark { display: block }

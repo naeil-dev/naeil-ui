@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -24,12 +24,15 @@ export function FeatureCarousel(props: FeatureCarouselProps) {
 }
 
 function Pair({ text, labels, media }: FeatureCarouselProps) {
+  const cards = Object.entries(text.cards);
+  const ratio = (key: string) => media[key].phone[0].height / media[key].phone[0].width;
+  const shortest = Math.min(...cards.map(([key]) => ratio(key)));
   return (
     <Section className={cn(styles.carousel, styles.pair)}>
       <Heading size="large" align="center" title={text.title} />
       <ul>
-        {Object.entries(text.cards).map(([key, card]) => (
-          <li key={key}>
+        {cards.map(([key, card]) => (
+          <li key={key} style={{ "--shot-scale": shortest / ratio(key) } as CSSProperties}>
             <div><h3>{card.title}</h3><p>{card.body}</p></div>
             <div className={styles.sheet}><Shot src={media[key].phone[0]} dark={media[key].phone[1]} alt={labels.cards[key].alt} /></div>
           </li>

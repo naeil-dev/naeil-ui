@@ -20,9 +20,12 @@
 /* Three crops of one run, in reading order. Keep each at its native aspect ratio. */
 .alone figure { margin: clamp(28px, 3.2cqi, 48px) auto 0 }
 .alone figcaption { margin: 24px 0 0; text-align: start }
-.run { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px }
-.run > div { display: grid; align-items: center; overflow: visible }
-.run > div > div { border-radius: inherit; background: var(--card); box-shadow: 0 0 0 1px var(--border-strong) }
+.run { display: flex; justify-content: center; gap: 20px }
+.run > div { min-width: 0; display: grid; align-content: space-between }
+/* Clip the captured corners and replace the outermost pixel with one continuous border. */
+.run [data-kind] { border: 1px solid var(--border-strong) }
+.run [data-kind] > div { margin: -1px }
 @container (max-width: 40rem) {
-  .run { grid-template-columns: minmax(0, 1fr); max-width: 440px; gap: 16px }
+  .run { display: grid; grid-template-columns: minmax(0, 440px); gap: 16px }
+  .run > div { gap: 16px }
 }

@@ -40,6 +40,10 @@
 .pair li > div:first-child { padding-bottom: 32px }
 .pair li:nth-child(n) .sheet { flex: none; margin: auto 0 0; padding: 20px 0 0; max-height: none }
 .pair .sheet img { max-width: 420px; margin-inline: auto }
+@container (width > 40rem) {
+  /* Reduce the taller crop to match its neighbour without cutting either picture. */
+  .pair .sheet img { width: calc(min(100%, 420px) * var(--shot-scale)) }
+}
 @container (max-width: 40rem) {
   .pair > ul { grid-template-columns: minmax(0, 1fr); gap: 16px }
   .pair li:nth-child(n) { padding: 28px 20px 0 }

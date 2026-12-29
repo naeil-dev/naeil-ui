@@ -117,6 +117,41 @@ async function loadLazy(page) {
   });
 }
 
+async function checkPictureFrames(page, target, width) {
+  const parts = page.locator('[data-showcase] > section');
+  const near = (a, b) => Math.abs(a - b) <= 1;
+  if (target.slug === 'jev') {
+    const app = parts.nth(target.sections.indexOf('app'));
+    const panel = await app.locator('figure > div').boundingBox();
+    const content = await app.locator(':scope > div').boundingBox();
+    assert.ok(near(panel.x, content.x) && near(panel.width, content.width), 'full-width app panel');
+    const frames = await app.locator('[data-kind]').evaluateAll(all => all.map(el => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return { left, right, top, bottom, border: style.borderWidth, radius: style.borderRadius };
+    }));
+    assert.equal(frames.length, 3);
+    const [ask, picks, cost] = frames;
+    assert.ok(near(ask.left - panel.x, panel.x + panel.width - cost.right), 'pictures centred in the panel');
+    assert.ok(frames.every(f => f.border === ask.border && parseFloat(f.border) > 0 &&
+      f.radius === ask.radius && parseFloat(f.radius) > 0), 'three complete matching frames');
+    assert.ok(near(ask.left, picks.left) && near(ask.right, picks.right) && ask.bottom < picks.top, 'answers below the text');
+    if (width === 390) {
+      assert.ok(near(picks.left, cost.left) && near(picks.right, cost.right) && picks.bottom < cost.top, 'one column on a phone');
+    } else {
+      assert.ok(cost.left > ask.right && near(cost.top, ask.top) && near(cost.bottom, picks.bottom), 'two columns with matching tops and bottoms');
+    }
+  } else if (target.sections.includes('feature-carousel')) {
+    const cards = await parts.nth(target.sections.indexOf('feature-carousel')).locator('li').evaluateAll(all => all.map(li => {
+      const { top, bottom } = li.querySelector('img').parentElement.getBoundingClientRect();
+      return { top, bottom, edge: li.getBoundingClientRect().bottom };
+    }));
+    assert.equal(cards.length, 2);
+    assert.ok(cards.every(c => near(c.bottom, c.edge)), 'frames reach the card bottoms');
+    if (width !== 390) assert.ok(near(cards[0].top, cards[1].top), 'both frames start together');
+  }
+}
+
 async function checkCards(cards, locale, heading) {
   assert.equal(await cards.count(), projectKeys.length);
   const structures = await cards.evaluateAll(links => links.map(link => {
@@ -550,6 +585,7 @@ for (const name of browsers) {
           first ??= { title, film };
           assert.deepEqual({ title, film }, first, 'height changed the title or film');
         }
+        await checkPictureFrames(page, target, width);
       }
     } finally { await context.close(); }
   });
@@ -665,15 +701,8 @@ for (const name of browsers) {
       if (width === 390) assert.ok(button.y + button.height <= 844);
     }
     if (target.slug === 'jev') {
-      const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => {
-        const { left, right, top, height } = i.getBoundingClientRect();
-        return { src: i.getAttribute('src'), left, right, middle: top + height / 2, end: i.closest('[data-kind]').getBoundingClientRect().bottom };
-      }));
-      assert.ok(app.length === 3 && app.every(({ src }) => src.includes('-dark.')), 'three dark pictures on the night band');
-      if (width !== 390) {
-        assert.ok(app.every(i => Math.abs(i.end - app[0].end) < 1), 'the three frames end together');
-        assert.ok(app.every((i, n) => Math.abs(i.middle - app[0].middle) < 1 && (!n || i.left > app[n - 1].right)), 'three crops side by side');
-      }
+      const app = await parts.nth(sections.indexOf('app')).locator('img:visible').evaluateAll(all => all.map(i => i.getAttribute('src')));
+      assert.ok(app.length === 3 && app.every(src => src.includes('-dark.')), 'three dark pictures on the night band');
       assert.equal(await parts.nth(sections.indexOf('annotated-shot')).locator('img:visible').count(), width === 390 ? 3 : 1, 'a phone shows one picture per note');
       const cards = await parts.nth(sections.indexOf('use-cases')).locator('li').evaluateAll(all => all.map(li => [...li.querySelectorAll('img')].filter(i => i.checkVisibility()).map(i => { const { top, height } = i.getBoundingClientRect(); return { top: Math.round(top), height: Math.round(height) }; })));
       assert.deepEqual(cards.map(shots => shots.length), [2, 2, 2], 'every card shows the text and its judgement');
