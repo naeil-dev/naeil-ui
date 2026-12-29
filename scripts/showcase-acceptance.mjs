@@ -648,7 +648,9 @@ for (const name of browsers) {
       const maker = messages[locale].ui.filmMaker.replace('{model}', films[0].model);
       assert.equal(await choice.textContent(), maker);
       assert.ok(await page.getByRole('button', { name: maker, exact: true }).isVisible());
-      const button = await choice.boundingBox(), transcript = await page.locator('[data-showcase] summary').boundingBox();
+      // Firefox can lose a fraction of a pixel when Playwright subtracts the two edge coordinates.
+      const rect = el => el.getBoundingClientRect().toJSON();
+      const button = await choice.evaluate(rect), transcript = await page.locator('[data-showcase] summary').evaluate(rect);
       assert.ok(button.height >= 44 && Math.abs(button.y - transcript.y) < 1 && button.height === transcript.height);
       assert.ok(width === 390 ? transcript.x + transcript.width <= button.x : button.x + button.width <= transcript.x);
     }
