@@ -635,6 +635,10 @@ for (const name of browsers) {
         const gaps = await pair.locator('li img:visible').evaluateAll(images => images.map(img =>
           img.closest('li').getBoundingClientRect().bottom - img.getBoundingClientRect().bottom));
         assert.ok(gaps.length === 2 && gaps.every(gap => gap <= 1), `card pictures end early at ${width}: ${gaps}`);
+        assert.ok(await pair.locator('li img:visible').evaluateAll(images => images.every(img => {
+          const frame = img.parentElement.getBoundingClientRect(), text = img.closest('li').querySelector('h3').getBoundingClientRect();
+          return Math.abs(frame.left - text.left) <= 1 && Math.abs(frame.right - text.right) <= 1;
+        })), `card frames must follow the text at ${width}`);
       }
     } finally { await context.close(); }
   });
@@ -663,6 +667,7 @@ for (const name of browsers) {
     await checkProjectHead(page, target.slug, locale, width);
     const caption = pageText['hero-video']?.caption;
     assert.deepEqual((await parts.first().locator(':scope > p').allInnerTexts()).map(flat), caption ? [flat(caption)] : []);
+    if (caption) assert.equal(await parts.first().locator(':scope > p').evaluate(p => getComputedStyle(p).marginTop), width === 390 ? '16px' : '8px');
     assert.equal(flat(await parts.first().locator('.ui-page-description').innerText()), flat(copy.promise));
     assert.equal(await parts.first().locator('[data-slot="badge"]').count(), 0);
     assert.equal(await page.locator('[data-showcase-video]').getAttribute('aria-label'), messages[locale].ui.video.replace('{name}', copy.name));
@@ -698,6 +703,8 @@ for (const name of browsers) {
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'])
       assert.equal(await page.locator(selector).getAttribute('content'), target.slug === slug ? pageText['hero-video'].body : messages[locale].projects[target.slug].subline, selector);
     await page.locator('[data-showcase] summary').click(); // measure the transcript as people read it, open
+    if (target.slug === slug) assert.equal(await page.locator('[data-showcase] details').getByText('.naeil storm', { exact: true })
+      .evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap');
     assert.ok(await page.locator('[data-showcase] :is(p, h1, h2, figcaption)').evaluateAll(elements =>
       elements.every(el => {
         // Firefox counts the font's own box, which is taller than a heading's line in Japanese. That excess is empty space, not text.

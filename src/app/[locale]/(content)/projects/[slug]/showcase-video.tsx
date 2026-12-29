@@ -25,7 +25,7 @@ export interface ShowcaseVideoProps {
 
 /** Part numbers such as C-UB, and a Korean quotation mark with its particle, stay on one line. */
 function keepNames(line: string, locale: string) {
-  return line.split(locale === "ko" ? /(모델 [A-Z]는|\S+[-”’]\S+)/ : /([A-Z]-[A-Z]+|jev test|モデル[A-Z]|はい・いいえ|Model [A-Z])/).map((part, index) =>
+  return line.split(locale === "ko" ? /(\.naeil storm|모델 [A-Z]는|\S+[-”’]\S+)/ : /([A-Z]-[A-Z]+|\.naeil storm|モデル[A-Z]|はい・いいえ|Model [A-Z])/).map((part, index) =>
     index % 2 ? <span key={index} className={styles.identifier}>{part}</span> : part
   );
 }

@@ -31,7 +31,7 @@ Numbers, names and questions come from `inventory.json`, whose numbers never cha
 
 ## Shared pieces
 
-- `shared/section.tsx`: `Section` (`tone` plain/soft/night, `width` wide/text/full, `flush`), `Heading` (`size` hero/large/normal, `align`), `Note` (`example` adds the 예시 label), `phrases()` for large text outside `Heading`, `keep()` for names such as jev test.
+- `shared/section.tsx`: `Section` (`tone` plain/soft/night, `width` wide/text/full, `flush`), `Heading` (`size` hero/large/normal, `align`), `Note` (`example` adds the 예시 label), `phrases()` for large text outside `Heading`, `keep()` for names such as .naeil storm.
 - `shared/media.tsx`: `Shot` (one image or a light/dark pair), `Frame` (plain/window/phone).
 - `shared/speaker.tsx`: `Speaker`, `Face`, `people`. The company is “가상 회사의 답”, never a person.
 - `shared/motion.tsx`: `useSteps` (step through while on screen), `Loop` (silent clip with a pause button).
