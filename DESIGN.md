@@ -152,7 +152,7 @@ Horizontal content widths remain purpose-specific (reading/settings 640px, forms
 
 Use `storm`, `jev test` and `naeil-ui` in every language, including menus, film labels and metadata. Add ` — .naeil` once to tab and share titles. Jev names TypeSafe AI’s model in prose. Service headers keep their own branding.
 
-Align the name (h1) and one-line introduction with the [naeil-ui page](https://naeil.dev/design). At 1440px they are 60px and 22px. On phones the name is 32px (Japanese 30px) and the introduction is 18px. Film pages use the catalog promise, a decorative project image on the right and the film below. Keep status and access badges on cards. The design guide keeps its whale, technology tags and buttons.
+Align the name (h1) and one-line introduction with the [naeil-ui page](https://naeil.dev/design). At 1440px they are 60px and 22px. On phones the name is 32px (Japanese 30px) and the introduction is 18px. On film pages, follow the name with the catalog promise and the film. Use the standard page header gap before the film. Keep status and access badges on cards. The design guide keeps its whale, technology tags and buttons.
 
 The film follows the header edges at every width. On wide layouts, content that fills a section follows those edges too. Keep full-width bands, compact layouts and narrower or centred content as the parts define them. Each part owns its headings, images, captions and spacing.
 

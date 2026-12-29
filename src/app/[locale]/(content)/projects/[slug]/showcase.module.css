@@ -2,18 +2,9 @@
 .story { margin-bottom: calc(-1 * var(--ui-page-bottom)) }
 .intro { padding-bottom: clamp(48px, 5cqi, 72px) }
 .intro:has(> .film + p) { padding-bottom: clamp(72px, 9cqi, 136px) }
-.intro [data-project] { container-type: inline-size; display: flex; align-items: flex-start; gap: var(--spacing-8-value); margin-bottom: var(--ui-page-header-gap) }
-.intro .head { flex: 1; min-width: 0; margin: 0; word-break: keep-all; text-wrap: pretty }
-/* Both illustrations reserve the same row above the film. */
-.icon { width: 224px; flex: none; object-fit: contain; margin-bottom: -24px }
+/* Keep the header container so WebKit resets the scroll position on navigation from home. */
+.head { container-type: inline-size; word-break: keep-all; text-wrap: pretty }
 .story .film + p { margin-top: 8px }
-@media (width < 40rem) {
-  .intro [data-project] { gap: var(--spacing-4-value) }
-  .intro .icon { width: 72px; margin-bottom: 0 }
-}
-/* On phones the longer introduction sets the space for both pages. */
-@container (width < 32rem) { .head p { min-height: 2lh } }
-@container (width < 21rem) { .head p { min-height: 3lh } }
 
 /* Video */
 .film { min-width: 0; word-break: keep-all; overflow-wrap: anywhere }

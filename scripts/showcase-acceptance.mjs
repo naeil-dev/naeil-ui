@@ -125,7 +125,13 @@ async function checkProjectHead(page, key, locale, width) {
     return [getComputedStyle(el).fontSize, getComputedStyle(el).fontWeight, getComputedStyle(description).fontSize];
   });
   assert.deepEqual(dimensions, [width === 390 ? (locale === 'ja' ? '30px' : '32px') : '60px', '600', width === 390 ? '18px' : '22px']);
-  if (key === 'naeil-ui') assert.ok(await page.locator('main h1 + p').evaluate(async (p, desktop) => {
+  const header = await page.locator('[data-naeil-header]').boundingBox();
+  assert.ok(Math.abs((await title.boundingBox()).y - header.y - header.height - 48) <= 1);
+  if (key !== 'naeil-ui') {
+    assert.equal(await page.locator('[data-showcase] > section:first-child img').count(), 0, 'film page head has an image');
+    return;
+  }
+  assert.ok(await page.locator('main h1 + p').evaluate(async (p, desktop) => {
     await document.fonts.ready;
     const line = parseFloat(getComputedStyle(p).lineHeight), range = new Range();
     if (p.scrollWidth > p.clientWidth || (desktop && p.clientHeight > Math.ceil(line))) return false;
@@ -143,10 +149,8 @@ async function checkProjectHead(page, key, locale, width) {
     return url.searchParams.get('url') ?? url.pathname;
   }), showcases[key].iconSrc);
   const icon = await image.boundingBox();
-  const size = width === 390 ? (key === 'naeil-ui' ? 160 : 72) : 224;
+  const size = width === 390 ? 160 : 224;
   assert.ok(icon.width === size && icon.height === size);
-  const header = await page.locator('[data-naeil-header]').boundingBox();
-  assert.ok(Math.abs((await title.boundingBox()).y - header.y - header.height - 48) <= 1);
 }
 
 async function checkCards(cards, locale) {
@@ -574,7 +578,7 @@ for (const name of browsers) {
               header: box(document.querySelector('[data-naeil-header]')).bottom,
               footerGap: box(document.querySelector('[data-naeil-footer]')).top - box(sections.at(-1)).bottom,
               title: box(document.querySelector('[data-showcase] h1')),
-              icon: box(sections[0].querySelector('img')),
+              headerGap: parseFloat(getComputedStyle(sections[0]).getPropertyValue('--ui-page-header-gap')),
               description: box(sections[0].querySelector('.ui-page-description')),
               film: box(document.querySelector('[data-showcase-video]')),
               pictures: [...document.querySelectorAll('[data-showcase] > section:not(:first-child) img')].map(img => {
@@ -590,15 +594,17 @@ for (const name of browsers) {
             };
           }, target.sections);
           result.layout[`${target.slug} ${locale} ${width}x${height}`] = layout;
-          const { left, right, header, title, icon, description, film, sections } = layout;
+          const { left, right, header, title, headerGap, description, film, sections } = layout;
           const aligned = box => Math.abs(box.left - left) <= 1 && Math.abs(box.right - right) <= 1;
-          assert.ok(aligned({ left: title.left, right: icon.right }) && aligned(film), JSON.stringify(layout));
-          assert.ok(Math.abs(title.top - header - 48) <= 1 && Math.abs(icon.top - title.top) <= 1 && title.right <= icon.left);
-          const gap = film.top - Math.max(description.bottom, icon.bottom - (width === 390 ? 0 : 24));
-          assert.ok(Math.abs(gap - 32) <= 1 && film.top < height, JSON.stringify({ gap, film, icon, description }));
-          const viewport = `${locale} ${width}x${height}`;
-          if (filmStarts.has(viewport)) assert.equal(film.top, filmStarts.get(viewport), 'film jumps between pages');
-          filmStarts.set(viewport, film.top);
+          assert.ok(aligned(title) && aligned(description) && aligned(film), JSON.stringify(layout));
+          assert.ok(Math.abs(title.top - header - 48) <= 1);
+          const gap = film.top - description.bottom;
+          assert.ok(Math.abs(gap - headerGap) <= 1 && film.top < height, JSON.stringify({ gap, headerGap, film, description }));
+          if (width === 1440) {
+            const viewport = `${locale} ${width}x${height}`;
+            if (filmStarts.has(viewport)) assert.equal(film.top, filmStarts.get(viewport), 'film jumps between pages');
+            filmStarts.set(viewport, film.top);
+          }
           assert.ok(Math.abs(layout.footerGap) <= 1, 'the last part meets the footer');
           assert.equal(sections.length, target.sections.length - 1);
           assert.ok(sections.every(s => Math.abs(s.frame.left) <= 1 && Math.abs(s.frame.right - left - right) <= 1), 'full-width bands');
@@ -625,8 +631,8 @@ for (const name of browsers) {
             const appHeight = { ko: 750, ja: 787, en: 816 }[locale];
             assert.ok(layout.pictures.every(p => p.height <= (p.app ? appHeight : 760)), 'app picture taller than its original limit');
           }
-          first ??= { title, icon, film };
-          assert.deepEqual({ title, icon, film }, first, 'height changed the project head or film');
+          first ??= { title, description, film };
+          assert.deepEqual({ title, description, film }, first, 'height changed the project head or film');
         }
       }
       if (target.slug === slug) for (const width of [1024, 1280, 1440, 1920]) {

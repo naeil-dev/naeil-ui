@@ -8,7 +8,7 @@ Follow [Project pages on naeil.dev](../../DESIGN.md#project-pages-on-naeildev). 
 
 Film logos read `.naeil <name>` (`.naeil storm` and `.naeil jev test`). The site uses the bare project name.
 
-The shared head in `[slug]/page.tsx` uses `PageHeader` for the project name and the catalog promise. The decorative `iconSrc` image sits on the right, 224px wide or 72px on phones. Give the illustrations a shared row so the film starts at the same height on both pages. Reserve space for the longer introduction on phones. Keep the search description separate. Status and access appear on cards. The design guide shares the two type sizes and keeps its own controls and whale.
+The shared head in `[slug]/page.tsx` uses `PageHeader` for the project name and the catalog promise. The film follows the introduction after the standard `--ui-page-header-gap`. Only `/design` has a picture in the head. Keep the search description separate. Status and access appear on cards. The design guide shares the two type sizes and keeps its own controls.
 
 The film spans the shell at every width, independent of window height. On wide layouts `parts/shared/shared.module.css` supplies the same outer edges to full-width content. The parts own the section design, including narrower pictures, centred groups, typography, captions and compact layouts. Changing the head does not change those sections.
 
