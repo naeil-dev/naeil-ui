@@ -125,6 +125,16 @@ async function checkProjectHead(page, key, locale, width) {
     return [getComputedStyle(el).fontSize, getComputedStyle(el).fontWeight, getComputedStyle(description).fontSize];
   });
   assert.deepEqual(dimensions, [width === 390 ? (locale === 'ja' ? '30px' : '32px') : '60px', '600', width === 390 ? '18px' : '22px']);
+  if (key === 'naeil-ui') assert.ok(await page.locator('main h1 + p').evaluate(async (p, desktop) => {
+    await document.fonts.ready;
+    const line = parseFloat(getComputedStyle(p).lineHeight), range = new Range();
+    if (p.scrollWidth > p.clientWidth || (desktop && p.clientHeight > Math.ceil(line))) return false;
+    return [...p.textContent.matchAll(/\S+/gu)].every(({ index, 0: word }) => {
+      range.setStart(p.firstChild, index);
+      range.setEnd(p.firstChild, index + word.length);
+      return range.getBoundingClientRect().height < 1.5 * line;
+    });
+  }, width === 1440), 'design introduction wraps inside a word or onto a second desktop line');
   const image = page.locator('main section:first-child img').first();
   assert.equal(await image.getAttribute('alt'), '');
   assert.equal(await image.evaluate(async img => {
@@ -527,6 +537,7 @@ for (const name of browsers) {
   }
 
   result.layout = {};
+  const filmStarts = new Map();
   for (const target of pages) for (const locale of locales) await check(`${name} ${target.slug} ${locale} layout`, async () => {
     const { context, page } = await open(browser, { locale, width: 1440, theme: 'dark', path: target.path, reducedMotion: 'reduce' });
     try {
@@ -573,10 +584,11 @@ for (const name of browsers) {
           const aligned = box => Math.abs(box.left - left) <= 1 && Math.abs(box.right - right) <= 1;
           assert.ok(aligned({ left: title.left, right: icon.right }) && aligned(film), JSON.stringify(layout));
           assert.ok(Math.abs(title.top - header - 48) <= 1 && Math.abs(icon.top - title.top) <= 1 && title.right <= icon.left);
-          // The fish and jellyfish have different amounts of transparent space at the bottom.
-          const visibleEnd = icon.bottom - (icon.right - icon.left) * (target.slug === 'jev' ? 54 : 21) / 224;
-          const gap = film.top - Math.max(description.bottom, visibleEnd);
-          assert.ok(gap >= 23 && gap <= 33 && film.top < height, JSON.stringify({ gap, film, icon, description }));
+          const gap = film.top - Math.max(description.bottom, icon.bottom - (width === 390 ? 0 : 24));
+          assert.ok(Math.abs(gap - 32) <= 1 && film.top < height, JSON.stringify({ gap, film, icon, description }));
+          const viewport = `${locale} ${width}x${height}`;
+          if (filmStarts.has(viewport)) assert.equal(film.top, filmStarts.get(viewport), 'film jumps between pages');
+          filmStarts.set(viewport, film.top);
           assert.ok(Math.abs(layout.footerGap) <= 1, 'the last part meets the footer');
           assert.equal(sections.length, target.sections.length - 1);
           assert.ok(sections.every(s => Math.abs(s.frame.left) <= 1 && Math.abs(s.frame.right - left - right) <= 1), 'full-width bands');
@@ -606,6 +618,13 @@ for (const name of browsers) {
           first ??= { title, icon, film };
           assert.deepEqual({ title, icon, film }, first, 'height changed the project head or film');
         }
+      }
+      if (target.slug === slug) for (const width of [1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const pair = page.locator('[data-showcase] > section').nth(target.sections.indexOf('feature-carousel'));
+        const gaps = await pair.locator('li img:visible').evaluateAll(images => images.map(img =>
+          img.closest('li').getBoundingClientRect().bottom - img.getBoundingClientRect().bottom));
+        assert.ok(gaps.length === 2 && gaps.every(gap => gap <= 1), `card pictures end early at ${width}: ${gaps}`);
       }
     } finally { await context.close(); }
   });

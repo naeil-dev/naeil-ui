@@ -42,6 +42,10 @@
 /* These crops end between two lines, so the picture sets the height and no line is cut. */
 .pair li:nth-child(n) .sheet:is(:lang(ja), :lang(en)) { aspect-ratio: auto }
 .pair .sheet img { max-width: 420px; margin-inline: auto }
+@container (width > 48rem) {
+  /* Keep the original 530px frame so neither fixed-size Korean crop ends above the card edge. */
+  .pair .sheet:lang(ko) { width: min(100%, 530px); align-self: center }
+}
 @container (max-width: 48rem) {
   .pair > ul { grid-template-columns: minmax(0, 1fr); gap: 16px }
   .pair li:nth-child(n) { padding: 28px 20px 0 }

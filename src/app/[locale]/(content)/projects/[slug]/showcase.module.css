@@ -4,15 +4,16 @@
 .intro:has(> .film + p) { padding-bottom: clamp(72px, 9cqi, 136px) }
 .intro [data-project] { display: flex; align-items: flex-start; gap: var(--spacing-8-value); margin-bottom: var(--ui-page-header-gap) }
 .intro .head { flex: 1; min-width: 0; margin: 0; word-break: keep-all; text-wrap: pretty }
-.head p { max-width: none }
-/* Only the visible part of each transparent 224px illustration reserves space above the film. */
+/* Both illustrations reserve the same row above the film. */
 .icon { width: 224px; flex: none; object-fit: contain; margin-bottom: -24px }
-[data-project="jev"] .icon { margin-bottom: -56px }
 .story .film + p { margin-top: 8px }
 @media (width < 40rem) {
   .intro [data-project] { gap: var(--spacing-4-value) }
   .intro .icon { width: 72px; margin-bottom: 0 }
 }
+/* On phones the longer introduction sets the space for both pages. */
+@container (width < 32rem) { .head p { min-height: 2lh } }
+@container (width < 21rem) { .head p { min-height: 3lh } }
 
 /* Video */
 .film { min-width: 0 }
