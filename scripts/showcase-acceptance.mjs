@@ -65,14 +65,53 @@ function finish() {
 // the stuck browser running, so save the evidence and stop the process on timeout.
 const timeoutMs = 120_000;
 async function withTimeout(name, fn) {
-  const timer = setTimeout(() => {
-    const error = `Timed out after ${timeoutMs} ms`;
-    report.failures.push({ name, error });
-    console.error('FAIL', name, error);
-    finish();
-    process.exit(1);
+  const timer = setTimeout(async () => {
+    const failure = { name, error: `Timed out after ${timeoutMs} ms` };
+    report.failures.push(failure);
+    console.error('FAIL', name, failure.error);
+    const stop = () => { finish(); process.exit(1); };
+    setTimeout(stop, 5000); // even if the record gets stuck too
+    try { await record(failure); } catch (error) { console.error('Incomplete record:', error.message); }
+    if (failure.record) console.error('RECORD', JSON.stringify(failure.record));
+    stop();
   }, timeoutMs);
   try { return await fn(); } finally { clearTimeout(timer); }
+}
+
+// Where a stuck check stands: the latest page, its unfinished requests and the Playwright calls that have not returned.
+const live = { requests: new Set(), calls: new Set() };
+const logger = {
+  isEnabled: name => name === 'api',
+  log(name, severity, message) { // "=> page.evaluate started", "<= page.evaluate succeeded"
+    const call = message.slice(3).replace(/ \w+$/, '');
+    if (message.startsWith('<=')) { live.calls.delete([...live.calls].find(item => item.call === call)); return; }
+    const limit = Error.stackTraceLimit;
+    Error.stackTraceLimit = 50;
+    live.calls.add({ call, stack: new Error().stack });
+    Error.stackTraceLimit = limit;
+  },
+};
+
+/** Asked from here, not from inside the page: a frozen page cannot report on itself. */
+async function record(failure) {
+  const { browser, page, requests, calls } = live;
+  const address = url => url.split(/[?#]/)[0].slice(0, 200); // no query values in the log
+  // The caller is the first line of our own below this logger.
+  const caller = stack => stack.split('\n').filter(line => line.includes('file:') && !line.includes('node_modules'))[1]?.trim().replace(/file:\S*\//, '') ?? '';
+  const ask = question => Promise.race([
+    question().then(() => 'answers', error => 'fails: ' + error.message.split('\n')[0].slice(0, 200)),
+    new Promise(r => setTimeout(r, 3000, 'no answer in 3 s')),
+  ]);
+  failure.record = {
+    browser: browser?.version(),
+    page: page ? address(page.url()) : 'none yet',
+    step: calls.size ? [...calls].map(({ call, stack }) => `${call} ${caller(stack)}`) : 'no browser call: the script itself is waiting',
+    unfinishedRequests: [...requests].map(request => address(request.url())),
+  };
+  [failure.record.pageState, failure.record.newPage] = await Promise.all([
+    page ? ask(() => page.evaluate(() => 1)) : 'none yet',
+    ask(async () => (await (await browser.newContext()).newPage()).evaluate(() => 1)),
+  ]);
 }
 
 const only = new RegExp(process.env.SHOWCASE_ONLY || '');
@@ -83,11 +122,15 @@ const check = async (name, fn) => {
 };
 
 async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference', requests }) {
+  const unfinished = new Set();
+  Object.assign(live, { page: undefined, requests: unfinished });
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion });
   await context.addCookies([{ name: 'naeil_theme_v1', value: theme, url: base }]);
   // The package references the canonical site artwork. Use the same local file for browser checks.
   await context.route('https://naeil.dev/images/whale.png', route => route.fulfill({ path: 'public/images/whale.png' }));
-  const page = await context.newPage();
+  const page = live.page = await context.newPage();
+  page.on('request', request => unfinished.add(request));
+  for (const end of ['requestfinished', 'requestfailed']) page.on(end, request => unfinished.delete(request));
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   if (requests) page.on('request', request => requests.push(new URL(request.url()).pathname));
@@ -403,7 +446,7 @@ async function axe(page) {
 for (const name of browsers) {
   const type = { chromium, firefox, webkit }[name];
   const channel = name === 'chromium' ? process.env.SHOWCASE_CHANNEL : undefined;
-  const browser = await type.launch(channel ? { channel } : {});
+  const browser = live.browser = await type.launch({ channel, logger });
   const result = report.browsers[name] = { version: browser.version(), channel: channel || null, axe: {}, video: {}, wrap: {}, text: null, card: {} };
 
   for (const locale of locales) for (const width of widths) for (const theme of themes) {
