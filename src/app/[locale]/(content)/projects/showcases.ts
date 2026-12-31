@@ -34,7 +34,8 @@ export const showcases: Record<string, Showcase> = {
     media: "/images/projects/co-storm-lab",
     iconSrc: "/images/jellyfish.png",
     films: [
-      { model: "GPT 6.3 Astra", length: 52.933 },
+      { model: "Opus 5.6", length: 49.4 },
+      { id: "gpt-6-3-astra", model: "GPT 6.3 Astra", length: 52.933 },
       { id: "fable-5-2", model: "Fable 5.2", length: 44.138 },
     ],
   },
