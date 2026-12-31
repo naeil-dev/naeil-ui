@@ -291,7 +291,7 @@
       "@bundled-es-modules/glob"
     ],
     "overrides": {
-      "gray-matter>js-yaml": "3.15.2",
+      "gray-matter>js-yaml": "3.15.3",
       "@supabase/realtime-js@2.98.0>ws": "8.23.0",
       "cross-spawn": "^7.1.1",
       "glob@13": "^14.0.6"
