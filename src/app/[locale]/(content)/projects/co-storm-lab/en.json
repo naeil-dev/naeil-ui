@@ -176,20 +176,34 @@
     }
   },
   "transcript": {
-    "0:00.000": "A question mark made of blue glass plates turns slowly. .naeil storm. Find your blind spots before you commit.",
-    "0:04.400": "One question. One AI, many roles. Five expert roles surround one moderator.",
-    "0:08.367": "The moderator asks. Expert roles answer. Key details emerge.",
-    "0:13.233": "It doesn’t guess. It asks you. The app shows a box for your answer.",
-    "0:17.633": "Fictional case. Do US rules restrict wireless car parts tied to China?",
-    "0:20.833": "First verdict for the part on the price quote: “Use as is.”",
-    "0:24.267": "storm asked, and you replied: “The prototype uses a different part.”",
-    "0:28.667": "With your answer, it revisits its first verdict.",
-    "0:32.633": "The report. The part on the price quote only unlocks doors, so the rules don’t apply: “Use as is.”",
-    "0:36.633": "The prototype part also uses Bluetooth, so the rules may apply: “Replace by default.”",
-    "0:41.400": "One report shows why the verdicts differ.",
-    "0:45.433": "What’s hiding in your question?"
+    "0:00.000": "Blue wind rushes in. Bring storm a question. It won’t just answer.",
+    "0:04.059": "One AI plays every role. The wind spells out one word after another: question, rules, tech, supply and sales.",
+    "0:09.000": "It asks, then answers in each role.",
+    "0:11.435": "Fictional case. Price quote: China-linked part. Okay to use in US cars?",
+    "0:16.006": "First verdict for the part on the price quote: “Use as is.”",
+    "0:19.764": "It doesn’t guess. It asks you. The app shows a box for your answer.",
+    "0:24.000": "Your answer: “The prototype uses a part that’s not on the price quote.”",
+    "0:28.235": "With your answer, it revisits its first verdict.",
+    "0:30.583": "For the part on the price quote: “Use as is.” For the prototype part: “Replace by default.”",
+    "0:35.735": "The report. The part on the price quote only unlocks doors, so the rules don’t apply.",
+    "0:40.094": "The prototype part also uses Bluetooth, so the rules may apply.",
+    "0:43.747": "One page: each verdict and why. .naeil storm."
   },
   "transcripts": {
+    "gpt-6-3-astra": {
+      "0:00.000": "A question mark made of blue glass plates turns slowly. .naeil storm. Find your blind spots before you commit.",
+      "0:04.400": "One question. One AI, many roles. Five expert roles surround one moderator.",
+      "0:08.367": "The moderator asks. Expert roles answer. Key details emerge.",
+      "0:13.233": "It doesn’t guess. It asks you. The app shows a box for your answer.",
+      "0:17.633": "Fictional case. Do US rules restrict wireless car parts tied to China?",
+      "0:20.833": "First verdict for the part on the price quote: “Use as is.”",
+      "0:24.267": "storm asked, and you replied: “The prototype uses a different part.”",
+      "0:28.667": "With your answer, it revisits its first verdict.",
+      "0:32.633": "The report. The part on the price quote only unlocks doors, so the rules don’t apply: “Use as is.”",
+      "0:36.633": "The prototype part also uses Bluetooth, so the rules may apply: “Replace by default.”",
+      "0:41.400": "One report shows why the verdicts differ.",
+      "0:45.433": "What’s hiding in your question?"
+    },
     "fable-5-2": {
       "0:00.000": "Countless blue dots swirl. Before you commit, think it through with storm.",
       "0:03.220": "One AI plays every role: moderator and experts.",

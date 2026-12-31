@@ -29,10 +29,11 @@ All three languages offer these films in order. Each path under `public/images/p
 
 | Maker | Seconds | Path | Words in `co-storm-lab/<locale>.json` |
 | --- | ---: | --- | --- |
-| GPT 6.3 Astra | 52.933 | `<locale>` | `transcript` |
+| Opus 5.6 | 49.4 | `<locale>` | `transcript` |
+| GPT 6.3 Astra | 52.933 | `gpt-6-3-astra/<locale>` | `transcripts.gpt-6-3-astra` |
 | Fable 5.2 | 44.138 | `fable-5-2/<locale>` | `transcripts.fable-5-2` |
 
-The source kit is `2026-12-26-jev-page/film-models-storm/` in the Research folder. Copy `<maker>/<locale>.mp4` and `.jpg` from `gpt-6-3-astra/` or `fable-5-2/`. Use the matching language in `words/<maker>.reading.json` verbatim and generate captions with `toVtt`. The first film's case starts at 0:17.633 in Japanese and English and 0:18.533 in Korean. Keep each language's own times through the end.
+The source kit is `2026-12-26-jev-page/film-models-storm/` in the Research folder. Copy `<maker>/<locale>.mp4` and `.jpg` from `opus-5-6/`, `gpt-6-3-astra/` or `fable-5-2/`. Use the matching language in `words/<maker>.reading.json` verbatim and generate captions with `toVtt`. The GPT 6.3 Astra film's case starts at 0:17.633 in Japanese and English and 0:18.533 in Korean. Keep each language's own times through the end.
 
 Only the local gallery's chapter demo uses the previous Korean film, poster and captions (`05-showing/ko.*`). Its chapter times and stills belong to that cut. The company's turns came from an answer sheet prepared for a fictional company, so the page never gives them to a real person or company.
 
