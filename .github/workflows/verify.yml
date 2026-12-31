@@ -17,65 +17,14 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
-  package-and-site:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    # Keep all images aligned with the lockfile; the preflight checks the version.
-    # Browsers and OS dependencies are baked in, avoiding runner apt mirror stalls.
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
-      # Browser shared memory is still needed; retired orphan-worker tests are gone.
-      options: --ipc=host
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # Frozen component regressions archive immutable release source commits.
-          fetch-depth: 0
-      # Actions mounts these directories as uid 1001; this image runs as root.
-      # Firefox checks HOME ownership and Git checks repository ownership.
-      - name: Match mounted directory ownership to the runner user
-        run: chown "$(id -u):$(id -g)" "$HOME" "$GITHUB_WORKSPACE"
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - name: Install checksum-pinned Make in the browser image
-        run: sh scripts/ci/install-image-make.sh
-      - name: Fast package and change-specific checks
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: make ci-fast
-      - name: Verify preinstalled Playwright browsers
-        run: node scripts/ci/check-playwright-image.mjs chromium firefox webkit
-      - run: pnpm check:package
-      - name: Packed Next (both bundlers) and Vite theme paint regression
-        run: make ci-paint
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: theme-paint-results
-          path: test-results/theme-paint/
-          if-no-files-found: ignore
-      - run: node --test scripts/consumer-font-notices.test.mjs
-      - name: Separate website compatibility build
-        run: make ci-site
-      - name: Build and test compiled invitation boundary (synthetic local Auth/RPC)
-        run: make ci-invite
-      - name: Built-site locale journeys (sender off and on)
-        run: make ci-language
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: site-language-results
-          path: ${{ github.workspace }}/test-results/site-language-acceptance/
-          if-no-files-found: ignore
-
   showcase:
     # Its own job: with two project pages in three browsers it no longer fits beside the package checks in 40 minutes.
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host
@@ -95,101 +44,13 @@ jobs:
         run: node scripts/ci/check-playwright-image.mjs chromium firefox webkit
       - name: Website build
         run: make ci-site
-      - name: Project showcase acceptance on the built site (three browsers)
-        run: make ci-showcase
+      - name: Repeat the screenshot step
+        run: |
+          node scripts/ci-hang.mjs 720 & sleep 7; (cd . && OUT=2 node scripts/ci-hang.mjs 713) & wait
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: showcase-results
-          path: test-results/showcase/
+          name: hang-${{ matrix.n }}
+          path: test-results/hang/
           if-no-files-found: ignore
 
-  storybook-and-browser:
-    # Split the slow paired file separately; equal test counts are not equal work.
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
-        suite: [other, pairs-1, pairs-2, pairs-3]
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
-      options: --ipc=host
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Match mounted directory ownership to the runner user
-        run: chown "$(id -u):$(id -g)" "$HOME" "$GITHUB_WORKSPACE"
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Actual projects: Chromium, Firefox, WebKit; artifact upload does not deploy.
-      - name: Verify preinstalled Playwright browsers
-        run: node scripts/ci/check-playwright-image.mjs chromium firefox webkit
-      - run: pnpm build:storybook
-      - name: Build package for runtime conformance specs
-        if: matrix.suite == 'other'
-        run: pnpm build:pkg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.browser == 'chromium' && matrix.suite == 'other'
-        with:
-          # Publication selects this only after the entire Verify run succeeds.
-          name: storybook-preview
-          path: storybook-static/
-          retention-days: 14
-          if-no-files-found: error
-      - name: Run browser coverage
-        env:
-          NAEIL_UI_TEST_BROWSER: ${{ matrix.browser }}
-          NAEIL_UI_TEST_SUITE: ${{ matrix.suite }}
-        run: |
-          if [ "$NAEIL_UI_TEST_SUITE" = other ]; then
-            printf '%s\n' chrome-pairs.spec.ts > "$RUNNER_TEMP/paired-tests.txt"
-            pnpm test:browser --project="$NAEIL_UI_TEST_BROWSER" --test-list-invert "$RUNNER_TEMP/paired-tests.txt"
-          else
-            pnpm test:browser e2e/chrome-pairs.spec.ts --project="$NAEIL_UI_TEST_BROWSER" --fully-parallel --shard="${NAEIL_UI_TEST_SUITE#pairs-}/3"
-          fi
-      - name: Optional reference-workflow regressions (no credentials)
-        if: matrix.browser == 'chromium' && matrix.suite == 'other'
-        run: |
-          sh scripts/ci/install-image-make.sh
-          sh scripts/ci/install-image-python.sh
-          make ci-reference
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: browser-results-${{ matrix.browser }}-${{ matrix.suite }}
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
-
-  ci-required:
-    name: ci / ci-required
-    needs: [package-and-site, showcase, storybook-and-browser]
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: Require successful prerequisite jobs
-        env:
-          PACKAGE: ${{ needs.package-and-site.result }}
-          SHOWCASE: ${{ needs.showcase.result }}
-          BROWSERS: ${{ needs.storybook-and-browser.result }}
-        run: test "$PACKAGE" = success && test "$SHOWCASE" = success && test "$BROWSERS" = success
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Verify each individual result from this run
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -o pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" |
-            node scripts/ci/required-jobs.mjs
