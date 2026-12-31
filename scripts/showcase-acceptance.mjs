@@ -28,7 +28,7 @@ mkdirSync(join(evidence, 'screens'), { recursive: true });
 
 let server, base = process.env.SHOWCASE_BASE;
 if (!base) {
-  const port = 3300 + Math.floor(Math.random() * 500);
+  const port = +process.env.SHOWCASE_PORT;
   base = `http://127.0.0.1:${port}`;
   server = spawn('pnpm', ['exec', 'next', 'start', '-p', String(port), '-H', '127.0.0.1'], { stdio: 'ignore', env: process.env });
   for (let i = 0; ; i++) {
@@ -63,9 +63,31 @@ function finish() {
 
 // Some Playwright calls have no deadline. A rejected promise alone would leave
 // the stuck browser running, so save the evidence and stop the process on timeout.
-const timeoutMs = 120_000;
+const timeoutMs = 60_000;
+let live = {};
+
+const record = process.env.RECORD;
+async function diagnose(name) {
+  const rec = await import('./tmp-record.mjs');
+  const cap = (p, ms, why) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(why)), ms))]).catch(e => 'ERROR ' + e.message.split('\n')[0]);
+  const say = (k, v) => console.error('DIAG', name, k, typeof v === 'string' ? v : JSON.stringify(v));
+  const { page, seen, step, browser, events, label, t0 } = live;
+  say('page', [label, page?.url(), 'browser ' + browser?.version(), 'node ' + process.version, 'since open ' + (Date.now() - t0) + ' ms']); say('step', step);
+  say('scroll and film notes', events);
+  say('requests', [...seen ?? []].filter(([u]) => /webp|jpg|png|mp4|vtt|woff2/.test(u)));
+  say('open requests', [...seen ?? []].filter(([, e]) => !/finished|failed/.test(e)));
+  // The stacks come first: nothing else has touched the browser yet.
+  const t = Date.now(); say('first stacks', rec.stacks(record, '1')); say('took', Date.now() - t + ' ms');
+  await rec.pause(4000); say('second stacks', rec.stacks(record, '2', p => ['renderer', 'gpu-process', 'browser'].includes(p.type))); rec.machine(record);
+  say('state', await cap(page?.evaluate(() => ({ at: window.__at, y: scrollY, images: [...document.images].filter(i => !i.complete).map(i => i.src) })), 8000, 'page does not answer') ?? 'no page');
+  for (const m of ['Performance.getMetrics', 'Page.getLayoutMetrics', 'Page.getNavigationHistory']) say(m, await cap(page.context().newCDPSession(page).then(c => c.send(m)).then(x => JSON.stringify(x).slice(0, 900)), 6000, 'no answer'));
+  say('server', await cap(fetch(base + '/api/health').then(r => String(r.status)), 8000, 'no answer'));
+  // A healthy page in the same browser, idle, to compare the stacks with.
+  say('other page', await cap(browser.newContext().then(async c => { const before = rec.family().map(p => p.pid); const p = await c.newPage(); await p.goto(base + '/ko/projects/co-storm-lab'); await p.waitForTimeout(1500); const l = rec.stacks(record, 'healthy', q => q.type === 'renderer' && !before.includes(q.pid)); return 'ok ' + l; }), 60000, 'no answer'));
+}
 async function withTimeout(name, fn) {
-  const timer = setTimeout(() => {
+  const timer = setTimeout(async () => {
+    await diagnose(name);
     const error = `Timed out after ${timeoutMs} ms`;
     report.failures.push({ name, error });
     console.error('FAIL', name, error);
@@ -83,11 +105,15 @@ const check = async (name, fn) => {
 };
 
 async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference', requests }) {
+  const t0 = Date.now(), seen = new Map(), events = []; live = { browser, seen, events, t0, label: [locale, width, theme, path].join(' '), step: 'newContext' };
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion });
   await context.addCookies([{ name: 'naeil_theme_v1', value: theme, url: base }]);
   // The package references the canonical site artwork. Use the same local file for browser checks.
   await context.route('https://naeil.dev/images/whale.png', route => route.fulfill({ path: 'public/images/whale.png' }));
-  const page = await context.newPage();
+  live.step = 'newPage';
+  const page = await context.newPage(); live.page = page; live.step = 'goto';
+  for (const e of ['request', 'response', 'requestfinished', 'requestfailed']) page.on(e, r => seen.set(r.url(), (seen.get(r.url()) ?? '') + ' ' + e + '@' + (Date.now() - t0)));
+  page.on('crash', () => events.push('crash')); page.on('console', m => events.push((Date.now() - t0) + ' ' + m.text().slice(0, 300)));
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   if (requests) page.on('request', request => requests.push(new URL(request.url()).pathname));
@@ -103,18 +129,24 @@ async function open(browser, { locale, width, theme, path, reducedMotion = 'no-p
   } else {
     await page.waitForLoadState('networkidle');
   }
+  live.step = 'theme';
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark') ? 'dark' : 'light'), theme);
+  live.step = 'opened';
   return { context, page, errors };
 }
 
 async function loadLazy(page) {
+  live.step = 'loadLazy';
   await page.evaluate(async () => {
+    window.__at = 'start'; { const v = document.querySelector('video'); console.debug('start', scrollY, v ? `film ready ${v.readyState} network ${v.networkState} paused ${v.paused} poster ${v.poster.split('/').slice(-2).join('/')} box ${Math.round(v.getBoundingClientRect().height)}` : 'no film'); }
     // Pictures off to the side of a strip, or meant for the other width, would never load by scrolling down.
     for (const img of document.images) img.loading = 'eager';
-    for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
-    scrollTo(0, 0);
+    for (let y = 0; y < document.body.scrollHeight; y += 500) { window.__at = 'scroll ' + y; console.debug(window.__at); scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
+    scrollTo(0, 0); window.__at = 'images'; console.debug('images', [...document.images].filter(i => !i.complete).map(i => i.src.split('/').pop()).join());
     await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
+    window.__at = 'done'; console.debug('done');
   });
+  live.step = 'after loadLazy';
 }
 
 async function checkProjectHead(page, key, locale, width) {
@@ -403,7 +435,7 @@ async function axe(page) {
 for (const name of browsers) {
   const type = { chromium, firefox, webkit }[name];
   const channel = name === 'chromium' ? process.env.SHOWCASE_CHANNEL : undefined;
-  const browser = await type.launch(channel ? { channel } : {});
+  let browser = await type.launch(channel ? { channel } : {});
   const result = report.browsers[name] = { version: browser.version(), channel: channel || null, axe: {}, video: {}, wrap: {}, text: null, card: {} };
 
   for (const locale of locales) for (const width of widths) for (const theme of themes) {
@@ -817,13 +849,17 @@ for (const name of browsers) {
   });
 
   if (name === 'chromium') {
+    if (process.env.FRESH) { await browser.close(); browser = await type.launch({}); console.log('FRESH browser for screens'); }
     for (const locale of locales) for (const width of widths) for (const theme of themes) await check(`screens ${locale} ${width} ${theme}`, async () => {
       for (const [label, path] of [...pages.map(p => [p.tag ? p.slug : 'showcase', p.path]), ['projects', '/projects']]) {
         const { context, page } = await open(browser, { locale, width, theme, path, reducedMotion: process.env.SHOWCASE_CHANNEL ? 'no-preference' : 'reduce' });
         await loadLazy(page);
         await page.evaluate(() => { const v = document.querySelector('video'); if (v && !v.paused) { v.pause(); v.currentTime = 1; } });
+        live.step = 'wait';
         await page.waitForTimeout(300);
+        live.step = 'screenshot';
         await page.screenshot({ path: join(evidence, 'screens', `${label}-${locale}-${width}-${theme}.png`), fullPage: true });
+        live.step = 'close';
         await context.close();
       }
     });
