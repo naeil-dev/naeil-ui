@@ -63,9 +63,29 @@ function finish() {
 
 // Some Playwright calls have no deadline. A rejected promise alone would leave
 // the stuck browser running, so save the evidence and stop the process on timeout.
-const timeoutMs = 120_000;
+const timeoutMs = 60_000;
+let live = {};
+
+async function diagnose(name) {
+  const { execSync } = await import('node:child_process');
+  const sh = c => { try { return execSync(c, { encoding: 'utf8', timeout: 8000, maxBuffer: 1e8 }); } catch (e) { return 'failed ' + e.message.slice(0, 200); } };
+  const cap = (p, ms, why) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(why)), ms))]).catch(e => 'ERROR ' + e.message.split('\n')[0]);
+  const say = (k, v) => console.error('DIAG', name, k, typeof v === 'string' ? v : JSON.stringify(v));
+  const { page, seen, step, browser } = live;
+  say('step', step); say('events', live.events);
+  const state = page && await cap(page.evaluate(() => ({ at: window.__at, ready: document.readyState, seen: document.visibilityState, fonts: document.fonts.status, images: [...document.images].map(i => [i.src, i.loading, i.complete, i.naturalWidth, i.checkVisibility(), i.isConnected]).filter(i => !i[2]) })), 8000, 'page does not answer');
+  say('state', state ?? 'no page yet');
+  say('asked', (state?.images ?? []).map(i => [i[0], seen.get(i[0]) ?? 'NEVER SENT']));
+  say('open requests', [...seen ?? []].filter(([, e]) => !/finished|failed/.test(e)));
+  for (const u of [...(state?.images ?? []).slice(0, 3).map(i => i[0]), base + '/api/health']) say('server ' + u, await cap(fetch(u).then(async r => r.status + ' ' + (await r.arrayBuffer()).byteLength), 8000, 'no answer'));
+  say('other page', await cap(browser.newContext().then(async c => { const p = await c.newPage(); await p.goto(base + '/ko/projects/co-storm-lab'); await c.close(); return 'ok'; }), 15000, 'no answer'));
+  say('processes', sh("ps -eo pid,ppid,stat,pcpu,time,wchan:24,args --sort=-pcpu | cut -c1-200 | head -30"));
+  say('machine', sh('free -m; cat /proc/loadavg; df -h /dev/shm | tail -1; for p in $(pgrep -f next-server); do echo "next-server $p fds $(ls /proc/$p/fd | wc -l)"; done; cat /proc/net/tcp | awk \'{print $4}\' | sort | uniq -c'));
+  say('threads', sh("for p in $(pgrep -f 'type=renderer|type=gpu-process|type=utility'); do echo \"== $p $(tr '\\0' ' ' </proc/$p/cmdline | grep -o 'type=[a-z-]*' | head -1)\"; for t in /proc/$p/task/*; do echo \"$(cat $t/comm) $(cut -d' ' -f3,14,15 $t/stat) $(cat $t/wchan)\"; done | sort | uniq -c | sort -rn | head -14; done"));
+}
 async function withTimeout(name, fn) {
-  const timer = setTimeout(() => {
+  const timer = setTimeout(async () => {
+    await diagnose(name);
     const error = `Timed out after ${timeoutMs} ms`;
     report.failures.push({ name, error });
     console.error('FAIL', name, error);
@@ -83,11 +103,15 @@ const check = async (name, fn) => {
 };
 
 async function open(browser, { locale, width, theme, path, reducedMotion = 'no-preference', requests }) {
+  const t0 = Date.now(), seen = new Map(), events = []; live = { browser, seen, events, step: 'newContext' };
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion });
   await context.addCookies([{ name: 'naeil_theme_v1', value: theme, url: base }]);
   // The package references the canonical site artwork. Use the same local file for browser checks.
   await context.route('https://naeil.dev/images/whale.png', route => route.fulfill({ path: 'public/images/whale.png' }));
-  const page = await context.newPage();
+  live.step = 'newPage';
+  const page = await context.newPage(); live.page = page; live.step = 'goto';
+  for (const e of ['request', 'response', 'requestfinished', 'requestfailed']) page.on(e, r => seen.set(r.url(), (seen.get(r.url()) ?? '') + ' ' + e + '@' + (Date.now() - t0)));
+  page.on('crash', () => events.push('crash')); page.on('console', m => events.push(m.text().slice(0, 200)));
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   if (requests) page.on('request', request => requests.push(new URL(request.url()).pathname));
@@ -103,18 +127,24 @@ async function open(browser, { locale, width, theme, path, reducedMotion = 'no-p
   } else {
     await page.waitForLoadState('networkidle');
   }
+  live.step = 'theme';
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark') ? 'dark' : 'light'), theme);
+  live.step = 'opened';
   return { context, page, errors };
 }
 
 async function loadLazy(page) {
+  live.step = 'loadLazy';
   await page.evaluate(async () => {
+    window.__at = 'start';
     // Pictures off to the side of a strip, or meant for the other width, would never load by scrolling down.
     for (const img of document.images) img.loading = 'eager';
-    for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
-    scrollTo(0, 0);
+    for (let y = 0; y < document.body.scrollHeight; y += 500) { window.__at = 'scroll ' + y; scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
+    scrollTo(0, 0); window.__at = 'images';
     await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
+    window.__at = 'done';
   });
+  live.step = 'after loadLazy';
 }
 
 async function checkProjectHead(page, key, locale, width) {
@@ -822,8 +852,11 @@ for (const name of browsers) {
         const { context, page } = await open(browser, { locale, width, theme, path, reducedMotion: process.env.SHOWCASE_CHANNEL ? 'no-preference' : 'reduce' });
         await loadLazy(page);
         await page.evaluate(() => { const v = document.querySelector('video'); if (v && !v.paused) { v.pause(); v.currentTime = 1; } });
+        live.step = 'wait';
         await page.waitForTimeout(300);
+        live.step = 'screenshot';
         await page.screenshot({ path: join(evidence, 'screens', `${label}-${locale}-${width}-${theme}.png`), fullPage: true });
+        live.step = 'close';
         await context.close();
       }
     });
