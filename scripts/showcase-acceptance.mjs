@@ -78,8 +78,8 @@ async function diagnose(name) {
   say('open requests', [...seen ?? []].filter(([, e]) => !/finished|failed/.test(e)));
   // The stacks come first: nothing else has touched the browser yet.
   const t = Date.now(); say('first stacks', rec.stacks(record, '1')); say('took', Date.now() - t + ' ms');
-  await rec.pause(4000); say('second stacks', rec.stacks(record, '2', p => ['renderer', 'gpu-process', 'browser'].includes(p.type))); rec.machine(record);
-  say('state', await cap(page?.evaluate(() => ({ at: window.__at, y: scrollY, images: [...document.images].filter(i => !i.complete).map(i => i.src) })), 8000, 'page does not answer') ?? 'no page');
+  await rec.pause(4000); say('second stacks', rec.stacks(record, '2', p => ['renderer', 'gpu-process', 'browser'].includes(p.type))); rec.machine(record); say('memory note [mark, phase, scrollTo, film ready, film network, pending, ms]', rec.notes());
+  say('state', await cap(page?.evaluate(() => ({ note: [...window.__note ?? []].slice(0, 7), y: scrollY, images: [...document.images].filter(i => !i.complete).map(i => i.src) })), 8000, 'page does not answer') ?? 'no page');
   for (const m of ['Performance.getMetrics', 'Page.getLayoutMetrics', 'Page.getNavigationHistory']) say(m, await cap(page.context().newCDPSession(page).then(c => c.send(m)).then(x => JSON.stringify(x).slice(0, 900)), 6000, 'no answer'));
   say('server', await cap(fetch(base + '/api/health').then(r => String(r.status)), 8000, 'no answer'));
   // A healthy page in the same browser, idle, to compare the stacks with.
@@ -138,13 +138,14 @@ async function open(browser, { locale, width, theme, path, reducedMotion = 'no-p
 async function loadLazy(page) {
   live.step = 'loadLazy';
   await page.evaluate(async () => {
-    window.__at = 'start'; { const v = document.querySelector('video'); console.debug('start', scrollY, v ? `film ready ${v.readyState} network ${v.networkState} paused ${v.paused} poster ${v.poster.split('/').slice(-2).join('/')} box ${Math.round(v.getBoundingClientRect().height)}` : 'no film'); }
+    // Silent notes: a marked block of memory, read from outside if the page freezes. [mark, phase, scrollTo, film ready, film network, pictures pending, performance.now]
+    const note = window.__note = new Float64Array(512); { const v = document.querySelector('video'); note.set([1234567.0625, 1, 0, v ? v.readyState : -1, v ? v.networkState : -1, 0, performance.now()]); }
     // Pictures off to the side of a strip, or meant for the other width, would never load by scrolling down.
     for (const img of document.images) img.loading = 'eager';
-    for (let y = 0; y < document.body.scrollHeight; y += 500) { window.__at = 'scroll ' + y; console.debug(window.__at); scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
-    scrollTo(0, 0); window.__at = 'images'; console.debug('images', [...document.images].filter(i => !i.complete).map(i => i.src.split('/').pop()).join());
+    for (let y = 0; y < document.body.scrollHeight; y += 500) { note[1] = 2; note[2] = y; note[6] = performance.now(); scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); }
+    scrollTo(0, 0); note[1] = 3; note[5] = [...document.images].filter(i => !i.complete).length;
     await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
-    window.__at = 'done'; console.debug('done');
+    note[1] = 4;
   });
   live.step = 'after loadLazy';
 }

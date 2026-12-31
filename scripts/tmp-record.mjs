@@ -1,5 +1,5 @@
 import { execFileSync, execSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from 'node:fs';
 const read = p => { try { return readFileSync(p, 'utf8').replaceAll('\0', ' ').trim(); } catch (e) { return '(' + e.code + ')'; } };
 /** Every process below this script, found by parent number, never by name. */
 export function family() {
@@ -24,4 +24,19 @@ export function machine(dir) {
   const sh = c => { try { return execSync(c, { encoding: 'utf8', timeout: 8000 }); } catch (e) { return String(e.message); } };
   const exe = family().find(p => p.type === 'browser'); const file = exe && readlinkSync(`/proc/${exe.pid}/exe`);
   writeFileSync(`${dir}/machine.txt`, [file, file && sh(`readelf -n '${file}' | grep -A1 -i 'build id\\|build-id'; sha256sum '${file}'`), sh('uname -a; nproc; free -m; cat /proc/loadavg; df -h /dev/shm /tmp; cat /proc/pressure/cpu /proc/pressure/memory')].join('\n'));
+}
+/** Find the marked block in the memory of every page process. */
+export function notes() {
+  const mark = Buffer.alloc(8); mark.writeDoubleLE(1234567.0625); const found = [];
+  for (const p of family().filter(p => p.type === 'renderer')) {
+    const fd = openSync(`/proc/${p.pid}/mem`, 'r');
+    for (const l of read(`/proc/${p.pid}/maps`).split('\n')) {
+      const m = l.match(/^(\w+)-(\w+) rw/); if (!m) continue; const a = parseInt(m[1], 16), size = parseInt(m[2], 16) - a; if (size > 2 ** 30) continue;
+      const step = 2 ** 22, buf = Buffer.alloc(step);
+      for (let o = 0; o < size; o += step) { let n; try { n = readSync(fd, buf, 0, Math.min(step, size - o), a + o); } catch { continue; }
+        for (let i = buf.subarray(0, n).indexOf(mark); i >= 0; i = buf.subarray(0, n).indexOf(mark, i + 8)) if (i % 8 === 0 && i + 56 <= n) found.push([p.pid, ...Array.from({ length: 7 }, (_, k) => buf.readDoubleLE(i + k * 8))]); }
+    }
+    closeSync(fd);
+  }
+  return found.filter(f => f[2] >= 1 && f[2] <= 4 && f[3] >= 0 && f[3] < 1e5);
 }
