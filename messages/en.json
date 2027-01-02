@@ -231,11 +231,11 @@
       "projects": {
         "co-storm-lab": {
           "name": "storm",
-          "promise": "Catch what's missing before you decide",
-          "subline": "Ask a question and AI takes on roles such as legal, sales and quality to debate it. It asks for any missing details, then gives you its conclusion and reasoning in a one-page report.",
+          "promise": "AI experts debate, then write you a report",
+          "subline": "Tell storm what you're weighing. AI experts look at it from different angles. Jump in along the way and keep a report showing where they disagreed and the evidence behind each view.",
           "status": "Experimental",
           "access": "Personal use",
-          "menu": "AI debates in multiple roles"
+          "menu": "Debate it before you decide"
         },
         "jev": {
           "name": "jev test",

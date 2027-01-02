@@ -68,7 +68,7 @@ export function HeroResult({ text, paper, source, size = "hero" }: HeroResultPro
   const story = list(more ? rows.filter(([, row]) => !row.quiet) : rows);
   const paperView = (
     <article className={styles.paper} aria-label={paper.kind}>
-      {points && <div className={styles.example}><b>{text.exampleLabel}</b><p>{quoted(text.exampleBefore ?? "")}</p><p>{quoted(text.exampleAfter ?? "")}</p></div>}
+      {points && <div className={styles.example}><b>{text.exampleLabel}</b>{text.exampleBefore && <p>{quoted(text.exampleBefore)}</p>}{text.exampleAfter && <p>{quoted(text.exampleAfter)}</p>}</div>}
       <p className={styles.paperKind}>{paper.kind}</p>
       <h3>{paper.question}</h3>
       {points ? <div className={styles.place}><Spot at="split" />{story}</div> : story}
