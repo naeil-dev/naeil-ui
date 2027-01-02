@@ -30,8 +30,8 @@ describe("storm showcase copy", () => {
       }[locale]!;
       expect(text).not.toMatch(/abstorm|GPT|Claude|Gemini|[$₩¥]\d|\d[원円]/i);
       expect(text).not.toMatch(never);
-      // The pages do not mention that the case is translated. This one sentence is about what the app does with a report, so only its exact wording may pass.
-      expect(text.replace("보고서는 다른 언어로 번역해 파일로 받을 수 있어요.", "")).not.toMatch(remark);
+      // The pages do not mention that the case is translated.
+      expect(text).not.toMatch(remark);
       // The case is named under the film, the app screen and the report. No other side notes.
       for (const line of [page["hero-video"].caption, page["feature-scroll-swap"].note]) expect(line).toBe(made);
       expect(page["hero-result"].caption).toBe(legal);

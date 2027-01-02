@@ -2,6 +2,8 @@
 
 ## Current state
 
+As of 2027-01-02, `/projects/co-storm-lab` tells its story as a debate in Korean, Japanese and English: AI experts debate your question, you can join in, and a report keeps why they disagreed and what to check next. The card on `/projects`, the home row and the Projects menus use the new words. The app pictures come from one Korean debate of the fictional car case, recorded on 2027-01-01 in the real app; the Japanese and English screens show the same recording with its words translated. The films are unchanged. Site changes only; no package API, token, dependency or version change. The live site shows it from the first deployment that includes this change. See the [storm page guide](docs/showcase/README.md#storm-page).
+
 2026-12-29 — On naeil.dev, `storm`, `jev test` and `naeil-ui` share one catalog and a common card on the project list. Home keeps its compact rows and uses the same project names as the menus and metadata. The two film pages show the name, one-line introduction and film in that order. They share the larger name and introduction sizes with `/design`, which alone keeps a picture in its heading. Status and access stay on cards. Wide section content follows the header edges while each part keeps its own layout. See [Project pages on naeil.dev](DESIGN.md#project-pages-on-naeildev). Site changes only. Deployment is separate.
 
 [#122](https://github.com/naeil-dev/naeil-ui/pull/122) removed the wait for the auth provider on public pages and set the site functions to run in `hnd1`.

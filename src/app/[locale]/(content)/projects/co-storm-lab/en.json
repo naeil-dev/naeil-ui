@@ -1,21 +1,21 @@
 {
   "page": {
     "hero-video": {
-      "body": "With storm, AI takes on expert roles to examine your topic. It asks you for missing details, then gives you one report with a judgment for each condition and its sources.",
+      "body": "AI experts debate your question. Weigh in as you watch. Get a report on where they disagree and the evidence behind each view. Next time, bring back the experts you made.",
       "caption": "Fictional case"
     },
     "problem": {
-      "title": "Everyone says it's fine. So why the doubt?",
-      "body": "Once you've decided, a missing condition that turns up later is hard to undo.",
+      "title": "One AI answer for a decision this big?",
+      "body": "It sounds right. Then it's time to sign off, and you start to wonder.",
       "worries": {
-        "a": "Are the original assumptions still true?",
-        "b": "Did anyone read the source all the way through?",
-        "e": "Can't we just go with this for now?"
+        "a": "Are we really going with this?",
+        "b": "No one pushed back?",
+        "e": "What's that based on?"
       }
     },
     "flow-diagram": {
-      "title": "Don't decide from just one angle",
-      "lead": "An AI moderator asks questions, and expert roles answer from their own angle using source evidence. When needed, the moderator follows up on an earlier reply.",
+      "title": "Put your question up for debate",
+      "lead": "Share what you're weighing and the sources to use. The same AI plays the experts and the moderator, who questions each expert and follows up on their answers.",
       "in": {
         "question": "Question",
         "background": "Background",
@@ -34,65 +34,62 @@
       "again": "Ask again"
     },
     "feature-scroll-swap": {
-      "title": "Surface missing conditions early",
+      "title": "Follow along and weigh in",
       "steps": {
         "flowQuestion": {
-          "title": "Asks you when info is missing",
-          "body": "Instead of guessing, the debate pauses until you reply.",
-          "example": "The moderator asks the company picking parts for several missing details."
+          "title": "Arrows show who's asking whom",
+          "body": "The speaker stands out in the circle. You can read the exchange as it unfolds.",
+          "example": "Five experts debate whether three China-linked communications parts can be used as is in cars sold in the US."
         },
         "flowAnswer": {
-          "title": "Add the facts you already know",
-          "body": "Drop in an answer or new fact at any point during the debate.",
-          "example": "The prototype car uses a different part than the quote."
+          "title": "Add a missing detail on the spot",
+          "body": "Once someone finishes, you can jump in. The debate pauses while you type.",
+          "example": "“The prototype car uses a different part from the one on the quote.”"
         },
         "flowFollowup": {
-          "title": "Re-checks earlier judgments",
-          "body": "The moderator asks an expert role again whether the new fact changes an earlier judgment.",
-          "example": "It tells the US regulation role not to apply the quoted part's judgment to the prototype car, and asks again."
+          "title": "Your input shapes what comes next",
+          "body": "The expert you pick replies next. They may revisit what they said earlier.",
+          "example": "The U.S. Regulatory Affairs Lead said that if the part's different, those test results can't simply be cited."
         }
       },
       "note": "Fictional case",
       "exampleLabel": "For example"
     },
     "hero-result": {
-      "title": "Judgments by condition and next steps, on one page",
-      "body": "Instead of one blended answer, it separates which judgment applies to which condition. Open checks and the sources behind each judgment stay in the report.",
+      "title": "Why they disagreed and what to check next",
+      "body": "When someone in a meeting asks, “How did we land on this?” pull up the report. You can go straight from a cited claim to the source passage.",
       "caption": "Fictional case · Not legal advice",
       "more": "Show the other two parts",
       "sourceOpen": "View source text",
-      "exampleBefore": "At first: “use as is” based on the quoted part alone",
-      "exampleAfter": "After the answer: “replace by default” for the prototype car part",
       "points": {
-        "split": "Splits judgments by condition",
-        "next": "Lists what still needs checking",
-        "grounds": "Opens the source text directly"
+        "split": "Why the experts reached different conclusions",
+        "next": "What's still up in the air",
+        "grounds": "Read the original passage"
       },
       "exampleLabel": "For example"
     },
     "feature-carousel": {
-      "title": "Tailor the expert roles to your work",
+      "title": "Create experts you can call on again",
       "cards": {
         "role": {
-          "title": "Save expert roles in advance",
-          "body": "Define the roles your work needs and reuse them in future reviews."
+          "title": "Tell each expert what to be picky about",
+          "body": "Set the focus and standards. Save experts who join mid-debate, too."
         },
         "method": {
-          "body": "Choose between a quick ask or a deeper, role-based review.",
-          "title": "Pick a method for the situation"
+          "body": "Choose from your saved experts. Just add the new topic and material.",
+          "title": "Pick the right experts for the job"
         }
-      },
-      "also": "Export reports as files in another language, and set a usage limit before each debate."
+      }
     },
     "audience": {
-      "title": "Knowing what to check makes prep easier",
+      "title": "Tough call to make alone? Debate it first",
       "alone": {
-        "who": "Deciding on your own",
-        "body": "Spot questions you might overlook when thinking it through alone."
+        "who": "When it's your call",
+        "body": "No one to run it by? Get a few perspectives before you decide."
       },
       "team": {
-        "who": "Deciding as a team",
-        "body": "Line up what to check before your next meeting."
+        "who": "When it's a team decision",
+        "body": "Pull up the report and talk through where the experts split and what to check next."
       },
       "link": "See other projects"
     }
@@ -104,13 +101,13 @@
     "feature-scroll-swap": {
       "steps": {
         "flowQuestion": {
-          "alt": "Phone screen showing an empty answer field, an Answer button, a Continue without answering button, and Auto advance switched on."
+          "alt": "The moderator and experts debating in a circle. The Automotive Telecom Development Lead is speaking and has a thick ring. Arrows to and from the moderator show a question and an answer."
         },
         "flowAnswer": {
-          "alt": "Preset answer from the fictional company in the answer field: the prototype car uses C-UB, and the mass-production circuit diagrams for both part numbers are due to be compared on December 25."
+          "alt": "Your message to the U.S. Regulatory Affairs Lead: The prototype car uses a different part from the one on the quote."
         },
         "flowFollowup": {
-          "alt": "The US regulation role's reply to the moderator: it shows two judgments, use C-U as is and replacement as the basic policy for C-UB."
+          "alt": "The U.S. Regulatory Affairs Lead's answer to you: If the prototype car uses a different part, its test results can't be used as is for regulatory decisions on the quoted part or the production part for the U.S."
         }
       }
     },
@@ -167,10 +164,10 @@
       "next": "Next card",
       "cards": {
         "role": {
-          "alt": "Screen for editing the US regulation expert role, with a name field and a purpose field: clarify which provisions apply to each part and who bears the obligations."
+          "alt": "The screen for editing an expert called U.S. Regulatory Affairs Lead. It has a name field and a purpose field: clarify which rules apply to each component's U.S. import and sale, and who must comply."
         },
         "method": {
-          "alt": "Screen for choosing a debate method. Single AI review by role is marked Recommended. Below it are Single AI review, Moderator + recommended experts, Moderator + selected experts, and Expert discussion."
+          "alt": "The screen for choosing saved experts. The Component Procurement Lead and the U.S. Regulatory Affairs Lead are selected."
         }
       }
     }

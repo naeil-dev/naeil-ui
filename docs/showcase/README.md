@@ -14,7 +14,7 @@ The film spans the shell at every width, independent of window height. On wide l
 
 ## storm page
 
-`/projects/co-storm-lab`, `/ko/…` and `/ja/…` are one page in three languages. It gives one message with 7 sections, inside the existing site shell: you learn the conditions that would be too late to learn after deciding. The sections start with the project head and film, then the reader's worry, several viewpoints and the question again, noticing what is missing, the report split by condition, making it yours, and the close. The car case appears only as an example ([the rule](parts.md#the-effect-first-the-case-only-as-an-example)). Give a new section one job in that message before adding it; a part that only repeats another stays in the gallery. All files are in `src/app/[locale]/(content)/projects/`.
+`/projects/co-storm-lab`, `/ko/…` and `/ja/…` are one page in three languages. It gives one message with 7 sections, inside the existing site shell: AI experts debate your question and write you a report. The sections are the project head and film, the worry about a single answer, the debate between the experts, following it and joining in, the report with why they disagreed and what to check next, making experts to call on again, and the close. The car case appears only as an example ([the rule](parts.md#the-effect-first-the-case-only-as-an-example)). Give a new section one job in that message before adding it; a part that only repeats another stays in the gallery. All files are in `src/app/[locale]/(content)/projects/`.
 
 | File | Content |
 | --- | --- |
@@ -23,7 +23,9 @@ The film spans the shell at every width, independent of window height. On wide l
 | `co-storm-lab/media/{ko,ja,en}/` | The app pictures, `<name>-<light\|dark>.webp`. To change one, replace the file under the same name. |
 | `co-storm-lab/index.ts` | Chooses text and pictures by language. The gallery has its own pictures in `parts/samples.ts`. |
 
-The `turn-*` pictures are plain crops of the kit's phone screens 10-question, 11-answer and 15-reading; `card-role` and `card-method` show the role editor and 05-method (Japanese and English: 07-expert-edit and 05-method). No captured screen shows the moderator's own sentence of statement 18 (“C-U에 대한 결론을 C-UB에 적용하지 말고”), so the third step shows the answer to it, statement 19. Every language has its own crops, because the same sentence has another length: start and end a crop between two lines, and never cover, move or redraw anything in it. The source quotation stays in English everywhere.
+The pictures come from one Korean debate of the fictional car case, recorded on 2027-01-01 in the real app. The Japanese and English screens show the same recording with its words translated. `turn-question` shows who asks whom, `turn-answer` the sentence you add, `turn-recheck` the expert's answer to it, `card-role` the editor of an expert and `card-method` the choice of saved experts. Every language has its own crops at the same pixel sizes. Never cover, move or redraw anything in a crop.
+
+The report in section 5 is an excerpt in text, not a picture. Above it stands only the label “예를 들면”, without lines that compare the judgement before and after an answer. The source quotation stays in English everywhere.
 
 All three languages offer these films in order. Each path under `public/images/projects/co-storm-lab/` has a film (`.mp4`), poster (`.jpg`) and captions (`.vtt`). The first film supplies the poster and duration on `/projects`.
 
@@ -37,7 +39,7 @@ The source kit is `2026-12-26-jev-page/film-models-storm/` in the Research folde
 
 Only the local gallery's chapter demo uses the previous Korean film, poster and captions (`05-showing/ko.*`). Its chapter times and stills belong to that cut. The company's turns came from an answer sheet prepared for a fictional company, so the page never gives them to a real person or company.
 
-The page has no side notes. Only the case is named: “가상 사례” under the film, the app screen and the report, and there also “법률 자문이 아니에요”. What the page does not say is recorded here: the three worries are written for the page and are not quotes from users; the drawing shows the flow with a moderator, and AI plays every role; the app pictures are the real app at the width of a phone, and their roles belong to the fictional case; the report is an excerpt. When sections change, update `pages` in `scripts/showcase-acceptance.mjs`.
+The page has no side notes. Only the case is named: “가상 사례” under the film, the app screen and the report, and there also “법률 자문이 아니에요”. What the page does not say is recorded here: the three worries are written for the page and are not quotes from users; the drawing shows the flow with a moderator; the app pictures are the real app at the width of a phone, and their roles belong to the fictional case; the report is an excerpt. When sections change, update `pages` in `scripts/showcase-acceptance.mjs`.
 
 Japanese has no spaces, and only some browsers find its phrases. `withPhrases` in `co-storm-lab/index.ts` therefore adds invisible break points when the page is rendered; write the JSON without them. If a new sentence breaks inside a phrase, add the exception there.
 
